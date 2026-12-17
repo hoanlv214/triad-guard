@@ -1,0 +1,603 @@
+{
+  "window_start": "2026-12-17T09:35:44.816256Z",
+  "window_end": "2026-12-17T11:00:44.249308Z",
+  "total_polls": 88,
+  "span_hours": 1.42,
+  "poll_interval_s": {
+    "min": 11.0,
+    "p50": 60.0,
+    "p95": 60.0,
+    "max": 73.0,
+    "gaps_gt_90s": 0,
+    "flagged_gaps": 0
+  },
+  "rpc_totals": {
+    "total_calls": 609,
+    "total_errors": 1,
+    "error_rate": 0.001642
+  },
+  "series": {
+    "testnet_btc": {
+      "network": "testnet",
+      "asset": "BTC",
+      "polls": 88,
+      "first_ts": 1797500144,
+      "last_ts": 1797505244,
+      "span_hours": 1.42,
+      "spread_bps": {
+        "n": 88,
+        "p50": 19.31,
+        "p95": 54.24,
+        "p99": 72.14,
+        "max": 72.14
+      },
+      "time_to_quorum_after_expiry": {
+        "method": "kaplan_meier_plus_horizon_eligible",
+        "step_s": 300,
+        "min_sources": 2,
+        "total_expiries": 17,
+        "completed_n": 11,
+        "censored_n": 6,
+        "km_p50_s": 1077.0,
+        "km_p95_s": 1977.0,
+        "max_observed_wait_s": 1977.0,
+        "horizons": {
+          "1800": {
+            "eligible_n": 11,
+            "achieved_n": 10,
+            "rate": 0.9091,
+            "confidence": "LOW"
+          },
+          "3600": {
+            "eligible_n": 5,
+            "achieved_n": 5,
+            "rate": 1.0,
+            "confidence": "LOW"
+          },
+          "5400": {
+            "eligible_n": 0,
+            "achieved_n": 0,
+            "rate": null,
+            "confidence": "LOW"
+          },
+          "7200": {
+            "eligible_n": 0,
+            "achieved_n": 0,
+            "rate": null,
+            "confidence": "LOW"
+          }
+        },
+        "confidence": "LOW"
+      },
+      "oracles": {
+        "chainlink": {
+          "n_ok": 88,
+          "n_err": 0,
+          "rpc_error_rate": 0.0,
+          "age_p50_s": 1353.0,
+          "age_p95_s": 3173.0,
+          "age_max_s": 3434.0,
+          "unique_updates": 3,
+          "cadence_deltas_n": 2,
+          "cadence_p50_s": 1793.0,
+          "cadence_p95_s": 3312.2,
+          "cadence_max_s": 3481.0,
+          "confidence": "LOW"
+        },
+        "redstone": {
+          "n_ok": 88,
+          "n_err": 0,
+          "rpc_error_rate": 0.0,
+          "age_p50_s": 747.0,
+          "age_p95_s": 1866.0,
+          "age_max_s": 2127.0,
+          "unique_updates": 7,
+          "cadence_deltas_n": 6,
+          "cadence_p50_s": 455.0,
+          "cadence_p95_s": 1992.5,
+          "cadence_max_s": 2120.0,
+          "confidence": "LOW"
+        },
+        "reflector": {
+          "n_ok": 88,
+          "n_err": 0,
+          "rpc_error_rate": 0.0,
+          "age_p50_s": 177.0,
+          "age_p95_s": 297.0,
+          "age_max_s": 321.0,
+          "unique_updates": 18,
+          "cadence_deltas_n": 17,
+          "cadence_p50_s": 300.0,
+          "cadence_p95_s": 300.0,
+          "cadence_max_s": 300.0,
+          "confidence": "LOW"
+        }
+      }
+    },
+    "testnet_eth": {
+      "network": "testnet",
+      "asset": "ETH",
+      "polls": 13,
+      "first_ts": 1797504610,
+      "last_ts": 1797505244,
+      "span_hours": 0.18,
+      "spread_bps": {
+        "n": 13,
+        "p50": 12.66,
+        "p95": 17.75,
+        "p99": 22.35,
+        "max": 23.5
+      },
+      "time_to_quorum_after_expiry": {
+        "method": "kaplan_meier_plus_horizon_eligible",
+        "step_s": 300,
+        "min_sources": 2,
+        "total_expiries": 2,
+        "completed_n": 0,
+        "censored_n": 2,
+        "km_p50_s": null,
+        "km_p95_s": null,
+        "max_observed_wait_s": null,
+        "horizons": {
+          "1800": {
+            "eligible_n": 0,
+            "achieved_n": 0,
+            "rate": null,
+            "confidence": "LOW"
+          },
+          "3600": {
+            "eligible_n": 0,
+            "achieved_n": 0,
+            "rate": null,
+            "confidence": "LOW"
+          },
+          "5400": {
+            "eligible_n": 0,
+            "achieved_n": 0,
+            "rate": null,
+            "confidence": "LOW"
+          },
+          "7200": {
+            "eligible_n": 0,
+            "achieved_n": 0,
+            "rate": null,
+            "confidence": "LOW"
+          }
+        },
+        "confidence": "LOW"
+      },
+      "oracles": {
+        "chainlink": {
+          "n_ok": 13,
+          "n_err": 0,
+          "rpc_error_rate": 0.0,
+          "age_p50_s": 1433.0,
+          "age_p95_s": 1720.0,
+          "age_max_s": 1756.0,
+          "unique_updates": 1,
+          "cadence_deltas_n": 0,
+          "cadence_p50_s": null,
+          "cadence_p95_s": null,
+          "cadence_max_s": null,
+          "confidence": "LOW"
+        },
+        "redstone": {
+          "n_ok": 13,
+          "n_err": 0,
+          "rpc_error_rate": 0.0,
+          "age_p50_s": 1451.0,
+          "age_p95_s": 1738.0,
+          "age_max_s": 1774.0,
+          "unique_updates": 1,
+          "cadence_deltas_n": 0,
+          "cadence_p50_s": null,
+          "cadence_p95_s": null,
+          "cadence_max_s": null,
+          "confidence": "LOW"
+        },
+        "reflector": {
+          "n_ok": 13,
+          "n_err": 0,
+          "rpc_error_rate": 0.0,
+          "age_p50_s": 201.0,
+          "age_p95_s": 321.0,
+          "age_max_s": 321.0,
+          "unique_updates": 4,
+          "cadence_deltas_n": 3,
+          "cadence_p50_s": 300.0,
+          "cadence_p95_s": 300.0,
+          "cadence_max_s": 300.0,
+          "confidence": "LOW"
+        }
+      }
+    },
+    "testnet_xlm": {
+      "network": "testnet",
+      "asset": "XLM",
+      "polls": 88,
+      "first_ts": 1797500144,
+      "last_ts": 1797505244,
+      "span_hours": 1.42,
+      "spread_bps": {
+        "n": 87,
+        "p50": 5.24,
+        "p95": 29.91,
+        "p99": 45.35,
+        "max": 45.35
+      },
+      "time_to_quorum_after_expiry": {
+        "method": "kaplan_meier_plus_horizon_eligible",
+        "step_s": 300,
+        "min_sources": 2,
+        "total_expiries": 17,
+        "completed_n": 11,
+        "censored_n": 6,
+        "km_p50_s": 1377.0,
+        "km_p95_s": 2577.0,
+        "max_observed_wait_s": 2577.0,
+        "horizons": {
+          "1800": {
+            "eligible_n": 11,
+            "achieved_n": 8,
+            "rate": 0.7273,
+            "confidence": "LOW"
+          },
+          "3600": {
+            "eligible_n": 5,
+            "achieved_n": 5,
+            "rate": 1.0,
+            "confidence": "LOW"
+          },
+          "5400": {
+            "eligible_n": 0,
+            "achieved_n": 0,
+            "rate": null,
+            "confidence": "LOW"
+          },
+          "7200": {
+            "eligible_n": 0,
+            "achieved_n": 0,
+            "rate": null,
+            "confidence": "LOW"
+          }
+        },
+        "confidence": "LOW"
+      },
+      "oracles": {
+        "chainlink": {
+          "n_ok": 13,
+          "n_err": 0,
+          "rpc_error_rate": 0.0,
+          "age_p50_s": 1447.0,
+          "age_p95_s": 1734.0,
+          "age_max_s": 1770.0,
+          "unique_updates": 1,
+          "cadence_deltas_n": 0,
+          "cadence_p50_s": null,
+          "cadence_p95_s": null,
+          "cadence_max_s": null,
+          "confidence": "LOW"
+        },
+        "redstone": {
+          "n_ok": 87,
+          "n_err": 1,
+          "rpc_error_rate": 0.011364,
+          "age_p50_s": 1057.0,
+          "age_p95_s": 2469.0,
+          "age_max_s": 2727.0,
+          "unique_updates": 5,
+          "cadence_deltas_n": 4,
+          "cadence_p50_s": 1065.0,
+          "cadence_p95_s": 2595.0,
+          "cadence_max_s": 2730.0,
+          "confidence": "LOW"
+        },
+        "reflector": {
+          "n_ok": 88,
+          "n_err": 0,
+          "rpc_error_rate": 0.0,
+          "age_p50_s": 177.0,
+          "age_p95_s": 297.0,
+          "age_max_s": 321.0,
+          "unique_updates": 18,
+          "cadence_deltas_n": 17,
+          "cadence_p50_s": 300.0,
+          "cadence_p95_s": 300.0,
+          "cadence_max_s": 300.0,
+          "confidence": "LOW"
+        }
+      }
+    },
+    "mainnet_btc": {
+      "network": "mainnet",
+      "asset": "BTC",
+      "polls": 13,
+      "first_ts": 1797504610,
+      "last_ts": 1797505244,
+      "span_hours": 0.18,
+      "spread_bps": {
+        "n": 13,
+        "p50": 35.54,
+        "p95": 35.54,
+        "p99": 35.54,
+        "max": 35.54
+      },
+      "time_to_quorum_after_expiry": {
+        "method": "kaplan_meier_plus_horizon_eligible",
+        "step_s": 300,
+        "min_sources": 2,
+        "total_expiries": 2,
+        "completed_n": 2,
+        "censored_n": 0,
+        "km_p50_s": 44.0,
+        "km_p95_s": 344.0,
+        "max_observed_wait_s": 344.0,
+        "horizons": {
+          "1800": {
+            "eligible_n": 0,
+            "achieved_n": 0,
+            "rate": null,
+            "confidence": "LOW"
+          },
+          "3600": {
+            "eligible_n": 0,
+            "achieved_n": 0,
+            "rate": null,
+            "confidence": "LOW"
+          },
+          "5400": {
+            "eligible_n": 0,
+            "achieved_n": 0,
+            "rate": null,
+            "confidence": "LOW"
+          },
+          "7200": {
+            "eligible_n": 0,
+            "achieved_n": 0,
+            "rate": null,
+            "confidence": "LOW"
+          }
+        },
+        "confidence": "LOW"
+      },
+      "oracles": {
+        "chainlink": {
+          "n_ok": 13,
+          "n_err": 0,
+          "rpc_error_rate": 0.0,
+          "age_p50_s": 1492.0,
+          "age_p95_s": 1779.0,
+          "age_max_s": 1815.0,
+          "unique_updates": 1,
+          "cadence_deltas_n": 0,
+          "cadence_p50_s": null,
+          "cadence_p95_s": null,
+          "cadence_max_s": null,
+          "confidence": "LOW"
+        },
+        "redstone": {
+          "n_ok": 13,
+          "n_err": 0,
+          "rpc_error_rate": 0.0,
+          "age_p50_s": 435.0,
+          "age_p95_s": 722.0,
+          "age_max_s": 758.0,
+          "unique_updates": 2,
+          "cadence_deltas_n": 1,
+          "cadence_p50_s": 780.0,
+          "cadence_p95_s": 780.0,
+          "cadence_max_s": 780.0,
+          "confidence": "LOW"
+        },
+        "reflector": {
+          "n_ok": 13,
+          "n_err": 0,
+          "rpc_error_rate": 0.0,
+          "age_p50_s": 201.0,
+          "age_p95_s": 321.0,
+          "age_max_s": 321.0,
+          "unique_updates": 4,
+          "cadence_deltas_n": 3,
+          "cadence_p50_s": 300.0,
+          "cadence_p95_s": 300.0,
+          "cadence_max_s": 300.0,
+          "confidence": "LOW"
+        }
+      }
+    },
+    "mainnet_eth": {
+      "network": "mainnet",
+      "asset": "ETH",
+      "polls": 13,
+      "first_ts": 1797504610,
+      "last_ts": 1797505244,
+      "span_hours": 0.18,
+      "spread_bps": {
+        "n": 13,
+        "p50": 21.91,
+        "p95": 28.83,
+        "p99": 28.83,
+        "max": 28.83
+      },
+      "time_to_quorum_after_expiry": {
+        "method": "kaplan_meier_plus_horizon_eligible",
+        "step_s": 300,
+        "min_sources": 2,
+        "total_expiries": 2,
+        "completed_n": 2,
+        "censored_n": 0,
+        "km_p50_s": 44.0,
+        "km_p95_s": 344.0,
+        "max_observed_wait_s": 344.0,
+        "horizons": {
+          "1800": {
+            "eligible_n": 0,
+            "achieved_n": 0,
+            "rate": null,
+            "confidence": "LOW"
+          },
+          "3600": {
+            "eligible_n": 0,
+            "achieved_n": 0,
+            "rate": null,
+            "confidence": "LOW"
+          },
+          "5400": {
+            "eligible_n": 0,
+            "achieved_n": 0,
+            "rate": null,
+            "confidence": "LOW"
+          },
+          "7200": {
+            "eligible_n": 0,
+            "achieved_n": 0,
+            "rate": null,
+            "confidence": "LOW"
+          }
+        },
+        "confidence": "LOW"
+      },
+      "oracles": {
+        "chainlink": {
+          "n_ok": 13,
+          "n_err": 0,
+          "rpc_error_rate": 0.0,
+          "age_p50_s": 1417.0,
+          "age_p95_s": 1704.0,
+          "age_max_s": 1740.0,
+          "unique_updates": 1,
+          "cadence_deltas_n": 0,
+          "cadence_p50_s": null,
+          "cadence_p95_s": null,
+          "cadence_max_s": null,
+          "confidence": "LOW"
+        },
+        "redstone": {
+          "n_ok": 13,
+          "n_err": 0,
+          "rpc_error_rate": 0.0,
+          "age_p50_s": 215.0,
+          "age_p95_s": 442.0,
+          "age_max_s": 478.0,
+          "unique_updates": 3,
+          "cadence_deltas_n": 2,
+          "cadence_p50_s": 397.0,
+          "cadence_p95_s": 498.7,
+          "cadence_max_s": 510.0,
+          "confidence": "LOW"
+        },
+        "reflector": {
+          "n_ok": 13,
+          "n_err": 0,
+          "rpc_error_rate": 0.0,
+          "age_p50_s": 201.0,
+          "age_p95_s": 321.0,
+          "age_max_s": 321.0,
+          "unique_updates": 4,
+          "cadence_deltas_n": 3,
+          "cadence_p50_s": 300.0,
+          "cadence_p95_s": 300.0,
+          "cadence_max_s": 300.0,
+          "confidence": "LOW"
+        }
+      }
+    },
+    "mainnet_xlm": {
+      "network": "mainnet",
+      "asset": "XLM",
+      "polls": 13,
+      "first_ts": 1797504610,
+      "last_ts": 1797505244,
+      "span_hours": 0.18,
+      "spread_bps": {
+        "n": 13,
+        "p50": 25.58,
+        "p95": 27.04,
+        "p99": 27.04,
+        "max": 27.04
+      },
+      "time_to_quorum_after_expiry": {
+        "method": "kaplan_meier_plus_horizon_eligible",
+        "step_s": 300,
+        "min_sources": 2,
+        "total_expiries": 2,
+        "completed_n": 2,
+        "censored_n": 0,
+        "km_p50_s": 44.0,
+        "km_p95_s": 104.0,
+        "max_observed_wait_s": 104.0,
+        "horizons": {
+          "1800": {
+            "eligible_n": 0,
+            "achieved_n": 0,
+            "rate": null,
+            "confidence": "LOW"
+          },
+          "3600": {
+            "eligible_n": 0,
+            "achieved_n": 0,
+            "rate": null,
+            "confidence": "LOW"
+          },
+          "5400": {
+            "eligible_n": 0,
+            "achieved_n": 0,
+            "rate": null,
+            "confidence": "LOW"
+          },
+          "7200": {
+            "eligible_n": 0,
+            "achieved_n": 0,
+            "rate": null,
+            "confidence": "LOW"
+          }
+        },
+        "confidence": "LOW"
+      },
+      "oracles": {
+        "chainlink": {
+          "n_ok": 13,
+          "n_err": 0,
+          "rpc_error_rate": 0.0,
+          "age_p50_s": 1417.0,
+          "age_p95_s": 1704.0,
+          "age_max_s": 1740.0,
+          "unique_updates": 1,
+          "cadence_deltas_n": 0,
+          "cadence_p50_s": null,
+          "cadence_p95_s": null,
+          "cadence_max_s": null,
+          "confidence": "LOW"
+        },
+        "redstone": {
+          "n_ok": 13,
+          "n_err": 0,
+          "rpc_error_rate": 0.0,
+          "age_p50_s": 181.0,
+          "age_p95_s": 505.0,
+          "age_max_s": 541.0,
+          "unique_updates": 4,
+          "cadence_deltas_n": 3,
+          "cadence_p50_s": 290.0,
+          "cadence_p95_s": 515.0,
+          "cadence_max_s": 540.0,
+          "confidence": "LOW"
+        },
+        "reflector": {
+          "n_ok": 13,
+          "n_err": 0,
+          "rpc_error_rate": 0.0,
+          "age_p50_s": 201.0,
+          "age_p95_s": 321.0,
+          "age_max_s": 321.0,
+          "unique_updates": 4,
+          "cadence_deltas_n": 3,
+          "cadence_p50_s": 300.0,
+          "cadence_p95_s": 300.0,
+          "cadence_max_s": 300.0,
+          "confidence": "LOW"
+        }
+      }
+    }
+  }
+}
