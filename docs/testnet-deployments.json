@@ -1,0 +1,27 @@
+{
+  "network": "testnet",
+  "rpc_url": "https://soroban-testnet.stellar.org",
+  "deployer_alias": "spike",
+  "deployer_address": "GCW7HYXJHY2XATQ3P2KJ3MTPKMQXWDV4Q3YVM7VMPKEEPANRDG2W6W4N",
+  "deployed_at": "2026-12-17T09:40:40Z",
+  "contracts": {
+    "price_guard": {
+      "contract_id": "CBDHAA4NEL5K5F3FMHQMFIS5XEIZFBZ2WMLLOX4S6SWN2L2BYWO3WLFN",
+      "wasm_hash": "961ee8cd96b0b4793398918cd3a27a192df6b3719eb0413538a58e0890a137d8",
+      "wasm_bytes": 16137,
+      "upload_tx": "b4dbda021fd05d132b4c2c90446dabc70b79ff4bc65b0d9d591eaa71ad356ccd",
+      "deploy_tx": "0327c81a30a32da3203ec92781a4c6752a46d31a36b86c0b06a273c74ff39db4",
+      "config_txs": {
+        "BTC": "5b645ec7d31e1491ad226b6f9abe633d431b399e4fa1891da1747f96805ec5a7",
+        "XLM": "a8717d3c8fe1639923d46466675d0c61cb0c37da7af7b5c64e26c1d47b298abb"
+      }
+    }
+  },
+  "upstream_oracles": {
+    "reflector_cex": "CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63",
+    "redstone_btc_feed": "CA4ANRUJLWRNEY6JT46LP2O7YM2R7HJWYWWIQUPW3WQEYXTV7GHIPC3L",
+    "redstone_adapter": "CBIHT4HVRIT5OMVLSXZ44J2ZAXYBDDGOSCN3LTN2DOC6SWHDS5IP6BK3",
+    "chainlink_proxy": "CBUF6IADAWPWIDWRTHJNINKXHG2UTIQ6TU2F2HRAXWAI7OT3KJPKK6O4",
+    "chainlink_btc_data_id": "01a0b4d920000332000000000000000000000000000000000000000000000000"
+  }
+}

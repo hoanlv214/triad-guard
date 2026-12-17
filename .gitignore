@@ -1,0 +1,31 @@
+# Rust / Soroban
+target/
+**/*.rs.bk
+*.wasm
+
+# Node / TypeScript / Vite
+node_modules/
+dist/
+build/
+.vite/
+*.tsbuildinfo
+
+# Secrets & local testnet keypairs
+.env
+.env.local
+.env.*.local
+*.secret
+.stellar/
+
+# Live telemetry & temporary data
+data/*.jsonl
+data/*.tmp
+
+# Python & OS / Editor
+__pycache__/
+*.pyc
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
