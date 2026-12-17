@@ -13,10 +13,11 @@ use soroban_sdk::{
 use crate::oracles::{
     chainlink::ChainlinkClient,
     redstone::{RedStoneAdapterClient, RedStoneFeedClient},
-    reflector::{Asset as ReflectorAsset, ReflectorClient},
+    reflector::{Asset as ReflectorAsset, PriceData as ReflectorPriceData, ReflectorClient},
 };
 
 pub const TARGET_DECIMALS: u32 = 14;
+pub const DEFAULT_RESOLUTION_SECS: u32 = 300;
 const MAX_SUPPORTED_DECIMALS: u32 = 36;
 const BPS_DENOM: u128 = 10_000;
 const TTL_THRESHOLD: u32 = 100_000;
@@ -27,6 +28,8 @@ const TTL_EXTEND_TO: u32 = 500_000;
 pub enum DataKey {
     Owner,
     AssetConfig(Symbol),
+    AssetList,
+    StellarAlias(Address),
 }
 
 #[contracttype]
@@ -164,8 +167,56 @@ impl PriceGuardContract {
             }
         }
 
-        let key = DataKey::AssetConfig(asset);
+        let key = DataKey::AssetConfig(asset.clone());
         env.storage().persistent().set(&key, &config);
+        env.storage()
+            .persistent()
+            .extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND_TO);
+
+        let mut list: Vec<Symbol> = env
+            .storage()
+            .persistent()
+            .get(&DataKey::AssetList)
+            .unwrap_or_else(|| Vec::new(&env));
+        let mut exists = false;
+        for item in list.iter() {
+            if item == asset {
+                exists = true;
+                break;
+            }
+        }
+        if !exists {
+            list.push_back(asset);
+            env.storage().persistent().set(&DataKey::AssetList, &list);
+        }
+        env.storage()
+            .persistent()
+            .extend_ttl(&DataKey::AssetList, TTL_THRESHOLD, TTL_EXTEND_TO);
+
+        env.storage()
+            .instance()
+            .extend_ttl(TTL_THRESHOLD, TTL_EXTEND_TO);
+        Ok(())
+    }
+
+    pub fn set_asset_alias(
+        env: Env,
+        token: Address,
+        asset: Symbol,
+    ) -> Result<(), GuardError> {
+        let owner = Self::get_owner(env.clone());
+        owner.require_auth();
+
+        if !env
+            .storage()
+            .persistent()
+            .has(&DataKey::AssetConfig(asset.clone()))
+        {
+            return Err(GuardError::AssetNotConfigured);
+        }
+
+        let key = DataKey::StellarAlias(token);
+        env.storage().persistent().set(&key, &asset);
         env.storage()
             .persistent()
             .extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND_TO);
@@ -198,6 +249,52 @@ impl PriceGuardContract {
 
     pub fn inspect_price(env: Env, asset: Symbol) -> Result<GuardReport, GuardError> {
         evaluate_asset(&env, &asset)
+    }
+
+    // ---------------- SEP-40 Drop-In Interface ----------------
+
+    pub fn decimals(env: Env) -> u32 {
+        let _ = env;
+        TARGET_DECIMALS
+    }
+
+    pub fn base(env: Env) -> ReflectorAsset {
+        ReflectorAsset::Other(Symbol::new(&env, "USD"))
+    }
+
+    pub fn resolution(env: Env) -> u32 {
+        let _ = env;
+        DEFAULT_RESOLUTION_SECS
+    }
+
+    pub fn assets(env: Env) -> Vec<ReflectorAsset> {
+        let list: Vec<Symbol> = env
+            .storage()
+            .persistent()
+            .get(&DataKey::AssetList)
+            .unwrap_or_else(|| Vec::new(&env));
+        let mut out: Vec<ReflectorAsset> = Vec::new(&env);
+        for sym in list.iter() {
+            out.push_back(ReflectorAsset::Other(sym));
+        }
+        out
+    }
+
+    pub fn lastprice(env: Env, asset: ReflectorAsset) -> Option<ReflectorPriceData> {
+        let sym = match asset {
+            ReflectorAsset::Other(s) => s,
+            ReflectorAsset::Stellar(addr) => env
+                .storage()
+                .persistent()
+                .get(&DataKey::StellarAlias(addr))?,
+        };
+        match Self::get_price(env, sym) {
+            Ok(guarded) => Some(ReflectorPriceData {
+                price: guarded.price,
+                timestamp: guarded.timestamp,
+            }),
+            Err(_) => None,
+        }
     }
 }
 

@@ -1136,6 +1136,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "lending_vault"
+version = "0.1.0"
+dependencies = [
+ "mock_oracle",
+ "price_guard",
+ "soroban-sdk",
+]
+
+[[package]]
 name = "libc"
 version = "0.2.191"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1183,6 +1192,13 @@ dependencies = [
  "pkcs8 0.11.0",
  "shake",
  "signature 3.0.0",
+]
+
+[[package]]
+name = "mock_oracle"
+version = "0.1.0"
+dependencies = [
+ "soroban-sdk",
 ]
 
 [[package]]

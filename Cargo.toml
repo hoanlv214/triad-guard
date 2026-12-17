@@ -1,6 +1,10 @@
 [workspace]
 resolver = "2"
-members = ["contracts/price_guard"]
+members = [
+  "contracts/price_guard",
+  "contracts/mock_oracle",
+  "contracts/lending_vault",
+]
 
 [workspace.dependencies]
 soroban-sdk = "30.0.0"
