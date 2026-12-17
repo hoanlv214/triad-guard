@@ -135,3 +135,11 @@ npm run keeper
 ## Market Validation Log (Stellar Ecosystem / Prediction Users)
 
 *Interviews scheduled Dec 18–26, 2026 to validate lock-after-close oracle gating directly with Stellar builders and prediction-market users (entries will be logged here verbatim as conducted — zero fabricated feedback).*
+
+---
+
+## License & Legal
+
+- **Open-Source License:** [MIT License](./LICENSE)
+- **Terms of Use:** [`docs/TERMS.md`](./docs/TERMS.md) (Testnet experimental software, non-custodial execution, risk & mock disclosures)
+- **Privacy Policy:** [`docs/PRIVACY.md`](./docs/PRIVACY.md) (Zero first-party database, client-side RPC & public ledger transparency)

@@ -916,7 +916,37 @@ export function App() {
         </main>
 
         <footer className="border-t border-[#22323A] bg-[#0E171C] px-4 py-3.5 text-center text-xs text-[#8EA2AA]">
-          TriadGuard on Stellar Testnet. Prices guarded by Reflector, RedStone, and Chainlink. Mock oracle demos are labeled.
+          <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
+            <span>
+              TriadGuard on Stellar Testnet. Prices guarded by Reflector, RedStone, and Chainlink. Mock oracle demos are labeled.
+            </span>
+            <span className="inline-flex items-center gap-3 text-[#CBD5E1]">
+              <a
+                href="https://github.com/hoanlv214/triad-guard/blob/main/docs/TERMS.md"
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-[#ACF47D] transition"
+              >
+                Terms
+              </a>
+              <a
+                href="https://github.com/hoanlv214/triad-guard/blob/main/docs/PRIVACY.md"
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-[#ACF47D] transition"
+              >
+                Privacy
+              </a>
+              <a
+                href="https://github.com/hoanlv214/triad-guard/blob/main/LICENSE"
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-[#ACF47D] transition"
+              >
+                MIT License
+              </a>
+            </span>
+          </div>
         </footer>
       </div>
 
