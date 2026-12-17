@@ -1,14 +1,17 @@
+//! Comparative SEP-40 Lending Vault (v2: real XLM SAC collateral + real SEP-41 mock_usd debt token).
 #![no_std]
 
 #[cfg(test)]
 mod test;
 
 use soroban_sdk::{
-    contract, contractclient, contracterror, contractimpl, contracttype, Address, Env, Symbol,
+    contract, contractclient, contracterror, contractimpl, contracttype,
+    token::Client as TokenClient, Address, Env, Symbol,
 };
 
-const PRICE_SCALE_1E14: i128 = 100_000_000_000_000;
-const BPS_DENOM: i128 = 10_000;
+pub const PRICE_SCALE_1E14: i128 = 100_000_000_000_000;
+pub const BPS_DENOM: i128 = 10_000;
+pub const MIN_AMOUNT: i128 = 1_000; // 0.0001 XLM or $0.0001 mUSD at 7 decimals
 const TTL_THRESHOLD: u32 = 100_000;
 const TTL_EXTEND_TO: u32 = 500_000;
 
@@ -35,6 +38,7 @@ pub trait Sep40Oracle {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum DataKey {
     Config,
+    BadDebt,
     Position(Address),
 }
 
@@ -43,7 +47,10 @@ pub enum DataKey {
 pub struct VaultConfig {
     pub owner: Address,
     pub oracle: Address,
+    pub collateral_token: Address,
+    pub debt_token: Address,
     pub asset: Symbol,
+    pub use_stellar_asset: bool,
     pub is_guarded: bool,
     pub ltv_bps: u32,
     pub liq_threshold_bps: u32,
@@ -76,6 +83,7 @@ pub struct LiquidationResult {
     pub borrower: Address,
     pub repaid_debt_usd_1e7: i128,
     pub seized_collateral_1e7: i128,
+    pub bad_debt_usd_1e7: i128,
     pub oracle_price_1e14: i128,
 }
 
@@ -89,6 +97,8 @@ pub enum VaultError {
     PositionHealthy = 4,
     NoDebt = 5,
     InsufficientCollateral = 6,
+    InsufficientLiquidity = 7,
+    AmountTooSmall = 8,
 }
 
 #[contract]
@@ -101,7 +111,10 @@ impl LendingVaultContract {
         env: Env,
         owner: Address,
         oracle: Address,
+        collateral_token: Address,
+        debt_token: Address,
         asset: Symbol,
+        use_stellar_asset: bool,
         is_guarded: bool,
         ltv_bps: u32,
         liq_threshold_bps: u32,
@@ -114,13 +127,17 @@ impl LendingVaultContract {
         let cfg = VaultConfig {
             owner,
             oracle,
+            collateral_token,
+            debt_token,
             asset,
+            use_stellar_asset,
             is_guarded,
             ltv_bps,
             liq_threshold_bps,
             liq_bonus_bps,
         };
         env.storage().instance().set(&DataKey::Config, &cfg);
+        env.storage().instance().set(&DataKey::BadDebt, &0i128);
         env.storage()
             .instance()
             .extend_ttl(TTL_THRESHOLD, TTL_EXTEND_TO);
@@ -131,6 +148,13 @@ impl LendingVaultContract {
             .instance()
             .get(&DataKey::Config)
             .expect("vault not initialized")
+    }
+
+    pub fn get_bad_debt(env: Env) -> i128 {
+        env.storage()
+            .instance()
+            .get(&DataKey::BadDebt)
+            .unwrap_or(0)
     }
 
     pub fn set_oracle(env: Env, oracle: Address, is_guarded: bool) {
@@ -145,29 +169,14 @@ impl LendingVaultContract {
     }
 
     pub fn get_position(env: Env, user: Address) -> Position {
-        env.storage()
-            .persistent()
-            .get(&DataKey::Position(user))
-            .unwrap_or(Position {
-                collateral_1e7: 0,
-                debt_usd_1e7: 0,
-            })
-    }
-
-    pub fn reset_position(env: Env, user: Address) {
-        let cfg = Self::get_config(env.clone());
-        cfg.owner.require_auth();
         let key = DataKey::Position(user);
-        env.storage().persistent().set(
-            &key,
-            &Position {
+        match env.storage().persistent().get::<_, Position>(&key) {
+            Some(pos) => pos,
+            None => Position {
                 collateral_1e7: 0,
                 debt_usd_1e7: 0,
             },
-        );
-        env.storage()
-            .persistent()
-            .extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND_TO);
+        }
     }
 
     pub fn deposit_collateral(
@@ -176,14 +185,21 @@ impl LendingVaultContract {
         amount_1e7: i128,
     ) -> Result<Position, VaultError> {
         user.require_auth();
-        if amount_1e7 <= 0 {
-            return Err(VaultError::InvalidAmount);
+        if amount_1e7 < MIN_AMOUNT {
+            return Err(VaultError::AmountTooSmall);
         }
+        let cfg = Self::get_config(env.clone());
         let mut pos = Self::get_position(env.clone(), user.clone());
         pos.collateral_1e7 = pos
             .collateral_1e7
             .checked_add(amount_1e7)
             .ok_or(VaultError::InvalidAmount)?;
+
+        TokenClient::new(&env, &cfg.collateral_token).transfer(
+            &user,
+            &env.current_contract_address(),
+            &amount_1e7,
+        );
         save_position(&env, &user, &pos);
         Ok(pos)
     }
@@ -194,8 +210,8 @@ impl LendingVaultContract {
         usd_amount_1e7: i128,
     ) -> Result<Position, VaultError> {
         user.require_auth();
-        if usd_amount_1e7 <= 0 {
-            return Err(VaultError::InvalidAmount);
+        if usd_amount_1e7 < MIN_AMOUNT {
+            return Err(VaultError::AmountTooSmall);
         }
         let cfg = Self::get_config(env.clone());
         let mut pos = Self::get_position(env.clone(), user.clone());
@@ -218,11 +234,19 @@ impl LendingVaultContract {
             return Err(VaultError::ExceedsLtv);
         }
 
+        let debt_client = TokenClient::new(&env, &cfg.debt_token);
+        let vault_addr = env.current_contract_address();
+        if debt_client.balance(&vault_addr) < usd_amount_1e7 {
+            return Err(VaultError::InsufficientLiquidity);
+        }
+
         pos.debt_usd_1e7 = new_debt;
+        debt_client.transfer(&vault_addr, &user, &usd_amount_1e7);
         save_position(&env, &user, &pos);
         Ok(pos)
     }
 
+    /// Oracle-independent debt repayment so users can always repay during an oracle pause.
     pub fn repay(
         env: Env,
         user: Address,
@@ -232,11 +256,64 @@ impl LendingVaultContract {
         if usd_amount_1e7 <= 0 {
             return Err(VaultError::InvalidAmount);
         }
+        let cfg = Self::get_config(env.clone());
         let mut pos = Self::get_position(env.clone(), user.clone());
         if pos.debt_usd_1e7 <= 0 {
             return Err(VaultError::NoDebt);
         }
-        pos.debt_usd_1e7 = pos.debt_usd_1e7.saturating_sub(usd_amount_1e7).max(0);
+        let actual_repay = usd_amount_1e7.min(pos.debt_usd_1e7);
+        if actual_repay < MIN_AMOUNT && actual_repay < pos.debt_usd_1e7 {
+            return Err(VaultError::AmountTooSmall);
+        }
+
+        TokenClient::new(&env, &cfg.debt_token).transfer(
+            &user,
+            &env.current_contract_address(),
+            &actual_repay,
+        );
+        pos.debt_usd_1e7 -= actual_repay;
+        save_position(&env, &user, &pos);
+        Ok(pos)
+    }
+
+    /// Oracle-independent when debt == 0 (safe exit); requires SEP-40 price & LTV check when debt > 0.
+    pub fn withdraw_collateral(
+        env: Env,
+        user: Address,
+        amount_1e7: i128,
+    ) -> Result<Position, VaultError> {
+        user.require_auth();
+        if amount_1e7 <= 0 {
+            return Err(VaultError::InvalidAmount);
+        }
+        let cfg = Self::get_config(env.clone());
+        let mut pos = Self::get_position(env.clone(), user.clone());
+        if amount_1e7 > pos.collateral_1e7 {
+            return Err(VaultError::InsufficientCollateral);
+        }
+        if amount_1e7 < MIN_AMOUNT && amount_1e7 < pos.collateral_1e7 {
+            return Err(VaultError::AmountTooSmall);
+        }
+
+        let remaining_col = pos.collateral_1e7 - amount_1e7;
+        if pos.debt_usd_1e7 > 0 {
+            let (price_1e14, _) = read_sep40_price(&env, &cfg)?;
+            let rem_usd_1e7 = collateral_value_usd_1e7(remaining_col, price_1e14)?;
+            let max_borrow_after = rem_usd_1e7
+                .checked_mul(cfg.ltv_bps as i128)
+                .ok_or(VaultError::InvalidAmount)?
+                / BPS_DENOM;
+            if pos.debt_usd_1e7 > max_borrow_after {
+                return Err(VaultError::ExceedsLtv);
+            }
+        }
+
+        pos.collateral_1e7 = remaining_col;
+        TokenClient::new(&env, &cfg.collateral_token).transfer(
+            &env.current_contract_address(),
+            &user,
+            &amount_1e7,
+        );
         save_position(&env, &user, &pos);
         Ok(pos)
     }
@@ -245,12 +322,21 @@ impl LendingVaultContract {
         env: Env,
         liquidator: Address,
         borrower: Address,
+        repay_amt_1e7: i128,
     ) -> Result<LiquidationResult, VaultError> {
         liquidator.require_auth();
+        if repay_amt_1e7 <= 0 {
+            return Err(VaultError::InvalidAmount);
+        }
         let cfg = Self::get_config(env.clone());
         let mut pos = Self::get_position(env.clone(), borrower.clone());
         if pos.debt_usd_1e7 <= 0 {
             return Err(VaultError::NoDebt);
+        }
+
+        let actual_repay = repay_amt_1e7.min(pos.debt_usd_1e7);
+        if actual_repay < MIN_AMOUNT && actual_repay < pos.debt_usd_1e7 {
+            return Err(VaultError::AmountTooSmall);
         }
 
         let (price_1e14, _) = read_sep40_price(&env, &cfg)?;
@@ -264,25 +350,49 @@ impl LendingVaultContract {
             return Err(VaultError::PositionHealthy);
         }
 
-        let repaid = pos.debt_usd_1e7;
-        let seize_usd_1e7 = repaid
-            .checked_mul((BPS_DENOM + cfg.liq_bonus_bps as i128) as i128)
-            .ok_or(VaultError::InvalidAmount)?
-            / BPS_DENOM;
-        let raw_seized_collateral = seize_usd_1e7
-            .checked_mul(PRICE_SCALE_1E14)
-            .ok_or(VaultError::InvalidAmount)?
-            / price_1e14;
-        let seized_collateral_1e7 = raw_seized_collateral.min(pos.collateral_1e7);
+        // Round seizure UP (protocol-favorable) with overflow checks and reject dust zero-seize.
+        let bonus_factor = BPS_DENOM
+            .checked_add(cfg.liq_bonus_bps as i128)
+            .ok_or(VaultError::InvalidAmount)?;
+        let seize_usd_1e7 = mul_ceil_div(actual_repay, bonus_factor, BPS_DENOM)?;
+        let raw_seized_collateral = mul_ceil_div(seize_usd_1e7, PRICE_SCALE_1E14, price_1e14)?;
+        if raw_seized_collateral <= 0 {
+            return Err(VaultError::AmountTooSmall);
+        }
 
-        pos.debt_usd_1e7 = 0;
+        let seized_collateral_1e7 = raw_seized_collateral.min(pos.collateral_1e7);
+        let vault_addr = env.current_contract_address();
+
+        TokenClient::new(&env, &cfg.debt_token).transfer(&liquidator, &vault_addr, &actual_repay);
+        if seized_collateral_1e7 > 0 {
+            TokenClient::new(&env, &cfg.collateral_token).transfer(
+                &vault_addr,
+                &liquidator,
+                &seized_collateral_1e7,
+            );
+        }
+
+        pos.debt_usd_1e7 -= actual_repay;
         pos.collateral_1e7 -= seized_collateral_1e7;
+
+        let mut bad_debt_usd_1e7 = 0i128;
+        if pos.collateral_1e7 == 0 && pos.debt_usd_1e7 > 0 {
+            bad_debt_usd_1e7 = pos.debt_usd_1e7;
+            pos.debt_usd_1e7 = 0;
+            let prev_bd = Self::get_bad_debt(env.clone());
+            let next_bd = prev_bd
+                .checked_add(bad_debt_usd_1e7)
+                .ok_or(VaultError::InvalidAmount)?;
+            env.storage().instance().set(&DataKey::BadDebt, &next_bd);
+        }
+
         save_position(&env, &borrower, &pos);
 
         Ok(LiquidationResult {
             borrower,
-            repaid_debt_usd_1e7: repaid,
+            repaid_debt_usd_1e7: actual_repay,
             seized_collateral_1e7,
+            bad_debt_usd_1e7,
             oracle_price_1e14: price_1e14,
         })
     }
@@ -331,11 +441,19 @@ fn save_position(env: &Env, user: &Address, pos: &Position) {
     env.storage()
         .persistent()
         .extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND_TO);
+    env.storage()
+        .instance()
+        .extend_ttl(TTL_THRESHOLD, TTL_EXTEND_TO);
 }
 
 fn read_sep40_price(env: &Env, cfg: &VaultConfig) -> Result<(i128, u64), VaultError> {
     let client = Sep40OracleClient::new(env, &cfg.oracle);
-    let data = match client.try_lastprice(&Sep40Asset::Other(cfg.asset.clone())) {
+    let query = if cfg.use_stellar_asset {
+        Sep40Asset::Stellar(cfg.collateral_token.clone())
+    } else {
+        Sep40Asset::Other(cfg.asset.clone())
+    };
+    let data = match client.try_lastprice(&query) {
         Ok(Ok(Some(d))) => d,
         _ => return Err(VaultError::OracleUnavailable),
     };
@@ -346,8 +464,25 @@ fn read_sep40_price(env: &Env, cfg: &VaultConfig) -> Result<(i128, u64), VaultEr
 }
 
 fn collateral_value_usd_1e7(collateral_1e7: i128, price_1e14: i128) -> Result<i128, VaultError> {
+    if collateral_1e7 < 0 || price_1e14 <= 0 {
+        return Err(VaultError::OracleUnavailable);
+    }
     let prod = collateral_1e7
         .checked_mul(price_1e14)
-        .ok_or(VaultError::OracleUnavailable)?;
+        .ok_or(VaultError::InvalidAmount)?;
     Ok(prod / PRICE_SCALE_1E14)
+}
+
+fn mul_ceil_div(a: i128, b: i128, denom: i128) -> Result<i128, VaultError> {
+    if a < 0 || b < 0 || denom <= 0 {
+        return Err(VaultError::InvalidAmount);
+    }
+    if a == 0 || b == 0 {
+        return Ok(0);
+    }
+    let num = a.checked_mul(b).ok_or(VaultError::InvalidAmount)?;
+    let adjusted = num
+        .checked_add(denom - 1)
+        .ok_or(VaultError::InvalidAmount)?;
+    Ok(adjusted / denom)
 }

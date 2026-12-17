@@ -4,6 +4,7 @@ members = [
   "crates/guard_math",
   "contracts/price_guard",
   "contracts/mock_oracle",
+  "contracts/mock_usd",
   "contracts/lending_vault",
 ]
 

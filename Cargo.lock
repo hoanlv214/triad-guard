@@ -1242,6 +1242,7 @@ name = "lending_vault"
 version = "0.1.0"
 dependencies = [
  "mock_oracle",
+ "mock_usd",
  "price_guard",
  "soroban-sdk",
 ]
@@ -1304,6 +1305,13 @@ dependencies = [
 
 [[package]]
 name = "mock_oracle"
+version = "0.1.0"
+dependencies = [
+ "soroban-sdk",
+]
+
+[[package]]
+name = "mock_usd"
 version = "0.1.0"
 dependencies = [
  "soroban-sdk",
@@ -1460,6 +1468,7 @@ name = "price_guard"
 version = "0.1.0"
 dependencies = [
  "guard_math",
+ "mock_oracle",
  "soroban-sdk",
 ]
 

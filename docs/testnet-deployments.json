@@ -105,6 +105,101 @@
           "XLM"
         ]
       }
+    },
+    "mock_usd_v2": {
+      "version": "v2",
+      "contract_id": "CBQ7JMF6QW3VCAWK4GBBICO5PJYJHXB44DT6QBDUAM45UDGHMQZ2IG7Z",
+      "wasm_hash": "abbaa5cef11e92d80745e889743440aed42e28699eb7509dcd9b057bd87ce85f",
+      "upload_tx": "9994ae883126e9dee7dd66ebf8ad3b72373c357b463db98686a7027390a9019f",
+      "deploy_tx": "c4a438244be31956f04885ce5feeccaedd97b514b3954025592d3bc493a58dcf",
+      "decimals": 7,
+      "symbol": "mUSD",
+      "mint_txs": {
+        "vault_live_v2": "ad65ccd2f055be87562eff1551f8d3e968b684ceec262947bcb0b07337832f89",
+        "vault_lab_unprotected_v2": "a54b5ed02bc17a6fc45a02fa547e179f82c6fbe664431dbac3a6244f017c7a8e",
+        "vault_lab_guarded_v2": "ab2fc84a014c683cd34a76799ca3ed4fb4019253a33dafc54d5d87fc8a8176a2",
+        "vault_lab_unprotected_2src_v2": "eb593d090372204b021450daf346ee8f4efd23b6a7465ec56a0d5818322fc33f",
+        "vault_lab_guarded_2src_v2": "23dd5bd6dc044b093d7c760f840c18865daf36a8a3cbc5bdc3a1bcd583740798",
+        "deployer_user": "e65d1129f9684de074bd384f9bdf0f46579ead9d620bce2744139bb522ea54c8",
+        "liquidator_user": "55a46b1890287ee929df60c366239267467bb893037e15a6eca1e004d7e5cf9c"
+      }
+    },
+    "mock_oracles_v2": [
+      {
+        "name": "feed_a",
+        "contract_id": "CDUVR22HASKCU3BRUJNIE7CXNP5PTWUFMSDMQJUAJOYSPUQJ3FQNI72V",
+        "wasm_hash": "cfbed44cdd89fd2f169961b8bbeec9eac08a9a4e80b1d820c361160aa545f1cf",
+        "deploy_tx": "2baba194b6d0f6571276a9636a1fdf0c5a3eec2fa30802183074ce547d0eb85a"
+      },
+      {
+        "name": "feed_b",
+        "contract_id": "CBMECTNBGLOSGCPA2UVTV27BZONNZGJ5PB6NN3KHDGYP3H3AN2XALS3P",
+        "wasm_hash": "cfbed44cdd89fd2f169961b8bbeec9eac08a9a4e80b1d820c361160aa545f1cf",
+        "deploy_tx": "07fc7f907b33ee2bfe6e95aca997a71944574a440be5e749efc356bbff61ff4a"
+      },
+      {
+        "name": "feed_c",
+        "contract_id": "CCTBGRQK3ZQAJJIYBYUIUYW7OJVZKI7K6HNWYOORTCP4EW2ZASUP6G5O",
+        "wasm_hash": "cfbed44cdd89fd2f169961b8bbeec9eac08a9a4e80b1d820c361160aa545f1cf",
+        "deploy_tx": "eec5142886803e873007d2c08a6f8b79811ece9400c207d239099ddbef37d1b9"
+      }
+    ],
+    "lab_guard_v2": {
+      "version": "v2",
+      "contract_id": "CCJLLXH4URIN53KWR3B5XCDRLXUHJLA5YKEMAC4XWRK6WLLK4NGOALKZ",
+      "wasm_hash": "eda225f0a5ab95e895790b84e8828002f28bc22768c6f694192d9cdfddc1dcc5",
+      "deploy_tx": "40c843ed1a1214df6a986674a7f1338535448a967dc995ae56e50f281032838d",
+      "config_txs": {
+        "XLM3": "853b13d3628d3925c8c49cf7f46dc01d6ae12f61d87bb955ecd29c13abd7340c",
+        "XLM2": "53c41d92e9158bf0cc756cbc11521ddfa96630c08bcc442990e1af8b42b20e50"
+      }
+    },
+    "vault_live_v2": {
+      "version": "v2",
+      "contract_id": "CBCNFAQB77OBQGI3JTLUK62VBB6KBMMXRMZP3LDZMSFGPOWZX6R3SX57",
+      "wasm_hash": "272b6d4117d99b7f85a57d392ee2168067c7882d5857fd8562a43e23cce08cbf",
+      "upload_tx": "7be56f501c6bcb62a19c29ec8150a599dd0522c42ee6d59924e393c602bb7990",
+      "deploy_tx": "4cc21313e384182b5f9f8d4df645a493aa989d72d84ec2622a0fd522d5164401",
+      "oracle": "CBFSGRWRJVW2WD2RXTUEO3G3WCKIWZ3O7Z4CJTSVRYGXT4RPCM3BGCQW",
+      "collateral_token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "debt_token": "CBQ7JMF6QW3VCAWK4GBBICO5PJYJHXB44DT6QBDUAM45UDGHMQZ2IG7Z",
+      "params": {
+        "ltv_bps": 6000,
+        "liq_threshold_bps": 7500,
+        "liq_bonus_bps": 500
+      }
+    },
+    "vault_lab_unprotected_v2": {
+      "version": "v2",
+      "contract_id": "CBBFBRQJXBNI4VVRMS2WLX4PAGEYC6YUU53AEOGTU5UCTEKNC7ZV4CQC",
+      "wasm_hash": "272b6d4117d99b7f85a57d392ee2168067c7882d5857fd8562a43e23cce08cbf",
+      "deploy_tx": "37617b1d5fa87a7c5eb343e4f2c365afd779f37e5f2e4de24fdb2677508af815",
+      "oracle": "CDUVR22HASKCU3BRUJNIE7CXNP5PTWUFMSDMQJUAJOYSPUQJ3FQNI72V",
+      "asset": "XLM3"
+    },
+    "vault_lab_guarded_v2": {
+      "version": "v2",
+      "contract_id": "CAPMOIG3U5KALJZBNHN7UITNEK65CQXPJPIZBGBWPOC4QNIA5YFWJ36A",
+      "wasm_hash": "272b6d4117d99b7f85a57d392ee2168067c7882d5857fd8562a43e23cce08cbf",
+      "deploy_tx": "d7c13851a8da99bc9a9b9c5977f18255ae6489d939934dd3023985e571f437e9",
+      "oracle": "CCJLLXH4URIN53KWR3B5XCDRLXUHJLA5YKEMAC4XWRK6WLLK4NGOALKZ",
+      "asset": "XLM3"
+    },
+    "vault_lab_unprotected_2src_v2": {
+      "version": "v2",
+      "contract_id": "CB7CKAWS5Z26Q4544IL5XZFOOLMOL7RZM2VUT5HSAWM4J37TREPJA5JX",
+      "wasm_hash": "272b6d4117d99b7f85a57d392ee2168067c7882d5857fd8562a43e23cce08cbf",
+      "deploy_tx": "d912efb0dbcb1da674f6eebdb237820bda8d507dc014c207503eae5ddf44ebf4",
+      "oracle": "CDUVR22HASKCU3BRUJNIE7CXNP5PTWUFMSDMQJUAJOYSPUQJ3FQNI72V",
+      "asset": "XLM2"
+    },
+    "vault_lab_guarded_2src_v2": {
+      "version": "v2",
+      "contract_id": "CBEI44T4JJWVGJLW7WRQYLRZHU6WSJNJL7ZLN6LZCS6ASFEZQUBMDXY3",
+      "wasm_hash": "272b6d4117d99b7f85a57d392ee2168067c7882d5857fd8562a43e23cce08cbf",
+      "deploy_tx": "079ef6654cb2b143b93da1dc0541ab13ac113dc498e6e35974f18ce8d018ec68",
+      "oracle": "CCJLLXH4URIN53KWR3B5XCDRLXUHJLA5YKEMAC4XWRK6WLLK4NGOALKZ",
+      "asset": "XLM2"
     }
   },
   "upstream_oracles": {
@@ -114,5 +209,7 @@
     "chainlink_proxy": "CBUF6IADAWPWIDWRTHJNINKXHG2UTIQ6TU2F2HRAXWAI7OT3KJPKK6O4",
     "chainlink_btc_data_id": "01a0b4d920000332000000000000000000000000000000000000000000000000",
     "chainlink_xlm_data_id": "017be2f55a000332000000000000000000000000000000000000000000000000"
-  }
+  },
+  "liquidator_alias": "lab_liq",
+  "liquidator_address": "GCSBPOXKIBZHFNJAZJ3XM4X2RH2IFUOBX2Y4URGMIRN4WSV2FDFKKAIQ"
 }
