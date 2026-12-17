@@ -14,6 +14,7 @@
     "sync:data": "python scripts/sync_web_data.py",
     "web:dev": "npm --prefix packages/web run dev",
     "web:build": "npm --prefix packages/web run build",
+    "judge": "python scripts/judge.py",
     "keeper": "python scripts/binary_market_keeper.py --contract CALU5XAAECTB5ZTHYLVUSB57D52CNTGZDNOTO333S3RKXTPPTIZIGJRV --interval 30 --auto-schedule-hourly --lookahead-hours 2"
   }
 }

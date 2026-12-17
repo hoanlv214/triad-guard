@@ -87,6 +87,16 @@ Verified directly in `contracts/price_guard/src/lib.rs` and `oracles.rs`:
 
 ## Quickstart & Judge Verification (Zero Private Keys Required)
 
+### 1-Command Verification (Recommended)
+
+```bash
+git clone https://github.com/hoanlv214/triad-guard.git && cd triad-guard
+./scripts/judge.sh          # macOS / Linux (add --dev to launch localhost:5173)
+# Windows PowerShell: .\scripts\judge.ps1   |   Cross-platform: npm run judge
+```
+
+Verifies git provenance & zero secrets (`S...`), all 72 Rust/Soroban tests, 22 Web Vitest tests + TypeScript/Vite build, all 45 Stellar Testnet Horizon deploy/proof tx hashes, and live Vercel + Testnet RPC health.
+
 ### Prerequisites
 - Rust (`wasm32v1-none` target: `rustup target add wasm32v1-none`), Node.js `v20+`, Python `3.10+`
 - Optional for Testnet CLI writes / rebuilds: `stellar-cli` (`v30+`)
