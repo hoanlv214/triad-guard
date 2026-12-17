@@ -85,4 +85,16 @@ describe("guardMath TS mirror", () => {
     expect(cmp.guardedPriceUsd).toBe(63_000);
     expect(cmp.guardedLossUsd).toBeCloseTo(13_500, 0);
   });
+
+  it("supports PreMinTimestamp (#8) and fails closed on 2-source divergence (S7)", () => {
+    expect(RejectReason.PreMinTimestamp).toBe(8);
+    const twoSource = healthyInputs().slice(0, 2);
+    twoSource[0].priceUsd = 0.168;
+    twoSource[1].priceUsd = 0.12;
+    const res = evaluateGuardSimulation(twoSource, 200, 2);
+    expect(res.ok).toBe(false);
+    expect(res.errorCode).toBe(3);
+    expect(res.sources[0].reason).toBe(RejectReason.DeviationExceeded);
+    expect(res.sources[1].reason).toBe(RejectReason.DeviationExceeded);
+  });
 });

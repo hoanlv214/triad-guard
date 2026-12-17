@@ -11,6 +11,7 @@ export enum RejectReason {
   FutureTimestamp = 5,
   StalePrice = 6,
   DeviationExceeded = 7,
+  PreMinTimestamp = 8,
 }
 
 export const REJECT_LABELS: Record<RejectReason, string> = {
@@ -22,6 +23,7 @@ export const REJECT_LABELS: Record<RejectReason, string> = {
   [RejectReason.FutureTimestamp]: "FutureTimestamp",
   [RejectReason.StalePrice]: "StalePrice",
   [RejectReason.DeviationExceeded]: "DeviationExceeded",
+  [RejectReason.PreMinTimestamp]: "PreMinTimestamp (< min_ts)",
 };
 
 export interface SimSourceInput {

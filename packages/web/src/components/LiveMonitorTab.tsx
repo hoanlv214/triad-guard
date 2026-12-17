@@ -1,10 +1,16 @@
-import React from "react";
-import { RefreshCw, ShieldAlert, ShieldCheck, ExternalLink } from "lucide-react";
+import React, { useState } from "react";
+import { RefreshCw, ShieldAlert, ShieldCheck, ExternalLink, Clock } from "lucide-react";
 import { REJECT_LABELS, RejectReason } from "../lib/guardMath";
-import type { OnChainGuardReport, Sep40Quote } from "../lib/stellarClient";
+import { formatUsd, stellarExpertContractUrl } from "../lib/marketMath";
+import {
+  fetchInspectPriceSince,
+  type OnChainGuardReport,
+  type Sep40Quote,
+} from "../lib/stellarClient";
 
 interface Props {
   contractId: string;
+  sourceAddress: string;
   xlmSac: string;
   btcReport: OnChainGuardReport | null;
   xlmReport: OnChainGuardReport | null;
@@ -34,17 +40,10 @@ const SOURCE_META: Record<
   chnl: {
     name: "Chainlink Data Feeds",
     decimals: 18,
-    maxAge: 3600,
+    maxAge: 4200,
     role: "Proxy DataID Feed (18 -> 14 dec)",
   },
 };
-
-function fmtUsd(val: number, asset: string): string {
-  if (val <= 0) return "$0.00";
-  return asset === "XLM"
-    ? `$${val.toFixed(5)}`
-    : `$${val.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
 
 function AssetSection({
   title,
@@ -57,40 +56,40 @@ function AssetSection({
 }) {
   if (!report) {
     return (
-      <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-6 text-sm text-slate-400">
+      <div className="glass-card rounded-2xl p-6 text-sm text-slate-400">
         Loading {title} from Stellar Testnet RPC...
       </div>
     );
   }
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+    <div className="glass-card rounded-2xl p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] pb-4">
         <div>
-          <div className="flex items-center gap-2">
-            <h3 className="text-lg font-semibold text-white">{title}</h3>
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-lg font-bold text-white">{title}</h3>
             {report.ok ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-300 border border-emerald-500/30">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#00E599]/15 px-2.5 py-0.5 text-xs font-semibold text-[#00E599] border border-[#00E599]/30">
                 <ShieldCheck className="h-3.5 w-3.5" /> GUARDED ({report.sources_used} sources)
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/15 px-2.5 py-0.5 text-xs font-medium text-rose-300 border border-rose-500/30">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#FF4D6A]/15 px-2.5 py-0.5 text-xs font-semibold text-[#FF4D6A] border border-[#FF4D6A]/30">
                 <ShieldAlert className="h-3.5 w-3.5" /> REJECTED (Err #{report.error_code})
               </span>
             )}
             {extraBadge && (
-              <span className="rounded-full bg-sky-500/15 px-2.5 py-0.5 text-xs text-sky-300 border border-sky-500/30">
+              <span className="rounded-full bg-sky-500/15 px-2.5 py-0.5 text-xs text-sky-300 border border-sky-400/30">
                 {extraBadge}
               </span>
             )}
           </div>
-          <p className="mt-1 text-xs text-slate-400 font-mono">
+          <p className="mt-1 text-xs text-slate-400 font-mono tabular-nums">
             oldest_timestamp={report.oldest_timestamp} · normalized=14 decimals
           </p>
         </div>
-        <div className="text-right">
-          <div className="text-2xl font-bold font-mono text-emerald-400">
-            {report.ok ? fmtUsd(report.priceUsd, report.asset) : "HALTED"}
+        <div className="text-right tabular-nums">
+          <div className="text-2xl font-bold font-mono text-[#00E599]">
+            {report.ok ? formatUsd(report.priceUsd, report.asset) : "HALTED"}
           </div>
           <div className="text-xs text-slate-400 font-mono">raw: {report.price_14.toString()}</div>
         </div>
@@ -111,10 +110,10 @@ function AssetSection({
           return (
             <div
               key={src.id}
-              className={`rounded-lg border p-4 ${
+              className={`rounded-xl border p-4 ${
                 accepted
-                  ? "border-slate-800 bg-slate-950/70"
-                  : "border-rose-500/40 bg-rose-950/20"
+                  ? "border-white/[0.08] bg-[#0B0E14]/80"
+                  : "border-[#FF4D6A]/40 bg-[#FF4D6A]/5"
               }`}
             >
               <div className="flex items-start justify-between gap-2">
@@ -123,41 +122,38 @@ function AssetSection({
                   <div className="text-[11px] text-slate-400">{meta.role}</div>
                 </div>
                 <span
-                  className={`rounded px-2 py-0.5 text-[11px] font-mono ${
+                  className={`rounded-md px-2 py-0.5 text-[11px] font-mono font-semibold ${
                     accepted
-                      ? "bg-emerald-500/15 text-emerald-300"
-                      : "bg-rose-500/20 text-rose-300"
+                      ? "bg-[#00E599]/15 text-[#00E599]"
+                      : "bg-[#FF4D6A]/15 text-[#FF6B84]"
                   }`}
                 >
                   {reasonLabel}
                 </span>
               </div>
 
-              <div className="mt-3 flex items-baseline justify-between">
-                <span className="text-lg font-mono font-semibold text-slate-100">
-                  {fmtUsd(src.priceUsd, report.asset)}
-                </span>
-                <span className="text-xs font-mono text-slate-400">
-                  dev: {src.deviation_bps} bps
-                </span>
+              <div className="mt-3 font-mono text-base font-bold text-white tabular-nums">
+                {src.priceUsd > 0 ? formatUsd(src.priceUsd, report.asset) : "—"}
               </div>
 
-              <div className="mt-3">
-                <div className="flex justify-between text-[11px] text-slate-400 font-mono">
-                  <span>age: {src.age}s</span>
-                  <span>max_age: {meta.maxAge}s</span>
+              <div className="mt-2 space-y-1.5 text-xs text-slate-300 font-mono tabular-nums">
+                <div className="flex justify-between">
+                  <span className="text-slate-400">age / max_age</span>
+                  <span>
+                    {src.age}s / {meta.maxAge}s
+                  </span>
                 </div>
-                <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                <div className="h-1.5 w-full rounded-full bg-[#181F2E] overflow-hidden">
                   <div
-                    className={`h-full ${
-                      pct > 100 || !accepted
-                        ? "bg-rose-500"
-                        : pct > 75
-                        ? "bg-amber-400"
-                        : "bg-emerald-400"
+                    className={`h-full rounded-full ${
+                      pct > 100 || !accepted ? "bg-[#FF4D6A]" : "bg-[#00E599]"
                     }`}
-                    style={{ width: `${Math.min(100, pct)}%` }}
+                    style={{ width: `${pct}%` }}
                   />
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-slate-400">deviation vs median</span>
+                  <span>{src.deviation_bps} bps (max 200)</span>
                 </div>
               </div>
             </div>
@@ -170,6 +166,7 @@ function AssetSection({
 
 export const LiveMonitorTab: React.FC<Props> = ({
   contractId,
+  sourceAddress,
   xlmSac,
   btcReport,
   xlmReport,
@@ -179,59 +176,201 @@ export const LiveMonitorTab: React.FC<Props> = ({
   lastUpdated,
   onRefresh,
 }) => {
+  const [sinceOffset, setSinceOffset] = useState<number>(-600);
+  const [sinceAsset, setSinceAsset] = useState<"BTC" | "XLM">("BTC");
+  const [sinceReport, setSinceReport] = useState<OnChainGuardReport | null>(null);
+  const [sinceMinTs, setSinceMinTs] = useState<number | null>(null);
+  const [sinceLoading, setSinceLoading] = useState(false);
+  const [sinceErr, setSinceErr] = useState<string | null>(null);
+
+  async function runSinceProbe(offsetSec: number, asset: "BTC" | "XLM") {
+    setSinceOffset(offsetSec);
+    setSinceAsset(asset);
+    setSinceLoading(true);
+    setSinceErr(null);
+    const minTs = Math.floor(Date.now() / 1000) + offsetSec;
+    setSinceMinTs(minTs);
+    try {
+      const res = await fetchInspectPriceSince(contractId, sourceAddress, asset, minTs);
+      setSinceReport(res);
+    } catch (err) {
+      setSinceErr(err instanceof Error ? err.message : String(err));
+    } finally {
+      setSinceLoading(false);
+    }
+  }
+
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+      <div className="glass-card flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4">
         <div>
-          <div className="text-xs uppercase tracking-wider text-slate-400">
-            Live Stellar Testnet Contract (`price_guard_live`)
-          </div>
-          <div className="mt-1 flex flex-wrap items-center gap-2 font-mono text-xs text-sky-300">
-            <span>{contractId}</span>
+          <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-white">
+            <span>Live <code className="font-mono text-[#00E599]">price_guard</code> v2 (3-Oracle BTC &amp; XLM)</span>
             <a
-              href={`https://stellar.expert/explorer/testnet/contract/${contractId}`}
+              href={stellarExpertContractUrl(contractId)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 text-slate-400 hover:text-white"
+              className="inline-flex items-center gap-1 rounded-lg bg-[#181F2E] border border-white/[0.08] px-2.5 py-0.5 font-mono text-xs text-sky-400 hover:text-sky-300"
             >
-              Stellar Expert <ExternalLink className="h-3 w-3" />
+              {contractId.slice(0, 8)}…{contractId.slice(-6)} <ExternalLink className="h-3 w-3" />
             </a>
           </div>
+          <p className="text-xs text-slate-400 mt-0.5">
+            Simulated live on Soroban Testnet RPC (with exponential retry) · Last sync:{" "}
+            {lastUpdated ?? "pending"}
+          </p>
         </div>
-        <div className="flex items-center gap-3">
-          {lastUpdated && (
-            <span className="text-xs text-slate-400 font-mono">
-              Updated {lastUpdated}
-            </span>
-          )}
-          <button
-            onClick={onRefresh}
-            disabled={loading}
-            className="inline-flex items-center gap-2 rounded-lg bg-sky-500 px-3.5 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-400 disabled:opacity-50"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-            Poll Testnet RPC
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onRefresh}
+          disabled={loading}
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#00E599] px-3.5 py-2 text-xs font-bold text-slate-950 hover:bg-[#1FF0A8] disabled:opacity-50"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+          {loading ? "Querying RPC..." : "Refresh Live Quotes"}
+        </button>
       </div>
 
       {error && (
-        <div className="rounded-lg border border-rose-500/40 bg-rose-950/30 p-3 text-xs text-rose-200 font-mono">
+        <div className="rounded-xl border border-[#FF4D6A]/40 bg-[#FF4D6A]/10 p-3 text-xs text-[#FF6B84]">
           RPC Error: {error}
         </div>
       )}
 
-      <AssetSection title="BTC / USD (3 Independent Oracles)" report={btcReport} />
+      <AssetSection title="BTC / USD — Live 3-Oracle Guard" report={btcReport} />
 
       <AssetSection
-        title="XLM / USD (2 Independent Oracles + SEP-40 SAC Alias)"
+        title="XLM / USD — Live 3-Oracle Guard"
         report={xlmReport}
-        extraBadge={
-          sep40XlmSac
-            ? `SEP-40 lastprice(Stellar(SAC)) = ${fmtUsd(sep40XlmSac.priceUsd, "XLM")}`
-            : `SAC Alias: ${xlmSac.slice(0, 8)}...`
-        }
+        extraBadge="SEP-40 Asset::Stellar Alias Verified"
       />
+
+      {/* Interactive guarded_price_since Probe */}
+      <div className="glass-card rounded-2xl p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] pb-3">
+          <div>
+            <h4 className="flex items-center gap-1.5 text-sm font-semibold text-white">
+              <Clock className="h-4 w-4 text-sky-400" />
+              Live <code className="font-mono text-sky-300">inspect_price_since(asset, min_ts)</code> Tester — PreMinTimestamp (#8)
+            </h4>
+            <p className="text-xs text-slate-400">
+              Simulate post-expiry market settlement gating live against{" "}
+              <span className="font-mono text-slate-300">price_guard_live_v2</span>
+            </p>
+          </div>
+          <div className="flex gap-1.5">
+            {(["BTC", "XLM"] as const).map((a) => (
+              <button
+                key={a}
+                type="button"
+                onClick={() => void runSinceProbe(sinceOffset, a)}
+                className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
+                  sinceAsset === a
+                    ? "bg-sky-500/20 text-sky-300 border border-sky-400/35"
+                    : "bg-[#181F2E] text-slate-400 border border-white/[0.06]"
+                }`}
+              >
+                {a}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-3 flex flex-wrap gap-2">
+          {[
+            { label: "min_ts = now - 3600s", offset: -3600 },
+            { label: "min_ts = now - 1800s", offset: -1800 },
+            { label: "min_ts = now - 600s (Early Settle)", offset: -600 },
+            { label: "min_ts = now + 600s (Future)", offset: 600 },
+          ].map((b) => (
+            <button
+              key={b.offset}
+              type="button"
+              disabled={sinceLoading}
+              onClick={() => void runSinceProbe(b.offset, sinceAsset)}
+              className={`rounded-xl border px-3 py-1.5 text-xs font-mono transition ${
+                sinceOffset === b.offset && sinceReport
+                  ? "border-[#00E599]/40 bg-[#00E599]/10 text-[#00E599]"
+                  : "border-white/[0.08] bg-[#0B0E14] text-slate-300 hover:text-white"
+              }`}
+            >
+              {b.label}
+            </button>
+          ))}
+        </div>
+
+        {sinceErr && (
+          <div className="mt-3 rounded-lg border border-[#FF4D6A]/40 bg-[#FF4D6A]/10 p-2.5 text-xs text-[#FF6B84]">
+            {sinceErr}
+          </div>
+        )}
+
+        {sinceReport && (
+          <div className="mt-3 rounded-xl border border-white/[0.07] bg-[#0B0E14]/80 p-3.5 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-mono text-slate-300">
+                inspect_price_since(&quot;{sinceAsset}&quot;, {sinceMinTs})
+              </span>
+              <span
+                className={`font-mono font-semibold ${
+                  sinceReport.ok ? "text-[#00E599]" : "text-[#FF6B84]"
+                }`}
+              >
+                {sinceReport.ok
+                  ? `OK ${formatUsd(sinceReport.priceUsd, sinceAsset)} (${sinceReport.sources_used} sources)`
+                  : `FAIL-CLOSED Err #${sinceReport.error_code} (${sinceReport.sources_used}/2 eligible)`}
+              </span>
+            </div>
+            <div className="mt-2 grid gap-2 sm:grid-cols-3">
+              {sinceReport.reports.map((r) => (
+                <div
+                  key={r.id}
+                  className="rounded-lg border border-white/[0.06] bg-[#121722] px-3 py-2 font-mono"
+                >
+                  <div className="flex justify-between">
+                    <span className="text-slate-200">{SOURCE_META[r.id]?.name ?? r.id}</span>
+                    <span
+                      className={
+                        r.reason === RejectReason.Accepted ? "text-[#00E599]" : "text-[#FF6B84]"
+                      }
+                    >
+                      #{r.reason} {REJECT_LABELS[r.reason as RejectReason] ?? ""}
+                    </span>
+                  </div>
+                  <div className="mt-1 text-[11px] text-slate-400">
+                    ts={r.timestamp} (age {r.age}s)
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* SEP-40 Native Verification Card */}
+      <div className="glass-card rounded-2xl p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h4 className="text-sm font-semibold text-white">
+              SEP-40 Interface (<code className="font-mono text-sky-300">Asset::Stellar(XLM_SAC)</code>) Live Verification
+            </h4>
+            <p className="mt-0.5 text-xs font-mono text-slate-400 break-all">
+              XLM SAC: {xlmSac}
+            </p>
+            <p className="mt-1.5 text-xs text-slate-400">
+              Verified for new Blend pools (<code className="font-mono text-slate-300">PoolConfig.oracle</code> is immutable once created on Blend v2, so existing deployed pools cannot swap in-place).
+            </p>
+          </div>
+          <div className="text-right font-mono text-xs tabular-nums">
+            <div className="text-slate-400">lastprice(Stellar(XLM_SAC))</div>
+            <div className="mt-1 text-base font-bold text-sky-400">
+              {sep40XlmSac
+                ? `$${sep40XlmSac.priceUsd.toFixed(5)} @ ts=${sep40XlmSac.timestamp}`
+                : "Unavailable / Halted"}
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

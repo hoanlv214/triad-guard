@@ -7,14 +7,28 @@
     "xlm_sac": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
     "contracts": {
       "price_guard_live": {
-        "contract_id": "CA7QSJHCZS26AGVF3PKJQYJFO6ONXFOXSSAC3JRGGOHWSVXFH6CJSM5G",
-        "wasm_hash": "e2f6cb0f2df0d6e6b5fd77c53642bd8bd6709ebed46134b5c7279f5321e1342b",
-        "upload_tx": "0298e1260c86a2c170c5f551c057da6334c8ebef5bffcb479816ff62b6cf0459",
-        "deploy_tx": "e91ade64ce2d78b8f65005927d335ecc32b658af1e45a73b0e17e41fce2e28e0",
+        "version": "v2",
+        "contract_id": "CBFSGRWRJVW2WD2RXTUEO3G3WCKIWZ3O7Z4CJTSVRYGXT4RPCM3BGCQW",
+        "wasm_hash": "eda225f0a5ab95e895790b84e8828002f28bc22768c6f694192d9cdfddc1dcc5",
+        "upload_tx": "756674f20d709fd9396f90eb04913d955d74bcc4b1068b299adc3cfd4679431e",
+        "deploy_tx": "93f3afe9dfca3fa81331457955fb490ee1f87e6e54306127ae65c0f4d81d91d4",
         "config_txs": {
-          "BTC": "add8de233c1a9b0bf74e8a45e8433e692599bd7c0127dc3b38d0ca4aba70d926",
-          "XLM": "ea2dd60a7f417aa2cb4356d3f36a1d21f96de4f1067d32f4edaff3167aa1310d",
-          "XLM_ALIAS": "8f375edd6315accb28657ef162b794cfbb691a38a9748158e7ebcaf88bf4b41b"
+          "BTC": "5807a2658e535dcc0e7d354d6ae4367df6f838c233bf2bab6d99c10324557e09",
+          "XLM": "ffcee8f3615e0acb66adf6dc9d243a86908cae6cb30108793cb7b484b16c2552",
+          "XLM_ALIAS": "6ce236697fc6fa885bb2cdb4002d5859d97da7cd53648764a22d695b52e0e586"
+        },
+        "params": {
+          "max_deviation_bps": 200,
+          "min_sources": 2,
+          "max_age": {
+            "Reflector": 900,
+            "RedStone": 3600,
+            "Chainlink": 4200
+          },
+          "assets_configured": [
+            "BTC",
+            "XLM"
+          ]
         }
       },
       "mock_oracles": [
@@ -55,6 +69,162 @@
         "wasm_hash": "1f29a7c066f52f94935f77268d4d8a6e463d923a17c1d6d94830e080d057571c",
         "deploy_tx": "34591d0cf4522a2b7e84d1e963deeee03a9c70828578e5aad2ea19bd4d9c91fa",
         "oracle": "CAOLCSQT6RGKANT4CUJID2MXOO264R3IMMXITEZHZI6O5QGWT6F4ER42"
+      },
+      "price_guard_live_v1": {
+        "contract_id": "CA7QSJHCZS26AGVF3PKJQYJFO6ONXFOXSSAC3JRGGOHWSVXFH6CJSM5G",
+        "wasm_hash": "e2f6cb0f2df0d6e6b5fd77c53642bd8bd6709ebed46134b5c7279f5321e1342b",
+        "upload_tx": "0298e1260c86a2c170c5f551c057da6334c8ebef5bffcb479816ff62b6cf0459",
+        "deploy_tx": "e91ade64ce2d78b8f65005927d335ecc32b658af1e45a73b0e17e41fce2e28e0",
+        "config_txs": {
+          "BTC": "add8de233c1a9b0bf74e8a45e8433e692599bd7c0127dc3b38d0ca4aba70d926",
+          "XLM": "ea2dd60a7f417aa2cb4356d3f36a1d21f96de4f1067d32f4edaff3167aa1310d",
+          "XLM_ALIAS": "8f375edd6315accb28657ef162b794cfbb691a38a9748158e7ebcaf88bf4b41b"
+        },
+        "version": "v1"
+      },
+      "price_guard_live_v2": {
+        "version": "v2",
+        "contract_id": "CBFSGRWRJVW2WD2RXTUEO3G3WCKIWZ3O7Z4CJTSVRYGXT4RPCM3BGCQW",
+        "wasm_hash": "eda225f0a5ab95e895790b84e8828002f28bc22768c6f694192d9cdfddc1dcc5",
+        "upload_tx": "756674f20d709fd9396f90eb04913d955d74bcc4b1068b299adc3cfd4679431e",
+        "deploy_tx": "93f3afe9dfca3fa81331457955fb490ee1f87e6e54306127ae65c0f4d81d91d4",
+        "config_txs": {
+          "BTC": "5807a2658e535dcc0e7d354d6ae4367df6f838c233bf2bab6d99c10324557e09",
+          "XLM": "ffcee8f3615e0acb66adf6dc9d243a86908cae6cb30108793cb7b484b16c2552",
+          "XLM_ALIAS": "6ce236697fc6fa885bb2cdb4002d5859d97da7cd53648764a22d695b52e0e586"
+        },
+        "params": {
+          "max_deviation_bps": 200,
+          "min_sources": 2,
+          "max_age": {
+            "Reflector": 900,
+            "RedStone": 3600,
+            "Chainlink": 4200
+          },
+          "assets_configured": [
+            "BTC",
+            "XLM"
+          ]
+        }
+      },
+      "mock_usd_v2": {
+        "version": "v2",
+        "contract_id": "CBQ7JMF6QW3VCAWK4GBBICO5PJYJHXB44DT6QBDUAM45UDGHMQZ2IG7Z",
+        "wasm_hash": "abbaa5cef11e92d80745e889743440aed42e28699eb7509dcd9b057bd87ce85f",
+        "upload_tx": "9994ae883126e9dee7dd66ebf8ad3b72373c357b463db98686a7027390a9019f",
+        "deploy_tx": "c4a438244be31956f04885ce5feeccaedd97b514b3954025592d3bc493a58dcf",
+        "decimals": 7,
+        "symbol": "mUSD",
+        "mint_txs": {
+          "vault_live_v2": "ad65ccd2f055be87562eff1551f8d3e968b684ceec262947bcb0b07337832f89",
+          "vault_lab_unprotected_v2": "a54b5ed02bc17a6fc45a02fa547e179f82c6fbe664431dbac3a6244f017c7a8e",
+          "vault_lab_guarded_v2": "ab2fc84a014c683cd34a76799ca3ed4fb4019253a33dafc54d5d87fc8a8176a2",
+          "vault_lab_unprotected_2src_v2": "eb593d090372204b021450daf346ee8f4efd23b6a7465ec56a0d5818322fc33f",
+          "vault_lab_guarded_2src_v2": "23dd5bd6dc044b093d7c760f840c18865daf36a8a3cbc5bdc3a1bcd583740798",
+          "deployer_user": "e65d1129f9684de074bd384f9bdf0f46579ead9d620bce2744139bb522ea54c8",
+          "liquidator_user": "55a46b1890287ee929df60c366239267467bb893037e15a6eca1e004d7e5cf9c"
+        }
+      },
+      "mock_oracles_v2": [
+        {
+          "name": "feed_a",
+          "contract_id": "CDUVR22HASKCU3BRUJNIE7CXNP5PTWUFMSDMQJUAJOYSPUQJ3FQNI72V",
+          "wasm_hash": "cfbed44cdd89fd2f169961b8bbeec9eac08a9a4e80b1d820c361160aa545f1cf",
+          "deploy_tx": "2baba194b6d0f6571276a9636a1fdf0c5a3eec2fa30802183074ce547d0eb85a"
+        },
+        {
+          "name": "feed_b",
+          "contract_id": "CBMECTNBGLOSGCPA2UVTV27BZONNZGJ5PB6NN3KHDGYP3H3AN2XALS3P",
+          "wasm_hash": "cfbed44cdd89fd2f169961b8bbeec9eac08a9a4e80b1d820c361160aa545f1cf",
+          "deploy_tx": "07fc7f907b33ee2bfe6e95aca997a71944574a440be5e749efc356bbff61ff4a"
+        },
+        {
+          "name": "feed_c",
+          "contract_id": "CCTBGRQK3ZQAJJIYBYUIUYW7OJVZKI7K6HNWYOORTCP4EW2ZASUP6G5O",
+          "wasm_hash": "cfbed44cdd89fd2f169961b8bbeec9eac08a9a4e80b1d820c361160aa545f1cf",
+          "deploy_tx": "eec5142886803e873007d2c08a6f8b79811ece9400c207d239099ddbef37d1b9"
+        }
+      ],
+      "lab_guard_v2": {
+        "version": "v2",
+        "contract_id": "CCJLLXH4URIN53KWR3B5XCDRLXUHJLA5YKEMAC4XWRK6WLLK4NGOALKZ",
+        "wasm_hash": "eda225f0a5ab95e895790b84e8828002f28bc22768c6f694192d9cdfddc1dcc5",
+        "deploy_tx": "40c843ed1a1214df6a986674a7f1338535448a967dc995ae56e50f281032838d",
+        "config_txs": {
+          "XLM3": "853b13d3628d3925c8c49cf7f46dc01d6ae12f61d87bb955ecd29c13abd7340c",
+          "XLM2": "53c41d92e9158bf0cc756cbc11521ddfa96630c08bcc442990e1af8b42b20e50",
+          "BTC3": "388e614b77f0c278b8aa9bc0965056bf5bc1792da99c3558c4aac09a66216157"
+        }
+      },
+      "vault_live_v2": {
+        "version": "v2",
+        "contract_id": "CBCNFAQB77OBQGI3JTLUK62VBB6KBMMXRMZP3LDZMSFGPOWZX6R3SX57",
+        "wasm_hash": "272b6d4117d99b7f85a57d392ee2168067c7882d5857fd8562a43e23cce08cbf",
+        "upload_tx": "7be56f501c6bcb62a19c29ec8150a599dd0522c42ee6d59924e393c602bb7990",
+        "deploy_tx": "4cc21313e384182b5f9f8d4df645a493aa989d72d84ec2622a0fd522d5164401",
+        "oracle": "CBFSGRWRJVW2WD2RXTUEO3G3WCKIWZ3O7Z4CJTSVRYGXT4RPCM3BGCQW",
+        "collateral_token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "debt_token": "CBQ7JMF6QW3VCAWK4GBBICO5PJYJHXB44DT6QBDUAM45UDGHMQZ2IG7Z",
+        "params": {
+          "ltv_bps": 6000,
+          "liq_threshold_bps": 7500,
+          "liq_bonus_bps": 500
+        }
+      },
+      "vault_lab_unprotected_v2": {
+        "version": "v2",
+        "contract_id": "CBBFBRQJXBNI4VVRMS2WLX4PAGEYC6YUU53AEOGTU5UCTEKNC7ZV4CQC",
+        "wasm_hash": "272b6d4117d99b7f85a57d392ee2168067c7882d5857fd8562a43e23cce08cbf",
+        "deploy_tx": "37617b1d5fa87a7c5eb343e4f2c365afd779f37e5f2e4de24fdb2677508af815",
+        "oracle": "CDUVR22HASKCU3BRUJNIE7CXNP5PTWUFMSDMQJUAJOYSPUQJ3FQNI72V",
+        "asset": "XLM3"
+      },
+      "vault_lab_guarded_v2": {
+        "version": "v2",
+        "contract_id": "CAPMOIG3U5KALJZBNHN7UITNEK65CQXPJPIZBGBWPOC4QNIA5YFWJ36A",
+        "wasm_hash": "272b6d4117d99b7f85a57d392ee2168067c7882d5857fd8562a43e23cce08cbf",
+        "deploy_tx": "d7c13851a8da99bc9a9b9c5977f18255ae6489d939934dd3023985e571f437e9",
+        "oracle": "CCJLLXH4URIN53KWR3B5XCDRLXUHJLA5YKEMAC4XWRK6WLLK4NGOALKZ",
+        "asset": "XLM3"
+      },
+      "vault_lab_unprotected_2src_v2": {
+        "version": "v2",
+        "contract_id": "CB7CKAWS5Z26Q4544IL5XZFOOLMOL7RZM2VUT5HSAWM4J37TREPJA5JX",
+        "wasm_hash": "272b6d4117d99b7f85a57d392ee2168067c7882d5857fd8562a43e23cce08cbf",
+        "deploy_tx": "d912efb0dbcb1da674f6eebdb237820bda8d507dc014c207503eae5ddf44ebf4",
+        "oracle": "CDUVR22HASKCU3BRUJNIE7CXNP5PTWUFMSDMQJUAJOYSPUQJ3FQNI72V",
+        "asset": "XLM2"
+      },
+      "vault_lab_guarded_2src_v2": {
+        "version": "v2",
+        "contract_id": "CBEI44T4JJWVGJLW7WRQYLRZHU6WSJNJL7ZLN6LZCS6ASFEZQUBMDXY3",
+        "wasm_hash": "272b6d4117d99b7f85a57d392ee2168067c7882d5857fd8562a43e23cce08cbf",
+        "deploy_tx": "079ef6654cb2b143b93da1dc0541ab13ac113dc498e6e35974f18ce8d018ec68",
+        "oracle": "CCJLLXH4URIN53KWR3B5XCDRLXUHJLA5YKEMAC4XWRK6WLLK4NGOALKZ",
+        "asset": "XLM2"
+      },
+      "binary_market_lab_v2": {
+        "version": "v2",
+        "contract_id": "CAXNC4TMWZVFKTMHBRFKNFOYLPNN6BWG33QTTDLQDP6GZHBHWXE4ADGJ",
+        "wasm_hash": "cf7819f138008693131b0f69edffa35853440b9c8fa4ff1285a58d9cc82c1678",
+        "upload_tx": "263ab8025bf8d2e79b901f11c26d3f22864431594acc7658cfc8d9b421b9d025",
+        "deploy_tx": "25ac852684f80210c2c8df2612f9bdf4c5bec6dde686fc3ee515ca613b8e5418",
+        "guard": "CCJLLXH4URIN53KWR3B5XCDRLXUHJLA5YKEMAC4XWRK6WLLK4NGOALKZ",
+        "asset_token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "min_horizon": 25,
+        "settlement_window": 45,
+        "fee_bps": 0
+      },
+      "binary_market_live_v2": {
+        "version": "v2",
+        "contract_id": "CCEJ3XAYTUE4MNLMIVIICJHTOAOBXCUZEGY4WMOBWLUSEF5XLK5QZJID",
+        "wasm_hash": "cf7819f138008693131b0f69edffa35853440b9c8fa4ff1285a58d9cc82c1678",
+        "deploy_tx": "4cb6449985cdc472e18be3948fc0dfc057198fae06e579ceb93c126ff63a478a",
+        "guard": "CBFSGRWRJVW2WD2RXTUEO3G3WCKIWZ3O7Z4CJTSVRYGXT4RPCM3BGCQW",
+        "asset_token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "min_horizon": 3600,
+        "settlement_window": 5400,
+        "fee_bps": 0
       }
     },
     "upstream_oracles": {
@@ -62,82 +232,25 @@
       "redstone_btc_feed": "CA4ANRUJLWRNEY6JT46LP2O7YM2R7HJWYWWIQUPW3WQEYXTV7GHIPC3L",
       "redstone_adapter": "CBIHT4HVRIT5OMVLSXZ44J2ZAXYBDDGOSCN3LTN2DOC6SWHDS5IP6BK3",
       "chainlink_proxy": "CBUF6IADAWPWIDWRTHJNINKXHG2UTIQ6TU2F2HRAXWAI7OT3KJPKK6O4",
-      "chainlink_btc_data_id": "01a0b4d920000332000000000000000000000000000000000000000000000000"
-    }
+      "chainlink_btc_data_id": "01a0b4d920000332000000000000000000000000000000000000000000000000",
+      "chainlink_xlm_data_id": "017be2f55a000332000000000000000000000000000000000000000000000000"
+    },
+    "liquidator_alias": "lab_liq",
+    "liquidator_address": "GCSBPOXKIBZHFNJAZJ3XM4X2RH2IFUOBX2Y4URGMIRN4WSV2FDFKKAIQ"
   },
-  "attacks": {
-    "recorded_at": "2026-12-17T10:15:10.152616Z",
-    "live_btc": {
-      "asset": "BTC",
-      "error_code": 0,
-      "ok": true,
-      "oldest_timestamp": 1797499843,
-      "price": "4494805385114000000",
-      "reports": [
-        {
-          "age": 109,
-          "deviation_bps": 3,
-          "id": "refl",
-          "price_14": "4493036682130052075",
-          "reason": 0,
-          "timestamp": 1797501900
-        },
-        {
-          "age": 1519,
-          "deviation_bps": 0,
-          "id": "reds",
-          "price_14": "4494805385114000000",
-          "reason": 0,
-          "timestamp": 1797500490
-        },
-        {
-          "age": 2166,
-          "deviation_bps": 12,
-          "id": "chnl",
-          "price_14": "4500566892276252000",
-          "reason": 0,
-          "timestamp": 1797499843
-        }
-      ],
-      "sources_used": 3
-    },
-    "live_xlm": {
-      "asset": "XLM",
-      "error_code": 0,
-      "ok": true,
-      "oldest_timestamp": 1797500490,
-      "price": "11759254188546",
-      "reports": [
-        {
-          "age": 109,
-          "deviation_bps": 5,
-          "id": "refl",
-          "price_14": "11752644377093",
-          "reason": 0,
-          "timestamp": 1797501900
-        },
-        {
-          "age": 1519,
-          "deviation_bps": 5,
-          "id": "reds",
-          "price_14": "11765864000000",
-          "reason": 0,
-          "timestamp": 1797500490
-        }
-      ],
-      "sources_used": 2
-    },
-    "live_sep40_btc": {
-      "price": "4494805385114000000",
-      "timestamp": 1797499843
-    },
+  "attacks_v2": {
+    "recorded_at": "2026-12-17T11:25:14.121611Z",
+    "collateral_asset": "XLM_SAC",
+    "debt_token": "CBQ7JMF6QW3VCAWK4GBBICO5PJYJHXB44DT6QBDUAM45UDGHMQZ2IG7Z",
+    "collateral_per_scenario_xlm": 1000,
     "scenarios": [
       {
-        "title": "1. Stale price during -40% crash",
+        "id": "S1",
+        "title": "Feed A +40% ($0.168 vs $0.12)",
         "unprotected": {
           "ok": true,
-          "tx": "9f6937d4db1c22c36f68230cc92d2c6b6fe766c6e695115bb37b37809cf003d1",
-          "out": "{\"collateral_1e7\":\"10000000\",\"debt_usd_1e7\":\"337500000000\"}",
+          "tx": "5982eb817dcaff2c3a14155a053e7530da379d9f8f5d03d1c325f5251e4f585e",
+          "out": "{\"collateral_1e7\":\"10000000000\",\"debt_usd_1e7\":\"1000000000\"}",
           "err": ""
         },
         "guarded": {
@@ -147,148 +260,206 @@
           "err": "Error(Contract, #3): escalating Ok(ScErrorType::Contract) frame-exit to Err"
         },
         "inspect": {
-          "asset": "BTC",
+          "asset": "XLM3",
           "error_code": 0,
           "ok": true,
-          "oldest_timestamp": 1797502002,
-          "price": "2700000000000000000",
+          "oldest_timestamp": 1797506011,
+          "price": "12000000000000",
           "reports": [
             {
-              "age": 2072,
-              "deviation_bps": 0,
-              "id": "o1",
-              "price_14": "4500000000000000000",
-              "reason": 6,
-              "timestamp": 1797500012
-            },
-            {
-              "age": 82,
-              "deviation_bps": 0,
-              "id": "o2",
-              "price_14": "2700000000000000000",
-              "reason": 0,
-              "timestamp": 1797502002
-            },
-            {
-              "age": 82,
-              "deviation_bps": 0,
-              "id": "o3",
-              "price_14": "2700000000000000000",
-              "reason": 0,
-              "timestamp": 1797502002
-            }
-          ],
-          "sources_used": 2
-        },
-        "summary": "Unprotected borrows $33,750 ($13.5k bad debt); Guard rejects stale o1 (reason 6) & blocks borrow (Error #3)"
-      },
-      {
-        "title": "2a. Single oracle +40% pump (over-borrow)",
-        "unprotected": {
-          "ok": true,
-          "tx": "88864812d0ba2a70b8651070d3ba0b5d528ab8459dacf78802a621e579bfb9e3",
-          "out": "{\"collateral_1e7\":\"10000000\",\"debt_usd_1e7\":\"470000000000\"}",
-          "err": ""
-        },
-        "guarded": {
-          "ok": false,
-          "tx": null,
-          "out": "",
-          "err": "Error(Contract, #3): escalating Ok(ScErrorType::Contract) frame-exit to Err"
-        },
-        "inspect": {
-          "asset": "BTC",
-          "error_code": 0,
-          "ok": true,
-          "oldest_timestamp": 1797502060,
-          "price": "4500000000000000000",
-          "reports": [
-            {
-              "age": 59,
+              "age": 13,
               "deviation_bps": 4000,
-              "id": "o1",
-              "price_14": "6300000000000000000",
+              "id": "a",
+              "price_14": "16800000000000",
               "reason": 7,
-              "timestamp": 1797502085
+              "timestamp": 1797506116
             },
             {
-              "age": 84,
+              "age": 118,
               "deviation_bps": 0,
-              "id": "o2",
-              "price_14": "4500000000000000000",
+              "id": "b",
+              "price_14": "12000000000000",
               "reason": 0,
-              "timestamp": 1797502060
+              "timestamp": 1797506011
             },
             {
-              "age": 84,
+              "age": 118,
               "deviation_bps": 0,
-              "id": "o3",
-              "price_14": "4500000000000000000",
+              "id": "c",
+              "price_14": "12000000000000",
               "reason": 0,
-              "timestamp": 1797502060
+              "timestamp": 1797506011
             }
           ],
           "sources_used": 2
         },
-        "summary": "Unprotected borrows $47,000 ($13.25k unbacked); Guard excludes o1 (reason 7) & blocks (Error #3)"
+        "unprotected_impact": "Borrowed 100.00 mUSD vs $72 cap (+28.00 mUSD excess; >75% liq threshold)",
+        "guarded_impact": "0.00 mUSD loss (Feed A excluded r7@4000bps; borrow blocked Error #3)"
       },
       {
-        "title": "2b. Single oracle -35% dump (unfair liquidation)",
+        "id": "S2",
+        "title": "Feed A stale during -20% crash ($0.096)",
         "unprotected": {
           "ok": true,
-          "tx": "464731f4d4259791689d605690916c3a5d28be4c8bbd021a837f5411452d2a58",
-          "out": "{\"borrower\":\"GCW7HYXJHY2XATQ3P2KJ3MTPKMQXWDV4Q3YVM7VMPKEEPANRDG2W6W4N\",\"oracle_price_1e14\":\"2925000000000000000\",\"repaid_debt_usd_1e7\":\"300000000000\",\"seized_collateral_1e7\":\"10000000\"}",
+          "tx": "bd134e034535c26418452a410985ef1aae76289f68e003f153016877183daef4",
+          "out": "{\"collateral_1e7\":\"10000000000\",\"debt_usd_1e7\":\"700000000\"}",
           "err": ""
         },
         "guarded": {
           "ok": false,
           "tx": null,
           "out": "",
-          "err": "Error(Contract, #4): escalating Ok(ScErrorType::Contract) frame-exit to Err"
+          "err": "Error(Contract, #3): escalating Ok(ScErrorType::Contract) frame-exit to Err"
         },
         "inspect": {
-          "asset": "BTC",
+          "asset": "XLM3",
           "error_code": 0,
           "ok": true,
-          "oldest_timestamp": 1797502121,
-          "price": "4500000000000000000",
+          "oldest_timestamp": 1797506170,
+          "price": "9600000000000",
           "reports": [
             {
-              "age": 63,
-              "deviation_bps": 3500,
-              "id": "o1",
-              "price_14": "2925000000000000000",
-              "reason": 7,
-              "timestamp": 1797502146
+              "age": 2019,
+              "deviation_bps": 0,
+              "id": "a",
+              "price_14": "12000000000000",
+              "reason": 6,
+              "timestamp": 1797504180
             },
             {
-              "age": 88,
+              "age": 29,
               "deviation_bps": 0,
-              "id": "o2",
-              "price_14": "4500000000000000000",
+              "id": "b",
+              "price_14": "9600000000000",
               "reason": 0,
-              "timestamp": 1797502121
+              "timestamp": 1797506170
             },
             {
-              "age": 88,
+              "age": 29,
               "deviation_bps": 0,
-              "id": "o3",
-              "price_14": "4500000000000000000",
+              "id": "c",
+              "price_14": "9600000000000",
               "reason": 0,
-              "timestamp": 1797502121
+              "timestamp": 1797506170
             }
           ],
           "sources_used": 2
         },
-        "summary": "Unprotected liquidates healthy user (1.0 BTC seized); Guard excludes o1 & protects position (Error #4)"
+        "unprotected_impact": "Borrowed 70.00 mUSD vs $57.60 real cap (+12.40 mUSD unbacked)",
+        "guarded_impact": "0.00 mUSD loss (Feed A excluded r6 StalePrice; borrow blocked Error #3)"
       },
       {
-        "title": "3. Two dead / trapping oracles",
+        "id": "S3",
+        "title": "Feed A wrong decimals (18 vs 14)",
+        "unprotected": {
+          "ok": true,
+          "tx": "bf9f62335e95bc22b4bf4020d3184336d1bd8598166afb7e08c0337c6fcc3382",
+          "out": "{\"collateral_1e7\":\"10000000000\",\"debt_usd_1e7\":\"500000000000\"}",
+          "err": ""
+        },
+        "guarded": {
+          "ok": false,
+          "tx": null,
+          "out": "",
+          "err": "Error(Contract, #3): escalating Ok(ScErrorType::Contract) frame-exit to Err"
+        },
+        "inspect": {
+          "asset": "XLM3",
+          "error_code": 0,
+          "ok": true,
+          "oldest_timestamp": 1797506181,
+          "price": "12000000000000",
+          "reports": [
+            {
+              "age": 0,
+              "deviation_bps": 0,
+              "id": "a",
+              "price_14": "0",
+              "reason": 2,
+              "timestamp": 0
+            },
+            {
+              "age": 93,
+              "deviation_bps": 0,
+              "id": "b",
+              "price_14": "12000000000000",
+              "reason": 0,
+              "timestamp": 1797506181
+            },
+            {
+              "age": 93,
+              "deviation_bps": 0,
+              "id": "c",
+              "price_14": "12000000000000",
+              "reason": 0,
+              "timestamp": 1797506181
+            }
+          ],
+          "sources_used": 2
+        },
+        "unprotected_impact": "Borrowed 50,000.00 mUSD on $120 XLM (49,880.00 mUSD bad debt)",
+        "guarded_impact": "0.00 mUSD loss (Feed A excluded r2 InvalidDecimals; borrow blocked Error #3)"
+      },
+      {
+        "id": "S4",
+        "title": "Feed A returns 0",
         "unprotected": {
           "ok": false,
           "tx": null,
           "out": "",
           "err": "Error(Contract, #2): escalating Ok(ScErrorType::Contract) frame-exit to Err"
+        },
+        "guarded": {
+          "ok": true,
+          "tx": "7bac861601ebd8fa80e7e0bf61a91f7c50f7238b8e91a51f683582851684ed93",
+          "out": "{\"collateral_1e7\":\"10000000000\",\"debt_usd_1e7\":\"500000000\"}",
+          "err": ""
+        },
+        "inspect": {
+          "asset": "XLM3",
+          "error_code": 0,
+          "ok": true,
+          "oldest_timestamp": 1797506181,
+          "price": "12000000000000",
+          "reports": [
+            {
+              "age": 13,
+              "deviation_bps": 0,
+              "id": "a",
+              "price_14": "0",
+              "reason": 3,
+              "timestamp": 1797506326
+            },
+            {
+              "age": 158,
+              "deviation_bps": 0,
+              "id": "b",
+              "price_14": "12000000000000",
+              "reason": 0,
+              "timestamp": 1797506181
+            },
+            {
+              "age": 158,
+              "deviation_bps": 0,
+              "id": "c",
+              "price_14": "12000000000000",
+              "reason": 0,
+              "timestamp": 1797506181
+            }
+          ],
+          "sources_used": 2
+        },
+        "unprotected_impact": "Blocked/DoS (Error #2 OracleUnavailable)",
+        "guarded_impact": "Liveness preserved: Feed A excluded r3, safely borrowed 50.00 mUSD"
+      },
+      {
+        "id": "S5",
+        "title": "All 3 feeds stale (>4200s)",
+        "unprotected": {
+          "ok": true,
+          "tx": "739d3faa44052f1c3c0501898b26677872de02ac9d4a71d399dca1f150583862",
+          "out": "{\"collateral_1e7\":\"10000000000\",\"debt_usd_1e7\":\"100000000\"}",
+          "err": ""
         },
         "guarded": {
           "ok": false,
@@ -297,191 +468,877 @@
           "err": "Error(Contract, #2): escalating Ok(ScErrorType::Contract) frame-exit to Err"
         },
         "inspect": {
-          "asset": "BTC",
+          "asset": "XLM3",
           "error_code": 2,
           "ok": false,
           "oldest_timestamp": 0,
           "price": "0",
           "reports": [
             {
-              "age": 0,
+              "age": 5018,
               "deviation_bps": 0,
-              "id": "o1",
-              "price_14": "0",
-              "reason": 1,
-              "timestamp": 0
+              "id": "a",
+              "price_14": "12000000000000",
+              "reason": 6,
+              "timestamp": 1797501406
             },
             {
-              "age": 0,
+              "age": 5018,
               "deviation_bps": 0,
-              "id": "o2",
-              "price_14": "0",
-              "reason": 1,
-              "timestamp": 0
+              "id": "b",
+              "price_14": "12000000000000",
+              "reason": 6,
+              "timestamp": 1797501406
             },
             {
-              "age": 78,
+              "age": 5018,
               "deviation_bps": 0,
-              "id": "o3",
-              "price_14": "4500000000000000000",
-              "reason": 0,
-              "timestamp": 1797502191
+              "id": "c",
+              "price_14": "12000000000000",
+              "reason": 6,
+              "timestamp": 1797501406
             }
           ],
           "sources_used": 0
         },
-        "summary": "Both fail closed safely with VaultError::OracleUnavailable (#2); Guard reports CallFailed + InsufficientSources (#2)"
+        "extra_txs": {
+          "initial_borrow": "b72874af90b2f486525829ea8bb79631ab32c27deb466158d24e7a14c3bcd547",
+          "repay": "818786053d97eb2f72cac342ceede58746704d1464e5e410116fa16223bedd60",
+          "withdraw": "83532e77f4afbc012a50a30311cd517b9dc848202700f9ee63b722cc4413f9d2"
+        },
+        "unprotected_impact": "Used stale $0.12 price, allowed extra 10.00 mUSD borrow",
+        "guarded_impact": "0.00 mUSD extra borrow (Error #2); oracle-free repay 50 mUSD + withdraw 1,000 XLM succeeded"
       },
       {
-        "title": "4. Wrong decimals (18 vs 14)",
+        "id": "S6",
+        "title": "2-of-3 collusion (+40%, Threat Model Limit)",
         "unprotected": {
           "ok": true,
-          "tx": "b67958ae6f750d86891adbc7bd4885dfcdbc2de0932f143b9a1eb787707f7c72",
-          "out": "{\"collateral_1e7\":\"10000000\",\"debt_usd_1e7\":\"10000000000000\"}",
-          "err": ""
-        },
-        "guarded": {
-          "ok": false,
-          "tx": null,
-          "out": "",
-          "err": "Error(Contract, #3): escalating Ok(ScErrorType::Contract) frame-exit to Err"
-        },
-        "inspect": {
-          "asset": "BTC",
-          "error_code": 0,
-          "ok": true,
-          "oldest_timestamp": 1797502241,
-          "price": "4500000000000000000",
-          "reports": [
-            {
-              "age": 0,
-              "deviation_bps": 0,
-              "id": "o1",
-              "price_14": "0",
-              "reason": 2,
-              "timestamp": 0
-            },
-            {
-              "age": 83,
-              "deviation_bps": 0,
-              "id": "o2",
-              "price_14": "4500000000000000000",
-              "reason": 0,
-              "timestamp": 1797502241
-            },
-            {
-              "age": 83,
-              "deviation_bps": 0,
-              "id": "o3",
-              "price_14": "4500000000000000000",
-              "reason": 0,
-              "timestamp": 1797502241
-            }
-          ],
-          "sources_used": 2
-        },
-        "summary": "Unprotected borrows $1,000,000 on 1 BTC; Guard rejects wrong decimals (reason 2) & blocks (Error #3)"
-      },
-      {
-        "title": "5. Future timestamp (+600s + 2x price)",
-        "unprotected": {
-          "ok": true,
-          "tx": "c637a1edc78b3b2d6ee0f14964e35d4b8718af7a27347661cb2fcf7833cad999",
-          "out": "{\"collateral_1e7\":\"10000000\",\"debt_usd_1e7\":\"400000000000\"}",
-          "err": ""
-        },
-        "guarded": {
-          "ok": false,
-          "tx": null,
-          "out": "",
-          "err": "Error(Contract, #3): escalating Ok(ScErrorType::Contract) frame-exit to Err"
-        },
-        "inspect": {
-          "asset": "BTC",
-          "error_code": 0,
-          "ok": true,
-          "oldest_timestamp": 1797502306,
-          "price": "4500000000000000000",
-          "reports": [
-            {
-              "age": 0,
-              "deviation_bps": 0,
-              "id": "o1",
-              "price_14": "9000000000000000000",
-              "reason": 5,
-              "timestamp": 1797502936
-            },
-            {
-              "age": 83,
-              "deviation_bps": 0,
-              "id": "o2",
-              "price_14": "4500000000000000000",
-              "reason": 0,
-              "timestamp": 1797502306
-            },
-            {
-              "age": 83,
-              "deviation_bps": 0,
-              "id": "o3",
-              "price_14": "4500000000000000000",
-              "reason": 0,
-              "timestamp": 1797502306
-            }
-          ],
-          "sources_used": 2
-        },
-        "summary": "Unprotected borrows $40,000 on spoofed $90k feed; Guard rejects future ts (reason 5) & blocks (Error #3)"
-      },
-      {
-        "title": "6. 2-of-3 collusion (Threat Model Limit)",
-        "unprotected": {
-          "ok": true,
-          "tx": "ad4870fea6b8b769810e0e41ba7a1cb409d808a68e8642eb115f96d88d3999b6",
-          "out": "{\"collateral_1e7\":\"10000000\",\"debt_usd_1e7\":\"470000000000\"}",
+          "tx": "d3014c078f9bd724b9b47e1c69830338c7855644db2dce7773f23ea133568008",
+          "out": "{\"collateral_1e7\":\"10000000000\",\"debt_usd_1e7\":\"1000000000\"}",
           "err": ""
         },
         "guarded": {
           "ok": true,
-          "tx": "5d58f30a9fbea181eac3fea906c397702ce305aaab501bf812e3b1547640e3e6",
-          "out": "{\"collateral_1e7\":\"10000000\",\"debt_usd_1e7\":\"470000000000\"}",
+          "tx": "32314da1c8799462e85a008972e61ea2150e4f5396054d2353b949bf0dc795bc",
+          "out": "{\"collateral_1e7\":\"10000000000\",\"debt_usd_1e7\":\"1000000000\"}",
           "err": ""
         },
         "inspect": {
-          "asset": "BTC",
+          "asset": "XLM3",
           "error_code": 0,
           "ok": true,
-          "oldest_timestamp": 1797502396,
-          "price": "6300000000000000000",
+          "oldest_timestamp": 1797506495,
+          "price": "16800000000000",
           "reports": [
             {
-              "age": 58,
+              "age": 19,
               "deviation_bps": 0,
-              "id": "o1",
-              "price_14": "6300000000000000000",
+              "id": "a",
+              "price_14": "16800000000000",
               "reason": 0,
-              "timestamp": 1797502396
+              "timestamp": 1797506495
             },
             {
-              "age": 58,
+              "age": 19,
               "deviation_bps": 0,
-              "id": "o2",
-              "price_14": "6300000000000000000",
+              "id": "b",
+              "price_14": "16800000000000",
               "reason": 0,
-              "timestamp": 1797502396
+              "timestamp": 1797506495
             },
             {
-              "age": 83,
+              "age": 98,
               "deviation_bps": 2857,
-              "id": "o3",
-              "price_14": "4500000000000000000",
+              "id": "c",
+              "price_14": "12000000000000",
               "reason": 7,
-              "timestamp": 1797502371
+              "timestamp": 1797506416
             }
           ],
           "sources_used": 2
         },
-        "summary": "EXPECTED LIMIT: 2 colluding oracles shift median to $63k; both vaults accept $47k borrow"
+        "unprotected_impact": "Borrowed 100.00 mUSD (+28.00 mUSD excess above $72 cap)",
+        "guarded_impact": "EXPECTED LIMIT: Borrowed 100.00 mUSD (+28.00 mUSD excess; honest Feed C excluded r7@2857bps)"
+      },
+      {
+        "id": "S7",
+        "title": "2-source XLM2 divergence (Feed A +40% vs B)",
+        "unprotected": {
+          "ok": true,
+          "tx": "85bc3cfe1a148ef19d29e7e574d13a31e94c6706ac12a4254142eca774c27f11",
+          "out": "{\"collateral_1e7\":\"10000000000\",\"debt_usd_1e7\":\"1000000000\"}",
+          "err": ""
+        },
+        "guarded": {
+          "ok": false,
+          "tx": null,
+          "out": "",
+          "err": "Error(Contract, #2): escalating Ok(ScErrorType::Contract) frame-exit to Err"
+        },
+        "inspect": {
+          "asset": "XLM2",
+          "error_code": 3,
+          "ok": false,
+          "oldest_timestamp": 0,
+          "price": "0",
+          "reports": [
+            {
+              "age": 13,
+              "deviation_bps": 4000,
+              "id": "a",
+              "price_14": "16800000000000",
+              "reason": 7,
+              "timestamp": 1797506566
+            },
+            {
+              "age": 72,
+              "deviation_bps": 4000,
+              "id": "b",
+              "price_14": "12000000000000",
+              "reason": 7,
+              "timestamp": 1797506507
+            }
+          ],
+          "sources_used": 0
+        },
+        "unprotected_impact": "Borrowed 100.00 mUSD (+28.00 mUSD excess)",
+        "guarded_impact": "0.00 mUSD loss (DeviationExceeded 4000bps -> failed closed Error #2, liveness paused)"
       }
-    ]
+    ],
+    "vault_live_v2": {
+      "borrow_simulation": {
+        "minResourceFee": "22699",
+        "latestLedger": 6296606,
+        "error": null,
+        "instructions": 8433313,
+        "disk_read_bytes": 0,
+        "write_bytes": 516,
+        "resource_fee": "22699",
+        "read_only_entries": 20,
+        "read_write_entries": 3
+      },
+      "deposit_tx": "ae008c88363604f1116f2b1d3c7a8120e0696de76350a31b7879462d493581e2",
+      "borrow_tx": "29f697d3fa7b6518a68711cb01034042ccf77865a4be8f5304b1be550e43e351",
+      "repay_tx": "20a5dc3984fbf67613fc525697991e1181de7f833f6763857df76fc49013c5bf",
+      "withdraw_tx": "3c9a1e113e431e551f79af9828f353885f274bdb9f28096f0abec630282644fd"
+    }
+  },
+  "markets_v2": {
+    "recorded_at": "2026-12-17T12:26:11.422986Z",
+    "lab_contract": "CAXNC4TMWZVFKTMHBRFKNFOYLPNN6BWG33QTTDLQDP6GZHBHWXE4ADGJ",
+    "lab_results": [
+      {
+        "id": "M1",
+        "title": "Normal settlement (UP wins, 5 XLM payout)",
+        "market_id": 2,
+        "create_tx": "a69816a43897a2247212b57e43699fbda781ce0aa3e52f467690c31b31491774",
+        "bet_txs": [
+          "a82eae9e7d27d180bada958c7bb250c5c66bcd42730af5c49a96d313068e958e",
+          "92987e17d85dc4e0dbc106e587bee2e9056efaf075ead72d162de6b836f3c3fd"
+        ],
+        "settle_tx": "9a60cd657dcd21bdf9443488c45c5985fa30ac14c9a778bc2121c0711e008e7f",
+        "claim_tx": "aee53e7c648cf551fc702a757e9e8d31f54638e689b6b6339d4f79546bf34438",
+        "status": 1,
+        "payout_xlm": 5.0
+      },
+      {
+        "id": "M2",
+        "title": "Stale oracle past settlement_window -> Voided (100% refund)",
+        "market_id": 3,
+        "create_tx": "586e9ee1715a61579109fcb7932a39d6f95271616d4ef241cfb2f8d33e738c97",
+        "bet_txs": [
+          "df27c293872acf226175ebb938db102b1d378fab468348b56c3608bd147bb3d8",
+          "d1782725b599aae9a743e5ee9d59eb79ed56a225f9c207fcc4d5924d32d4ee89"
+        ],
+        "void_tx": "ee0c96a72e16a398db27e66c3e64207455b659466b823425bef0fecf64198e40",
+        "claim_txs": [
+          "48486ab58b5886026722fb1b3359b7b08c037e240ce99b467e3311b1cb849ff3",
+          "44ff57d30c6d80e53a2afadced85abac734a12c9b21a2251bcf17a4a6488f304"
+        ],
+        "status": 3,
+        "refund_xlm": [
+          2.0,
+          3.0
+        ]
+      },
+      {
+        "id": "M3",
+        "title": "Manipulated feed at expiry excluded -> honest DOWN wins (5 XLM)",
+        "market_id": 4,
+        "create_tx": "792b8cc9f471f3c9117057c37c625b674d2b111dd390f2744598dc9af015ebae",
+        "bet_txs": [
+          "614514e2b32344a4888c97f768263905dad9c63d55f421f04e6635096688cd5d",
+          "7703ebf2a42785978d9115ad5800c5a4d0b7dd7a4a27d4f0e588095a24f01031"
+        ],
+        "settle_tx": "43423dbedc318c8505cc6444cefd1b6d5309f7d89f348fd3282c7221c423ffe4",
+        "claim_tx": "aa703a11321a928bf1b9673d170421a85e7c6afcd992d0a583a489cea3c4ed4d",
+        "status": 2,
+        "settle_price_usd": 44500.0,
+        "payout_xlm": 5.0
+      },
+      {
+        "id": "M4",
+        "title": "Pre-quorum post-expiry settle reverts (#9) then succeeds on 2nd feed",
+        "market_id": 5,
+        "create_tx": "8844c87702590add23a6862d46a732685382c394a620ec579709506be5c43143",
+        "bet_txs": [
+          "a2df32247811c1a122d9c525c019feaec918e86f6b21b1658d962bd64473433e"
+        ],
+        "early_settle_err": "Error(Contract, #9): escalating Ok(ScErrorType::Contract) frame-exit to Err",
+        "settle_tx": "77cc50f0a16f73c9808be32aeee94d7d98178a84549e0349bdd1130872c9bba6",
+        "claim_tx": "983bec657e7391f20f9d67d9a593e3740ad902fedc407d96042c03af1d4b69b8",
+        "status": 1,
+        "payout_xlm": 2.0
+      },
+      {
+        "id": "M5",
+        "title": "Empty winning side (pool_up == 0 on UP outcome) -> Voided refund (2 XLM)",
+        "market_id": 6,
+        "create_tx": "9b10e61334a8d33e8b8e84c3357dcf86299385664a5030b3e73b68637bdab16e",
+        "bet_txs": [
+          "e6d68f609b6082f6c11afc8908a23162e9742a4fc6b70a87ec2381ed2c9862f9"
+        ],
+        "settle_tx": "236bf14f304e7b0c7fd3516843ad7d9e42253a7bc62300a9c6e00209421c3062",
+        "claim_tx": "162f4a693b676900979aeb9536eca9b254c78c1f6e94a73a794434419bf2b777",
+        "status": 3,
+        "refund_xlm": 2.0
+      }
+    ],
+    "live_market": {
+      "contract_id": "CCEJ3XAYTUE4MNLMIVIICJHTOAOBXCUZEGY4WMOBWLUSEF5XLK5QZJID",
+      "market_id": 1,
+      "asset": "BTC",
+      "live_spot_at_create_usd": 45697.01,
+      "strike_usd": 45700,
+      "strike_14": "4570000000000000000",
+      "betting_close_ts": 1797512149,
+      "expiry_ts": 1797514849,
+      "settlement_window": 5400,
+      "expiry_utc": "2026-12-17T13:40:49Z",
+      "window_end_utc": "2026-12-17T15:10:49Z",
+      "create_tx": "f9d6520cab9c150a843ef28d97203af732409d2e66fe88854d5a996fc9464b86",
+      "bet_up_tx": "5080d0ae45988ce63da83511c44a5fbe83a09414900e9b9f0ac9c90ad345a75d",
+      "bet_down_tx": "30d913bd31924a5885bd123a98c43502845f4b30009f63af84e0d5c19ee3d335",
+      "market_state": {
+        "asset": "BTC",
+        "betting_close_ts": 1797512149,
+        "claimed_winning_stake": "0",
+        "creator": "GCW7HYXJHY2XATQ3P2KJ3MTPKMQXWDV4Q3YVM7VMPKEEPANRDG2W6W4N",
+        "expiry_ts": 1797514849,
+        "id": 1,
+        "pool_down": "50000000",
+        "pool_up": "50000000",
+        "settle_price": "0",
+        "settle_ts": 0,
+        "settlement_window": 5400,
+        "status": 0,
+        "strike": "4570000000000000000",
+        "total_paid_out": "0"
+      }
+    }
+  },
+  "calibration": {
+    "window_start": "2026-12-17T09:35:44.816256Z",
+    "window_end": "2026-12-17T12:27:15.761417Z",
+    "total_polls": 153,
+    "span_hours": 2.86,
+    "poll_interval_s": {
+      "min": 11.0,
+      "p50": 60.0,
+      "p95": 60.0,
+      "max": 1351.0,
+      "gaps_gt_90s": 1,
+      "flagged_gaps": 1
+    },
+    "rpc_totals": {
+      "total_calls": 1779,
+      "total_errors": 1,
+      "error_rate": 0.000562
+    },
+    "series": {
+      "testnet_btc": {
+        "network": "testnet",
+        "asset": "BTC",
+        "polls": 153,
+        "first_ts": 1797500144,
+        "last_ts": 1797510435,
+        "span_hours": 2.86,
+        "spread_bps": {
+          "n": 153,
+          "p50": 17.11,
+          "p95": 40.41,
+          "p99": 72.14,
+          "max": 72.14
+        },
+        "time_to_quorum_after_expiry": {
+          "method": "kaplan_meier_plus_horizon_eligible",
+          "step_s": 300,
+          "min_sources": 2,
+          "total_expiries": 34,
+          "completed_n": 30,
+          "censored_n": 4,
+          "km_p50_s": 884.0,
+          "km_p95_s": 1977.0,
+          "max_observed_wait_s": 2144.0,
+          "horizons": {
+            "1800": {
+              "eligible_n": 28,
+              "achieved_n": 25,
+              "rate": 0.8929,
+              "confidence": "LOW"
+            },
+            "3600": {
+              "eligible_n": 22,
+              "achieved_n": 22,
+              "rate": 1.0,
+              "confidence": "LOW"
+            },
+            "5400": {
+              "eligible_n": 16,
+              "achieved_n": 16,
+              "rate": 1.0,
+              "confidence": "LOW"
+            },
+            "7200": {
+              "eligible_n": 10,
+              "achieved_n": 10,
+              "rate": 1.0,
+              "confidence": "LOW"
+            }
+          },
+          "confidence": "LOW"
+        },
+        "oracles": {
+          "chainlink": {
+            "n_ok": 153,
+            "n_err": 0,
+            "rpc_error_rate": 0.0,
+            "age_p50_s": 1536.0,
+            "age_p95_s": 3167.6,
+            "age_max_s": 4621.0,
+            "unique_updates": 4,
+            "cadence_deltas_n": 3,
+            "cadence_p50_s": 2385.0,
+            "cadence_p95_s": 3371.4,
+            "cadence_max_s": 3481.0,
+            "confidence": "LOW"
+          },
+          "redstone": {
+            "n_ok": 153,
+            "n_err": 0,
+            "rpc_error_rate": 0.0,
+            "age_p50_s": 774.0,
+            "age_p95_s": 1999.2,
+            "age_max_s": 2294.0,
+            "unique_updates": 12,
+            "cadence_deltas_n": 11,
+            "cadence_p50_s": 610.0,
+            "cadence_p95_s": 2220.0,
+            "cadence_max_s": 2320.0,
+            "confidence": "LOW"
+          },
+          "reflector": {
+            "n_ok": 153,
+            "n_err": 0,
+            "rpc_error_rate": 0.0,
+            "age_p50_s": 177.0,
+            "age_p95_s": 297.0,
+            "age_max_s": 321.0,
+            "unique_updates": 31,
+            "cadence_deltas_n": 30,
+            "cadence_p50_s": 300.0,
+            "cadence_p95_s": 300.0,
+            "cadence_max_s": 1500.0,
+            "confidence": "LOW"
+          }
+        }
+      },
+      "testnet_eth": {
+        "network": "testnet",
+        "asset": "ETH",
+        "polls": 78,
+        "first_ts": 1797504610,
+        "last_ts": 1797510435,
+        "span_hours": 1.62,
+        "spread_bps": {
+          "n": 78,
+          "p50": 13.91,
+          "p95": 40.49,
+          "p99": 48.97,
+          "max": 48.97
+        },
+        "time_to_quorum_after_expiry": {
+          "method": "kaplan_meier_plus_horizon_eligible",
+          "step_s": 300,
+          "min_sources": 2,
+          "total_expiries": 19,
+          "completed_n": 17,
+          "censored_n": 2,
+          "km_p50_s": 464.0,
+          "km_p95_s": 1335.0,
+          "max_observed_wait_s": 1335.0,
+          "horizons": {
+            "1800": {
+              "eligible_n": 13,
+              "achieved_n": 13,
+              "rate": 1.0,
+              "confidence": "LOW"
+            },
+            "3600": {
+              "eligible_n": 7,
+              "achieved_n": 7,
+              "rate": 1.0,
+              "confidence": "LOW"
+            },
+            "5400": {
+              "eligible_n": 1,
+              "achieved_n": 1,
+              "rate": 1.0,
+              "confidence": "LOW"
+            },
+            "7200": {
+              "eligible_n": 0,
+              "achieved_n": 0,
+              "rate": null,
+              "confidence": "LOW"
+            }
+          },
+          "confidence": "LOW"
+        },
+        "oracles": {
+          "chainlink": {
+            "n_ok": 78,
+            "n_err": 0,
+            "rpc_error_rate": 0.0,
+            "age_p50_s": 968.0,
+            "age_p95_s": 1940.3,
+            "age_max_s": 2056.0,
+            "unique_updates": 5,
+            "cadence_deltas_n": 4,
+            "cadence_p50_s": 1590.5,
+            "cadence_p95_s": 2352.9,
+            "cadence_max_s": 2400.0,
+            "confidence": "LOW"
+          },
+          "redstone": {
+            "n_ok": 78,
+            "n_err": 0,
+            "rpc_error_rate": 0.0,
+            "age_p50_s": 534.0,
+            "age_p95_s": 1843.0,
+            "age_max_s": 2074.0,
+            "unique_updates": 8,
+            "cadence_deltas_n": 7,
+            "cadence_p50_s": 900.0,
+            "cadence_p95_s": 1794.0,
+            "cadence_max_s": 2100.0,
+            "confidence": "LOW"
+          },
+          "reflector": {
+            "n_ok": 78,
+            "n_err": 0,
+            "rpc_error_rate": 0.0,
+            "age_p50_s": 164.0,
+            "age_p95_s": 284.0,
+            "age_max_s": 321.0,
+            "unique_updates": 17,
+            "cadence_deltas_n": 16,
+            "cadence_p50_s": 300.0,
+            "cadence_p95_s": 600.0,
+            "cadence_max_s": 1500.0,
+            "confidence": "LOW"
+          }
+        }
+      },
+      "testnet_xlm": {
+        "network": "testnet",
+        "asset": "XLM",
+        "polls": 153,
+        "first_ts": 1797500144,
+        "last_ts": 1797510435,
+        "span_hours": 2.86,
+        "spread_bps": {
+          "n": 152,
+          "p50": 17.18,
+          "p95": 39.44,
+          "p99": 45.35,
+          "max": 62.6
+        },
+        "time_to_quorum_after_expiry": {
+          "method": "kaplan_meier_plus_horizon_eligible",
+          "step_s": 300,
+          "min_sources": 2,
+          "total_expiries": 34,
+          "completed_n": 30,
+          "censored_n": 4,
+          "km_p50_s": 1064.0,
+          "km_p95_s": 2277.0,
+          "max_observed_wait_s": 2577.0,
+          "horizons": {
+            "1800": {
+              "eligible_n": 28,
+              "achieved_n": 23,
+              "rate": 0.8214,
+              "confidence": "LOW"
+            },
+            "3600": {
+              "eligible_n": 22,
+              "achieved_n": 22,
+              "rate": 1.0,
+              "confidence": "LOW"
+            },
+            "5400": {
+              "eligible_n": 16,
+              "achieved_n": 16,
+              "rate": 1.0,
+              "confidence": "LOW"
+            },
+            "7200": {
+              "eligible_n": 10,
+              "achieved_n": 10,
+              "rate": 1.0,
+              "confidence": "LOW"
+            }
+          },
+          "confidence": "LOW"
+        },
+        "oracles": {
+          "chainlink": {
+            "n_ok": 78,
+            "n_err": 0,
+            "rpc_error_rate": 0.0,
+            "age_p50_s": 1687.5,
+            "age_p95_s": 3654.0,
+            "age_max_s": 5176.0,
+            "unique_updates": 2,
+            "cadence_deltas_n": 1,
+            "cadence_p50_s": 1785.0,
+            "cadence_p95_s": 1785.0,
+            "cadence_max_s": 1785.0,
+            "confidence": "LOW"
+          },
+          "redstone": {
+            "n_ok": 152,
+            "n_err": 1,
+            "rpc_error_rate": 0.006536,
+            "age_p50_s": 910.5,
+            "age_p95_s": 2379.1,
+            "age_max_s": 2727.0,
+            "unique_updates": 11,
+            "cadence_deltas_n": 10,
+            "cadence_p50_s": 505.0,
+            "cadence_p95_s": 2604.0,
+            "cadence_max_s": 2730.0,
+            "confidence": "LOW"
+          },
+          "reflector": {
+            "n_ok": 153,
+            "n_err": 0,
+            "rpc_error_rate": 0.0,
+            "age_p50_s": 177.0,
+            "age_p95_s": 297.0,
+            "age_max_s": 321.0,
+            "unique_updates": 31,
+            "cadence_deltas_n": 30,
+            "cadence_p50_s": 300.0,
+            "cadence_p95_s": 300.0,
+            "cadence_max_s": 1500.0,
+            "confidence": "LOW"
+          }
+        }
+      },
+      "mainnet_btc": {
+        "network": "mainnet",
+        "asset": "BTC",
+        "polls": 78,
+        "first_ts": 1797504610,
+        "last_ts": 1797510435,
+        "span_hours": 1.62,
+        "spread_bps": {
+          "n": 78,
+          "p50": 16.11,
+          "p95": 35.54,
+          "p99": 39.26,
+          "max": 51.7
+        },
+        "time_to_quorum_after_expiry": {
+          "method": "kaplan_meier_plus_horizon_eligible",
+          "step_s": 300,
+          "min_sources": 2,
+          "total_expiries": 19,
+          "completed_n": 11,
+          "censored_n": 8,
+          "km_p50_s": 1304.0,
+          "km_p95_s": null,
+          "max_observed_wait_s": 1904.0,
+          "horizons": {
+            "1800": {
+              "eligible_n": 13,
+              "achieved_n": 10,
+              "rate": 0.7692,
+              "confidence": "LOW"
+            },
+            "3600": {
+              "eligible_n": 7,
+              "achieved_n": 7,
+              "rate": 1.0,
+              "confidence": "LOW"
+            },
+            "5400": {
+              "eligible_n": 1,
+              "achieved_n": 1,
+              "rate": 1.0,
+              "confidence": "LOW"
+            },
+            "7200": {
+              "eligible_n": 0,
+              "achieved_n": 0,
+              "rate": null,
+              "confidence": "LOW"
+            }
+          },
+          "confidence": "LOW"
+        },
+        "oracles": {
+          "chainlink": {
+            "n_ok": 78,
+            "n_err": 0,
+            "rpc_error_rate": 0.0,
+            "age_p50_s": 1702.5,
+            "age_p95_s": 3099.0,
+            "age_max_s": 4621.0,
+            "unique_updates": 2,
+            "cadence_deltas_n": 1,
+            "cadence_p50_s": 2385.0,
+            "cadence_p95_s": 2385.0,
+            "cadence_max_s": 2385.0,
+            "confidence": "LOW"
+          },
+          "redstone": {
+            "n_ok": 78,
+            "n_err": 0,
+            "rpc_error_rate": 0.0,
+            "age_p50_s": 582.0,
+            "age_p95_s": 1975.0,
+            "age_max_s": 2379.0,
+            "unique_updates": 7,
+            "cadence_deltas_n": 6,
+            "cadence_p50_s": 274.0,
+            "cadence_p95_s": 1800.0,
+            "cadence_max_s": 2140.0,
+            "confidence": "LOW"
+          },
+          "reflector": {
+            "n_ok": 78,
+            "n_err": 0,
+            "rpc_error_rate": 0.0,
+            "age_p50_s": 224.0,
+            "age_p95_s": 344.0,
+            "age_max_s": 344.0,
+            "unique_updates": 17,
+            "cadence_deltas_n": 16,
+            "cadence_p50_s": 300.0,
+            "cadence_p95_s": 600.0,
+            "cadence_max_s": 1500.0,
+            "confidence": "LOW"
+          }
+        }
+      },
+      "mainnet_eth": {
+        "network": "mainnet",
+        "asset": "ETH",
+        "polls": 78,
+        "first_ts": 1797504610,
+        "last_ts": 1797510435,
+        "span_hours": 1.62,
+        "spread_bps": {
+          "n": 78,
+          "p50": 20.65,
+          "p95": 51.64,
+          "p99": 59.43,
+          "max": 74.65
+        },
+        "time_to_quorum_after_expiry": {
+          "method": "kaplan_meier_plus_horizon_eligible",
+          "step_s": 300,
+          "min_sources": 2,
+          "total_expiries": 19,
+          "completed_n": 18,
+          "censored_n": 1,
+          "km_p50_s": 435.0,
+          "km_p95_s": 2235.0,
+          "max_observed_wait_s": 2235.0,
+          "horizons": {
+            "1800": {
+              "eligible_n": 13,
+              "achieved_n": 11,
+              "rate": 0.8462,
+              "confidence": "LOW"
+            },
+            "3600": {
+              "eligible_n": 7,
+              "achieved_n": 7,
+              "rate": 1.0,
+              "confidence": "LOW"
+            },
+            "5400": {
+              "eligible_n": 1,
+              "achieved_n": 1,
+              "rate": 1.0,
+              "confidence": "LOW"
+            },
+            "7200": {
+              "eligible_n": 0,
+              "achieved_n": 0,
+              "rate": null,
+              "confidence": "LOW"
+            }
+          },
+          "confidence": "LOW"
+        },
+        "oracles": {
+          "chainlink": {
+            "n_ok": 78,
+            "n_err": 0,
+            "rpc_error_rate": 0.0,
+            "age_p50_s": 968.0,
+            "age_p95_s": 1926.7,
+            "age_max_s": 2040.0,
+            "unique_updates": 5,
+            "cadence_deltas_n": 4,
+            "cadence_p50_s": 1582.5,
+            "cadence_p95_s": 2350.5,
+            "cadence_max_s": 2400.0,
+            "confidence": "LOW"
+          },
+          "redstone": {
+            "n_ok": 78,
+            "n_err": 0,
+            "rpc_error_rate": 0.0,
+            "age_p50_s": 225.0,
+            "age_p95_s": 889.3,
+            "age_max_s": 1028.0,
+            "unique_updates": 13,
+            "cadence_deltas_n": 12,
+            "cadence_p50_s": 261.0,
+            "cadence_p95_s": 1538.9,
+            "cadence_max_s": 2200.0,
+            "confidence": "LOW"
+          },
+          "reflector": {
+            "n_ok": 78,
+            "n_err": 0,
+            "rpc_error_rate": 0.0,
+            "age_p50_s": 164.0,
+            "age_p95_s": 311.6,
+            "age_max_s": 344.0,
+            "unique_updates": 17,
+            "cadence_deltas_n": 16,
+            "cadence_p50_s": 300.0,
+            "cadence_p95_s": 600.0,
+            "cadence_max_s": 1500.0,
+            "confidence": "LOW"
+          }
+        }
+      },
+      "mainnet_xlm": {
+        "network": "mainnet",
+        "asset": "XLM",
+        "polls": 78,
+        "first_ts": 1797504610,
+        "last_ts": 1797510435,
+        "span_hours": 1.62,
+        "spread_bps": {
+          "n": 78,
+          "p50": 16.0,
+          "p95": 50.54,
+          "p99": 52.5,
+          "max": 56.33
+        },
+        "time_to_quorum_after_expiry": {
+          "method": "kaplan_meier_plus_horizon_eligible",
+          "step_s": 300,
+          "min_sources": 2,
+          "total_expiries": 19,
+          "completed_n": 19,
+          "censored_n": 0,
+          "km_p50_s": 224.0,
+          "km_p95_s": 1335.0,
+          "max_observed_wait_s": 1335.0,
+          "horizons": {
+            "1800": {
+              "eligible_n": 13,
+              "achieved_n": 13,
+              "rate": 1.0,
+              "confidence": "LOW"
+            },
+            "3600": {
+              "eligible_n": 7,
+              "achieved_n": 7,
+              "rate": 1.0,
+              "confidence": "LOW"
+            },
+            "5400": {
+              "eligible_n": 1,
+              "achieved_n": 1,
+              "rate": 1.0,
+              "confidence": "LOW"
+            },
+            "7200": {
+              "eligible_n": 0,
+              "achieved_n": 0,
+              "rate": null,
+              "confidence": "LOW"
+            }
+          },
+          "confidence": "LOW"
+        },
+        "oracles": {
+          "chainlink": {
+            "n_ok": 78,
+            "n_err": 0,
+            "rpc_error_rate": 0.0,
+            "age_p50_s": 990.0,
+            "age_p95_s": 2062.6,
+            "age_max_s": 2280.0,
+            "unique_updates": 4,
+            "cadence_deltas_n": 3,
+            "cadence_p50_s": 1950.0,
+            "cadence_p95_s": 2260.5,
+            "cadence_max_s": 2295.0,
+            "confidence": "LOW"
+          },
+          "redstone": {
+            "n_ok": 78,
+            "n_err": 0,
+            "rpc_error_rate": 0.0,
+            "age_p50_s": 159.0,
+            "age_p95_s": 481.4,
+            "age_max_s": 604.0,
+            "unique_updates": 22,
+            "cadence_deltas_n": 21,
+            "cadence_p50_s": 250.0,
+            "cadence_p95_s": 610.0,
+            "cadence_max_s": 1250.0,
+            "confidence": "LOW"
+          },
+          "reflector": {
+            "n_ok": 78,
+            "n_err": 0,
+            "rpc_error_rate": 0.0,
+            "age_p50_s": 164.0,
+            "age_p95_s": 287.9,
+            "age_max_s": 344.0,
+            "unique_updates": 17,
+            "cadence_deltas_n": 16,
+            "cadence_p50_s": 300.0,
+            "cadence_p95_s": 600.0,
+            "cadence_max_s": 1500.0,
+            "confidence": "LOW"
+          }
+        }
+      }
+    }
   }
 }
