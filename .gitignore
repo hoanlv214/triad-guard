@@ -20,6 +20,7 @@ build/
 # Live telemetry & temporary data
 data/*.jsonl
 data/*.tmp
+**/test_snapshots/test/prop_*.json
 
 # Python & OS / Editor
 __pycache__/
