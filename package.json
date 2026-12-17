@@ -1,0 +1,17 @@
+{
+  "name": "triad-guard",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "test:rust": "cargo test --workspace",
+    "test:web": "npm --prefix packages/web test",
+    "test": "npm run test:rust && npm run test:web",
+    "web:dev": "npm --prefix packages/web run dev",
+    "web:build": "npm --prefix packages/web run build",
+    "export:data": "python scripts/export_web_data.py",
+    "demo": "python scripts/run_attacks_testnet.py && python scripts/export_web_data.py"
+  }
+}

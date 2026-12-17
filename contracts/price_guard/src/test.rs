@@ -397,6 +397,8 @@ fn test_single_manipulated_outlier_rejected_median_survives() {
         report.reports.get(1).unwrap().reason,
         RejectReason::DeviationExceeded
     );
+    assert_eq!(report.reports.get(1).unwrap().deviation_bps, 1000);
+    assert!(report.reports.get(0).unwrap().deviation_bps <= 5);
     // Midpoint of 44990 and 45000 = 44995
     assert_eq!(report.price, 44_995_00000000000000i128);
 }
@@ -426,10 +428,12 @@ fn test_two_remaining_sources_diverging_rejected() {
         report.reports.get(0).unwrap().reason,
         RejectReason::DeviationExceeded
     );
+    assert_eq!(report.reports.get(0).unwrap().deviation_bps, 500);
     assert_eq!(
         report.reports.get(1).unwrap().reason,
         RejectReason::DeviationExceeded
     );
+    assert_eq!(report.reports.get(1).unwrap().deviation_bps, 500);
     assert_eq!(report.reports.get(2).unwrap().reason, RejectReason::CallFailed);
 }
 

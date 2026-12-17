@@ -9,6 +9,7 @@ doctest = false
 
 [dependencies]
 soroban-sdk = { workspace = true }
+guard_math = { path = "../../crates/guard_math" }
 
 [dev-dependencies]
 soroban-sdk = { workspace = true, features = ["testutils"] }

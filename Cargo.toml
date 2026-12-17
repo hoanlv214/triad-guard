@@ -1,6 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
+  "crates/guard_math",
   "contracts/price_guard",
   "contracts/mock_oracle",
   "contracts/lending_vault",

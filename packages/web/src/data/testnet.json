@@ -1,0 +1,487 @@
+{
+  "deployments": {
+    "network": "testnet",
+    "rpc_url": "https://soroban-testnet.stellar.org",
+    "deployer_alias": "spike",
+    "deployer_address": "GCW7HYXJHY2XATQ3P2KJ3MTPKMQXWDV4Q3YVM7VMPKEEPANRDG2W6W4N",
+    "xlm_sac": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+    "contracts": {
+      "price_guard_live": {
+        "contract_id": "CA7QSJHCZS26AGVF3PKJQYJFO6ONXFOXSSAC3JRGGOHWSVXFH6CJSM5G",
+        "wasm_hash": "e2f6cb0f2df0d6e6b5fd77c53642bd8bd6709ebed46134b5c7279f5321e1342b",
+        "upload_tx": "0298e1260c86a2c170c5f551c057da6334c8ebef5bffcb479816ff62b6cf0459",
+        "deploy_tx": "e91ade64ce2d78b8f65005927d335ecc32b658af1e45a73b0e17e41fce2e28e0",
+        "config_txs": {
+          "BTC": "add8de233c1a9b0bf74e8a45e8433e692599bd7c0127dc3b38d0ca4aba70d926",
+          "XLM": "ea2dd60a7f417aa2cb4356d3f36a1d21f96de4f1067d32f4edaff3167aa1310d",
+          "XLM_ALIAS": "8f375edd6315accb28657ef162b794cfbb691a38a9748158e7ebcaf88bf4b41b"
+        }
+      },
+      "mock_oracles": [
+        {
+          "name": "o1",
+          "contract_id": "CBUAGAKCLVWZ6RX4UUL3FHMYRU77VUGONT7PUUP75FHKB7U5HKHTQ6BD",
+          "wasm_hash": "cfbed44cdd89fd2f169961b8bbeec9eac08a9a4e80b1d820c361160aa545f1cf",
+          "deploy_tx": "deaa026f2f1f622bdfb22562012f65f6e3b2bfba9f658c670cb8cae3d9b57489"
+        },
+        {
+          "name": "o2",
+          "contract_id": "CAT3NH64CWYFTJ7XLAMCFYWYU24XADS7O6PCCXOMVTDIZ3YHUBRVHFQY",
+          "wasm_hash": "cfbed44cdd89fd2f169961b8bbeec9eac08a9a4e80b1d820c361160aa545f1cf",
+          "deploy_tx": "3633fab68909506a9c3fcb53f5db54c24a7e164f83fd5ad8645776ed3552dda9"
+        },
+        {
+          "name": "o3",
+          "contract_id": "CAWXNROGQ3Y2WQ4PBMLS5FSHSQV3WXG5WP42TJI7YVH2U5IEENIH2XUH",
+          "wasm_hash": "cfbed44cdd89fd2f169961b8bbeec9eac08a9a4e80b1d820c361160aa545f1cf",
+          "deploy_tx": "80f48d71dbc82b11cf3d4f9cb5d2b60d6f0b2edd9511287e3c0e1641ead73afa"
+        }
+      ],
+      "price_guard_arena": {
+        "contract_id": "CAOLCSQT6RGKANT4CUJID2MXOO264R3IMMXITEZHZI6O5QGWT6F4ER42",
+        "wasm_hash": "e2f6cb0f2df0d6e6b5fd77c53642bd8bd6709ebed46134b5c7279f5321e1342b",
+        "deploy_tx": "a177a451f0b07fc0457b2b830591557f44c230a76ce59c74732bf48160b681af",
+        "config_tx": "2d22fc266e0e12effcade11a8eef32fc47422f0f27a5d5d188ea9d03127ce199"
+      },
+      "vault_unprotected": {
+        "contract_id": "CDVHNCWHGAG7N7HYECCL5N23QZOUMYBTCOFLGGLVP7A2SGOH5TDLMXUV",
+        "wasm_hash": "1f29a7c066f52f94935f77268d4d8a6e463d923a17c1d6d94830e080d057571c",
+        "upload_tx": null,
+        "deploy_tx": "8b51a62b00214dcaef5669b0c90d49da0a55ab8cb87dcbb0a8c6f70bf898fc9b",
+        "oracle": "CBUAGAKCLVWZ6RX4UUL3FHMYRU77VUGONT7PUUP75FHKB7U5HKHTQ6BD"
+      },
+      "vault_guarded": {
+        "contract_id": "CBDFRH44DOY3UMWTMBKRLPXCHCDFOTY5JMB2SJR7TXPXHA5ZUCBSJCPD",
+        "wasm_hash": "1f29a7c066f52f94935f77268d4d8a6e463d923a17c1d6d94830e080d057571c",
+        "deploy_tx": "34591d0cf4522a2b7e84d1e963deeee03a9c70828578e5aad2ea19bd4d9c91fa",
+        "oracle": "CAOLCSQT6RGKANT4CUJID2MXOO264R3IMMXITEZHZI6O5QGWT6F4ER42"
+      }
+    },
+    "upstream_oracles": {
+      "reflector_cex": "CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63",
+      "redstone_btc_feed": "CA4ANRUJLWRNEY6JT46LP2O7YM2R7HJWYWWIQUPW3WQEYXTV7GHIPC3L",
+      "redstone_adapter": "CBIHT4HVRIT5OMVLSXZ44J2ZAXYBDDGOSCN3LTN2DOC6SWHDS5IP6BK3",
+      "chainlink_proxy": "CBUF6IADAWPWIDWRTHJNINKXHG2UTIQ6TU2F2HRAXWAI7OT3KJPKK6O4",
+      "chainlink_btc_data_id": "01a0b4d920000332000000000000000000000000000000000000000000000000"
+    }
+  },
+  "attacks": {
+    "recorded_at": "2026-12-17T10:15:10.152616Z",
+    "live_btc": {
+      "asset": "BTC",
+      "error_code": 0,
+      "ok": true,
+      "oldest_timestamp": 1797499843,
+      "price": "4494805385114000000",
+      "reports": [
+        {
+          "age": 109,
+          "deviation_bps": 3,
+          "id": "refl",
+          "price_14": "4493036682130052075",
+          "reason": 0,
+          "timestamp": 1797501900
+        },
+        {
+          "age": 1519,
+          "deviation_bps": 0,
+          "id": "reds",
+          "price_14": "4494805385114000000",
+          "reason": 0,
+          "timestamp": 1797500490
+        },
+        {
+          "age": 2166,
+          "deviation_bps": 12,
+          "id": "chnl",
+          "price_14": "4500566892276252000",
+          "reason": 0,
+          "timestamp": 1797499843
+        }
+      ],
+      "sources_used": 3
+    },
+    "live_xlm": {
+      "asset": "XLM",
+      "error_code": 0,
+      "ok": true,
+      "oldest_timestamp": 1797500490,
+      "price": "11759254188546",
+      "reports": [
+        {
+          "age": 109,
+          "deviation_bps": 5,
+          "id": "refl",
+          "price_14": "11752644377093",
+          "reason": 0,
+          "timestamp": 1797501900
+        },
+        {
+          "age": 1519,
+          "deviation_bps": 5,
+          "id": "reds",
+          "price_14": "11765864000000",
+          "reason": 0,
+          "timestamp": 1797500490
+        }
+      ],
+      "sources_used": 2
+    },
+    "live_sep40_btc": {
+      "price": "4494805385114000000",
+      "timestamp": 1797499843
+    },
+    "scenarios": [
+      {
+        "title": "1. Stale price during -40% crash",
+        "unprotected": {
+          "ok": true,
+          "tx": "9f6937d4db1c22c36f68230cc92d2c6b6fe766c6e695115bb37b37809cf003d1",
+          "out": "{\"collateral_1e7\":\"10000000\",\"debt_usd_1e7\":\"337500000000\"}",
+          "err": ""
+        },
+        "guarded": {
+          "ok": false,
+          "tx": null,
+          "out": "",
+          "err": "Error(Contract, #3): escalating Ok(ScErrorType::Contract) frame-exit to Err"
+        },
+        "inspect": {
+          "asset": "BTC",
+          "error_code": 0,
+          "ok": true,
+          "oldest_timestamp": 1797502002,
+          "price": "2700000000000000000",
+          "reports": [
+            {
+              "age": 2072,
+              "deviation_bps": 0,
+              "id": "o1",
+              "price_14": "4500000000000000000",
+              "reason": 6,
+              "timestamp": 1797500012
+            },
+            {
+              "age": 82,
+              "deviation_bps": 0,
+              "id": "o2",
+              "price_14": "2700000000000000000",
+              "reason": 0,
+              "timestamp": 1797502002
+            },
+            {
+              "age": 82,
+              "deviation_bps": 0,
+              "id": "o3",
+              "price_14": "2700000000000000000",
+              "reason": 0,
+              "timestamp": 1797502002
+            }
+          ],
+          "sources_used": 2
+        },
+        "summary": "Unprotected borrows $33,750 ($13.5k bad debt); Guard rejects stale o1 (reason 6) & blocks borrow (Error #3)"
+      },
+      {
+        "title": "2a. Single oracle +40% pump (over-borrow)",
+        "unprotected": {
+          "ok": true,
+          "tx": "88864812d0ba2a70b8651070d3ba0b5d528ab8459dacf78802a621e579bfb9e3",
+          "out": "{\"collateral_1e7\":\"10000000\",\"debt_usd_1e7\":\"470000000000\"}",
+          "err": ""
+        },
+        "guarded": {
+          "ok": false,
+          "tx": null,
+          "out": "",
+          "err": "Error(Contract, #3): escalating Ok(ScErrorType::Contract) frame-exit to Err"
+        },
+        "inspect": {
+          "asset": "BTC",
+          "error_code": 0,
+          "ok": true,
+          "oldest_timestamp": 1797502060,
+          "price": "4500000000000000000",
+          "reports": [
+            {
+              "age": 59,
+              "deviation_bps": 4000,
+              "id": "o1",
+              "price_14": "6300000000000000000",
+              "reason": 7,
+              "timestamp": 1797502085
+            },
+            {
+              "age": 84,
+              "deviation_bps": 0,
+              "id": "o2",
+              "price_14": "4500000000000000000",
+              "reason": 0,
+              "timestamp": 1797502060
+            },
+            {
+              "age": 84,
+              "deviation_bps": 0,
+              "id": "o3",
+              "price_14": "4500000000000000000",
+              "reason": 0,
+              "timestamp": 1797502060
+            }
+          ],
+          "sources_used": 2
+        },
+        "summary": "Unprotected borrows $47,000 ($13.25k unbacked); Guard excludes o1 (reason 7) & blocks (Error #3)"
+      },
+      {
+        "title": "2b. Single oracle -35% dump (unfair liquidation)",
+        "unprotected": {
+          "ok": true,
+          "tx": "464731f4d4259791689d605690916c3a5d28be4c8bbd021a837f5411452d2a58",
+          "out": "{\"borrower\":\"GCW7HYXJHY2XATQ3P2KJ3MTPKMQXWDV4Q3YVM7VMPKEEPANRDG2W6W4N\",\"oracle_price_1e14\":\"2925000000000000000\",\"repaid_debt_usd_1e7\":\"300000000000\",\"seized_collateral_1e7\":\"10000000\"}",
+          "err": ""
+        },
+        "guarded": {
+          "ok": false,
+          "tx": null,
+          "out": "",
+          "err": "Error(Contract, #4): escalating Ok(ScErrorType::Contract) frame-exit to Err"
+        },
+        "inspect": {
+          "asset": "BTC",
+          "error_code": 0,
+          "ok": true,
+          "oldest_timestamp": 1797502121,
+          "price": "4500000000000000000",
+          "reports": [
+            {
+              "age": 63,
+              "deviation_bps": 3500,
+              "id": "o1",
+              "price_14": "2925000000000000000",
+              "reason": 7,
+              "timestamp": 1797502146
+            },
+            {
+              "age": 88,
+              "deviation_bps": 0,
+              "id": "o2",
+              "price_14": "4500000000000000000",
+              "reason": 0,
+              "timestamp": 1797502121
+            },
+            {
+              "age": 88,
+              "deviation_bps": 0,
+              "id": "o3",
+              "price_14": "4500000000000000000",
+              "reason": 0,
+              "timestamp": 1797502121
+            }
+          ],
+          "sources_used": 2
+        },
+        "summary": "Unprotected liquidates healthy user (1.0 BTC seized); Guard excludes o1 & protects position (Error #4)"
+      },
+      {
+        "title": "3. Two dead / trapping oracles",
+        "unprotected": {
+          "ok": false,
+          "tx": null,
+          "out": "",
+          "err": "Error(Contract, #2): escalating Ok(ScErrorType::Contract) frame-exit to Err"
+        },
+        "guarded": {
+          "ok": false,
+          "tx": null,
+          "out": "",
+          "err": "Error(Contract, #2): escalating Ok(ScErrorType::Contract) frame-exit to Err"
+        },
+        "inspect": {
+          "asset": "BTC",
+          "error_code": 2,
+          "ok": false,
+          "oldest_timestamp": 0,
+          "price": "0",
+          "reports": [
+            {
+              "age": 0,
+              "deviation_bps": 0,
+              "id": "o1",
+              "price_14": "0",
+              "reason": 1,
+              "timestamp": 0
+            },
+            {
+              "age": 0,
+              "deviation_bps": 0,
+              "id": "o2",
+              "price_14": "0",
+              "reason": 1,
+              "timestamp": 0
+            },
+            {
+              "age": 78,
+              "deviation_bps": 0,
+              "id": "o3",
+              "price_14": "4500000000000000000",
+              "reason": 0,
+              "timestamp": 1797502191
+            }
+          ],
+          "sources_used": 0
+        },
+        "summary": "Both fail closed safely with VaultError::OracleUnavailable (#2); Guard reports CallFailed + InsufficientSources (#2)"
+      },
+      {
+        "title": "4. Wrong decimals (18 vs 14)",
+        "unprotected": {
+          "ok": true,
+          "tx": "b67958ae6f750d86891adbc7bd4885dfcdbc2de0932f143b9a1eb787707f7c72",
+          "out": "{\"collateral_1e7\":\"10000000\",\"debt_usd_1e7\":\"10000000000000\"}",
+          "err": ""
+        },
+        "guarded": {
+          "ok": false,
+          "tx": null,
+          "out": "",
+          "err": "Error(Contract, #3): escalating Ok(ScErrorType::Contract) frame-exit to Err"
+        },
+        "inspect": {
+          "asset": "BTC",
+          "error_code": 0,
+          "ok": true,
+          "oldest_timestamp": 1797502241,
+          "price": "4500000000000000000",
+          "reports": [
+            {
+              "age": 0,
+              "deviation_bps": 0,
+              "id": "o1",
+              "price_14": "0",
+              "reason": 2,
+              "timestamp": 0
+            },
+            {
+              "age": 83,
+              "deviation_bps": 0,
+              "id": "o2",
+              "price_14": "4500000000000000000",
+              "reason": 0,
+              "timestamp": 1797502241
+            },
+            {
+              "age": 83,
+              "deviation_bps": 0,
+              "id": "o3",
+              "price_14": "4500000000000000000",
+              "reason": 0,
+              "timestamp": 1797502241
+            }
+          ],
+          "sources_used": 2
+        },
+        "summary": "Unprotected borrows $1,000,000 on 1 BTC; Guard rejects wrong decimals (reason 2) & blocks (Error #3)"
+      },
+      {
+        "title": "5. Future timestamp (+600s + 2x price)",
+        "unprotected": {
+          "ok": true,
+          "tx": "c637a1edc78b3b2d6ee0f14964e35d4b8718af7a27347661cb2fcf7833cad999",
+          "out": "{\"collateral_1e7\":\"10000000\",\"debt_usd_1e7\":\"400000000000\"}",
+          "err": ""
+        },
+        "guarded": {
+          "ok": false,
+          "tx": null,
+          "out": "",
+          "err": "Error(Contract, #3): escalating Ok(ScErrorType::Contract) frame-exit to Err"
+        },
+        "inspect": {
+          "asset": "BTC",
+          "error_code": 0,
+          "ok": true,
+          "oldest_timestamp": 1797502306,
+          "price": "4500000000000000000",
+          "reports": [
+            {
+              "age": 0,
+              "deviation_bps": 0,
+              "id": "o1",
+              "price_14": "9000000000000000000",
+              "reason": 5,
+              "timestamp": 1797502936
+            },
+            {
+              "age": 83,
+              "deviation_bps": 0,
+              "id": "o2",
+              "price_14": "4500000000000000000",
+              "reason": 0,
+              "timestamp": 1797502306
+            },
+            {
+              "age": 83,
+              "deviation_bps": 0,
+              "id": "o3",
+              "price_14": "4500000000000000000",
+              "reason": 0,
+              "timestamp": 1797502306
+            }
+          ],
+          "sources_used": 2
+        },
+        "summary": "Unprotected borrows $40,000 on spoofed $90k feed; Guard rejects future ts (reason 5) & blocks (Error #3)"
+      },
+      {
+        "title": "6. 2-of-3 collusion (Threat Model Limit)",
+        "unprotected": {
+          "ok": true,
+          "tx": "ad4870fea6b8b769810e0e41ba7a1cb409d808a68e8642eb115f96d88d3999b6",
+          "out": "{\"collateral_1e7\":\"10000000\",\"debt_usd_1e7\":\"470000000000\"}",
+          "err": ""
+        },
+        "guarded": {
+          "ok": true,
+          "tx": "5d58f30a9fbea181eac3fea906c397702ce305aaab501bf812e3b1547640e3e6",
+          "out": "{\"collateral_1e7\":\"10000000\",\"debt_usd_1e7\":\"470000000000\"}",
+          "err": ""
+        },
+        "inspect": {
+          "asset": "BTC",
+          "error_code": 0,
+          "ok": true,
+          "oldest_timestamp": 1797502396,
+          "price": "6300000000000000000",
+          "reports": [
+            {
+              "age": 58,
+              "deviation_bps": 0,
+              "id": "o1",
+              "price_14": "6300000000000000000",
+              "reason": 0,
+              "timestamp": 1797502396
+            },
+            {
+              "age": 58,
+              "deviation_bps": 0,
+              "id": "o2",
+              "price_14": "6300000000000000000",
+              "reason": 0,
+              "timestamp": 1797502396
+            },
+            {
+              "age": 83,
+              "deviation_bps": 2857,
+              "id": "o3",
+              "price_14": "4500000000000000000",
+              "reason": 7,
+              "timestamp": 1797502371
+            }
+          ],
+          "sources_used": 2
+        },
+        "summary": "EXPECTED LIMIT: 2 colluding oracles shift median to $63k; both vaults accept $47k borrow"
+      }
+    ]
+  }
+}

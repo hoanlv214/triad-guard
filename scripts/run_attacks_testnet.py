@@ -186,13 +186,35 @@ def main() -> int:
     for title, u_res, g_res, insp, note in results:
         u_col = f"EXPLOITED (`{u_res['tx'][:12]}...`)" if u_res["ok"] and u_res["tx"] else f"BLOCKED (`{u_res['err']}`)"
         g_col = f"EXPLOITED (`{g_res['tx'][:12]}...`)" if g_res["ok"] and g_res["tx"] else f"BLOCKED (`{g_res['err']}`)"
-        reasons = ", ".join(f"{r['id']}:{r['reason']}" for r in insp["reports"])
+        reasons = ", ".join(
+            f"{r['id']}:r{r['reason']}@{r.get('deviation_bps', 0)}bps"
+            for r in insp["reports"]
+        )
         g_verdict = f"ok={insp['ok']} used={insp['sources_used']} [{reasons}]"
         lines.append(f"| {title} | {u_col} | {g_col} | `{g_verdict}` | {note} |")
         print(f"\n{title}\n  Unprotected: {u_col}\n  Guarded:     {g_col}\n  Inspect:     {g_verdict}")
 
     lines.append("")
     EVIDENCE_PATH.write_text("\n".join(lines), encoding="utf-8")
+    structured = {
+        "recorded_at": dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z"),
+        "live_btc": live_btc,
+        "live_xlm": live_xlm,
+        "live_sep40_btc": live_sep40_btc,
+        "scenarios": [
+            {
+                "title": title,
+                "unprotected": u_res,
+                "guarded": g_res,
+                "inspect": insp,
+                "summary": note,
+            }
+            for title, u_res, g_res, insp, note in results
+        ],
+    }
+    (ROOT / "docs" / "attack-results.json").write_text(
+        json.dumps(structured, indent=2) + "\n", encoding="utf-8"
+    )
     print(f"\nWrote live evidence to {EVIDENCE_PATH}")
     return 0
 

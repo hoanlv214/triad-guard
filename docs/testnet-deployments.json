@@ -6,54 +6,54 @@
   "xlm_sac": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
   "contracts": {
     "price_guard_live": {
-      "contract_id": "CD5LFQ2YBH6KRPCRQB53KWEW2QDVRNPNG5H2Y5RN7L4TSKT27MJ6ZTB5",
-      "wasm_hash": "fcd9f0380bfcb33ffc90694598cff0fdb32a2e818839a676fe0e1f8875a999db",
-      "upload_tx": "533264fd23488ffb49e46b7e8f03c4975a3142b2f8d7d782a4bd386e65785f57",
-      "deploy_tx": "213cc5391d9d11d9f80e3a4360f17b4a7975754e2f555a5b215b181ef73e767d",
+      "contract_id": "CA7QSJHCZS26AGVF3PKJQYJFO6ONXFOXSSAC3JRGGOHWSVXFH6CJSM5G",
+      "wasm_hash": "e2f6cb0f2df0d6e6b5fd77c53642bd8bd6709ebed46134b5c7279f5321e1342b",
+      "upload_tx": "0298e1260c86a2c170c5f551c057da6334c8ebef5bffcb479816ff62b6cf0459",
+      "deploy_tx": "e91ade64ce2d78b8f65005927d335ecc32b658af1e45a73b0e17e41fce2e28e0",
       "config_txs": {
-        "BTC": "d3b481c32b510af1ec45dc629e8c9b790a1686f0294b0e699c5bac0d10add463",
-        "XLM": "65dfe70af385ac57b6d79d4ef8fe3a380575ac1394d9418217e1b243414f1f86",
-        "XLM_ALIAS": "9213ec6c29ee5198ee698500a995fd24c06664f090e1f3789966367c8abb2fd4"
+        "BTC": "add8de233c1a9b0bf74e8a45e8433e692599bd7c0127dc3b38d0ca4aba70d926",
+        "XLM": "ea2dd60a7f417aa2cb4356d3f36a1d21f96de4f1067d32f4edaff3167aa1310d",
+        "XLM_ALIAS": "8f375edd6315accb28657ef162b794cfbb691a38a9748158e7ebcaf88bf4b41b"
       }
     },
     "mock_oracles": [
       {
         "name": "o1",
-        "contract_id": "CBDLNHIVJXMADHYEJRRYMDSPD23HJOX2S4IYJ466LNMWVZWFSRAO4HAN",
+        "contract_id": "CBUAGAKCLVWZ6RX4UUL3FHMYRU77VUGONT7PUUP75FHKB7U5HKHTQ6BD",
         "wasm_hash": "cfbed44cdd89fd2f169961b8bbeec9eac08a9a4e80b1d820c361160aa545f1cf",
-        "deploy_tx": "ed51551cccbc61f8285816b24cc17e8d008211b6457914d07bc5618e6e35be0f"
+        "deploy_tx": "deaa026f2f1f622bdfb22562012f65f6e3b2bfba9f658c670cb8cae3d9b57489"
       },
       {
         "name": "o2",
-        "contract_id": "CDZV5NO2ZKCRVO5VOOBVJ7F47NM3WNJU7FAC32F4IPVSS4JGZJKOPDF3",
+        "contract_id": "CAT3NH64CWYFTJ7XLAMCFYWYU24XADS7O6PCCXOMVTDIZ3YHUBRVHFQY",
         "wasm_hash": "cfbed44cdd89fd2f169961b8bbeec9eac08a9a4e80b1d820c361160aa545f1cf",
-        "deploy_tx": "a9a0c09f89f4c0bed8e68f4a02b7fb3def7d0e4a8eec1f3c9c27d38c88924a51"
+        "deploy_tx": "3633fab68909506a9c3fcb53f5db54c24a7e164f83fd5ad8645776ed3552dda9"
       },
       {
         "name": "o3",
-        "contract_id": "CBBZL6SERZMPN7SLAA47MH4MIIS7N35VFBCQI7UHHVPUKLD7CPYAGUMR",
+        "contract_id": "CAWXNROGQ3Y2WQ4PBMLS5FSHSQV3WXG5WP42TJI7YVH2U5IEENIH2XUH",
         "wasm_hash": "cfbed44cdd89fd2f169961b8bbeec9eac08a9a4e80b1d820c361160aa545f1cf",
-        "deploy_tx": "960ad2984cf9aadc540668dabf3276a921b113c6d6bd875acc1c6800c593910b"
+        "deploy_tx": "80f48d71dbc82b11cf3d4f9cb5d2b60d6f0b2edd9511287e3c0e1641ead73afa"
       }
     ],
     "price_guard_arena": {
-      "contract_id": "CCJCLGTAT5U2GBXDVGFDIAZHDFT2EK2J65ZZTLDI2H7J5TDQ3XZDZLLJ",
-      "wasm_hash": "fcd9f0380bfcb33ffc90694598cff0fdb32a2e818839a676fe0e1f8875a999db",
-      "deploy_tx": "63d638fb3f1607762981f39656e816c6f41128b920c13c869ac94bf8c42a231f",
-      "config_tx": "871d872fcaf323a6f96a2ea54f32f795840e0bb393f28afcf772a341b52f785a"
+      "contract_id": "CAOLCSQT6RGKANT4CUJID2MXOO264R3IMMXITEZHZI6O5QGWT6F4ER42",
+      "wasm_hash": "e2f6cb0f2df0d6e6b5fd77c53642bd8bd6709ebed46134b5c7279f5321e1342b",
+      "deploy_tx": "a177a451f0b07fc0457b2b830591557f44c230a76ce59c74732bf48160b681af",
+      "config_tx": "2d22fc266e0e12effcade11a8eef32fc47422f0f27a5d5d188ea9d03127ce199"
     },
     "vault_unprotected": {
-      "contract_id": "CCZDPI3W7YOPS4YJD432UGA5HOYL2MQTPVC3MYWFWJW4XGEOWZBDULR3",
+      "contract_id": "CDVHNCWHGAG7N7HYECCL5N23QZOUMYBTCOFLGGLVP7A2SGOH5TDLMXUV",
       "wasm_hash": "1f29a7c066f52f94935f77268d4d8a6e463d923a17c1d6d94830e080d057571c",
       "upload_tx": null,
-      "deploy_tx": "977762075091017614d0c16d2ea63fa2d3833b71f3dccd079050421f21ae52ca",
-      "oracle": "CBDLNHIVJXMADHYEJRRYMDSPD23HJOX2S4IYJ466LNMWVZWFSRAO4HAN"
+      "deploy_tx": "8b51a62b00214dcaef5669b0c90d49da0a55ab8cb87dcbb0a8c6f70bf898fc9b",
+      "oracle": "CBUAGAKCLVWZ6RX4UUL3FHMYRU77VUGONT7PUUP75FHKB7U5HKHTQ6BD"
     },
     "vault_guarded": {
-      "contract_id": "CBS57DK6QRZI3EYPURJ3OYRSAANLYHYMICZP7E7UHW2VQ6Q6ZEIEEF65",
+      "contract_id": "CBDFRH44DOY3UMWTMBKRLPXCHCDFOTY5JMB2SJR7TXPXHA5ZUCBSJCPD",
       "wasm_hash": "1f29a7c066f52f94935f77268d4d8a6e463d923a17c1d6d94830e080d057571c",
-      "deploy_tx": "2a0b426b2d0e4298f6b1479a0db378f016a70420f0e05590097eb8a2029374af",
-      "oracle": "CCJCLGTAT5U2GBXDVGFDIAZHDFT2EK2J65ZZTLDI2H7J5TDQ3XZDZLLJ"
+      "deploy_tx": "34591d0cf4522a2b7e84d1e963deeee03a9c70828578e5aad2ea19bd4d9c91fa",
+      "oracle": "CAOLCSQT6RGKANT4CUJID2MXOO264R3IMMXITEZHZI6O5QGWT6F4ER42"
     }
   },
   "upstream_oracles": {

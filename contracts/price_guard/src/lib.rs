@@ -5,6 +5,10 @@ pub mod oracles;
 #[cfg(test)]
 mod test;
 
+use guard_math::{
+    evaluate_readings, normalize_i128 as math_normalize_i128, MathRejectReason, RawReading,
+    MAX_SOURCES,
+};
 use soroban_sdk::{
     contract, contracterror, contractimpl, contracttype, Address, BytesN, Env, String, Symbol,
     Vec, I256, U256,
@@ -16,10 +20,9 @@ use crate::oracles::{
     reflector::{Asset as ReflectorAsset, PriceData as ReflectorPriceData, ReflectorClient},
 };
 
-pub const TARGET_DECIMALS: u32 = 14;
+pub const TARGET_DECIMALS: u32 = guard_math::TARGET_DECIMALS;
 pub const DEFAULT_RESOLUTION_SECS: u32 = 300;
 const MAX_SUPPORTED_DECIMALS: u32 = 36;
-const BPS_DENOM: u128 = 10_000;
 const TTL_THRESHOLD: u32 = 100_000;
 const TTL_EXTEND_TO: u32 = 500_000;
 
@@ -89,6 +92,7 @@ pub struct SourceReport {
     pub price_14: i128,
     pub timestamp: u64,
     pub age: u64,
+    pub deviation_bps: u32,
     pub reason: RejectReason,
 }
 
@@ -112,14 +116,6 @@ pub enum GuardError {
     InsufficientSources = 2,
     ExcessiveDeviation = 3,
     InvalidConfig = 4,
-}
-
-#[contracttype]
-#[derive(Clone)]
-struct ValidCandidate {
-    report_idx: u32,
-    price: i128,
-    timestamp: u64,
 }
 
 #[contract]
@@ -152,6 +148,7 @@ impl PriceGuardContract {
         if config.min_sources < 2
             || config.max_deviation_bps == 0
             || config.sources.len() < config.min_sources
+            || (config.sources.len() as usize) > MAX_SOURCES
         {
             return Err(GuardError::InvalidConfig);
         }
@@ -298,6 +295,19 @@ impl PriceGuardContract {
     }
 }
 
+fn map_reason(r: MathRejectReason) -> RejectReason {
+    match r {
+        MathRejectReason::Accepted => RejectReason::Accepted,
+        MathRejectReason::CallFailed => RejectReason::CallFailed,
+        MathRejectReason::InvalidDecimals => RejectReason::InvalidDecimals,
+        MathRejectReason::NonPositivePrice => RejectReason::NonPositivePrice,
+        MathRejectReason::Overflow => RejectReason::Overflow,
+        MathRejectReason::FutureTimestamp => RejectReason::FutureTimestamp,
+        MathRejectReason::StalePrice => RejectReason::StalePrice,
+        MathRejectReason::DeviationExceeded => RejectReason::DeviationExceeded,
+    }
+}
+
 fn evaluate_asset(env: &Env, asset: &Symbol) -> Result<GuardReport, GuardError> {
     let config: AssetConfig = env
         .storage()
@@ -305,132 +315,58 @@ fn evaluate_asset(env: &Env, asset: &Symbol) -> Result<GuardReport, GuardError> 
         .get(&DataKey::AssetConfig(asset.clone()))
         .ok_or(GuardError::AssetNotConfigured)?;
 
+    let len = config.sources.len() as usize;
+    if len > MAX_SOURCES {
+        return Err(GuardError::InvalidConfig);
+    }
+
     let now = env.ledger().timestamp();
-    let mut reports: Vec<SourceReport> = Vec::new(env);
-    let mut candidates: Vec<ValidCandidate> = Vec::new(env);
+    let mut raw_buf = [RawReading::default(); MAX_SOURCES];
+    let mut ids: Vec<Symbol> = Vec::new(env);
 
     for (idx, src) in config.sources.iter().enumerate() {
-        let sr = read_and_validate_source(env, &src, now);
-        if sr.reason == RejectReason::Accepted {
-            candidates.push_back(ValidCandidate {
-                report_idx: idx as u32,
-                price: sr.price_14,
-                timestamp: sr.timestamp,
-            });
-        }
-        reports.push_back(sr);
+        ids.push_back(src.id.clone());
+        raw_buf[idx] = fetch_raw_reading(env, &src);
     }
 
-    if candidates.len() < config.min_sources {
-        return Ok(GuardReport {
-            asset: asset.clone(),
-            ok: false,
-            price: 0,
-            oldest_timestamp: 0,
-            sources_used: 0,
-            error_code: GuardError::InsufficientSources as u32,
-            reports,
+    let outcome = evaluate_readings(
+        &raw_buf[..len],
+        now,
+        config.min_sources,
+        config.max_deviation_bps,
+    );
+
+    let mut reports: Vec<SourceReport> = Vec::new(env);
+    for i in 0..outcome.count {
+        let r = outcome.readings[i];
+        reports.push_back(SourceReport {
+            id: ids.get(i as u32).unwrap(),
+            price_14: r.price_14,
+            timestamp: r.timestamp,
+            age: r.age,
+            deviation_bps: r.deviation_bps,
+            reason: map_reason(r.reason),
         });
-    }
-
-    // Extract and sort prices ascending (small Vec: insertion/selection sort avoids alloc).
-    let sorted_prices = sort_prices(env, &candidates);
-    let median = median_of_sorted(&sorted_prices);
-
-    let mut survivors: Vec<ValidCandidate> = Vec::new(env);
-
-    if candidates.len() == 2 {
-        let lo = sorted_prices.get(0).unwrap();
-        let hi = sorted_prices.get(1).unwrap();
-        if exceeds_deviation(lo, hi, config.max_deviation_bps) {
-            mark_rejected(env, &mut reports, candidates.get(0).unwrap().report_idx);
-            mark_rejected(env, &mut reports, candidates.get(1).unwrap().report_idx);
-            return Ok(GuardReport {
-                asset: asset.clone(),
-                ok: false,
-                price: 0,
-                oldest_timestamp: 0,
-                sources_used: 0,
-                error_code: GuardError::ExcessiveDeviation as u32,
-                reports,
-            });
-        }
-        survivors = candidates;
-    } else {
-        for cand in candidates.iter() {
-            if deviates_from_reference(cand.price, median, config.max_deviation_bps) {
-                mark_rejected(env, &mut reports, cand.report_idx);
-            } else {
-                survivors.push_back(cand);
-            }
-        }
-
-        if survivors.len() < config.min_sources {
-            return Ok(GuardReport {
-                asset: asset.clone(),
-                ok: false,
-                price: 0,
-                oldest_timestamp: 0,
-                sources_used: 0,
-                error_code: GuardError::ExcessiveDeviation as u32,
-                reports,
-            });
-        }
-
-        if survivors.len() == 2 {
-            let s_sorted = sort_prices(env, &survivors);
-            let lo = s_sorted.get(0).unwrap();
-            let hi = s_sorted.get(1).unwrap();
-            if exceeds_deviation(lo, hi, config.max_deviation_bps) {
-                mark_rejected(env, &mut reports, survivors.get(0).unwrap().report_idx);
-                mark_rejected(env, &mut reports, survivors.get(1).unwrap().report_idx);
-                return Ok(GuardReport {
-                    asset: asset.clone(),
-                    ok: false,
-                    price: 0,
-                    oldest_timestamp: 0,
-                    sources_used: 0,
-                    error_code: GuardError::ExcessiveDeviation as u32,
-                    reports,
-                });
-            }
-        }
-    }
-
-    let final_sorted = sort_prices(env, &survivors);
-    let final_price = median_of_sorted(&final_sorted);
-    let mut oldest_ts = u64::MAX;
-    for s in survivors.iter() {
-        if s.timestamp < oldest_ts {
-            oldest_ts = s.timestamp;
-        }
     }
 
     Ok(GuardReport {
         asset: asset.clone(),
-        ok: true,
-        price: final_price,
-        oldest_timestamp: oldest_ts,
-        sources_used: survivors.len(),
-        error_code: 0,
+        ok: outcome.ok,
+        price: outcome.price,
+        oldest_timestamp: outcome.oldest_timestamp,
+        sources_used: outcome.sources_used,
+        error_code: outcome.error_code,
         reports,
     })
 }
 
-fn mark_rejected(env: &Env, reports: &mut Vec<SourceReport>, idx: u32) {
-    let mut sr = reports.get(idx).unwrap();
-    sr.reason = RejectReason::DeviationExceeded;
-    reports.set(idx, sr);
-    let _ = env;
-}
-
-fn read_and_validate_source(env: &Env, src: &OracleSource, now: u64) -> SourceReport {
-    let fail = |reason: RejectReason, price_14: i128, ts: u64, age: u64| SourceReport {
-        id: src.id.clone(),
-        price_14,
+fn fetch_raw_reading(env: &Env, src: &OracleSource) -> RawReading {
+    let err_reading = |pre_reason: MathRejectReason, ts: u64| RawReading {
+        ok: false,
+        pre_reason,
+        price_14: 0,
         timestamp: ts,
-        age,
-        reason,
+        max_age: src.max_age,
     };
 
     let (norm_res, ts) = match &src.kind {
@@ -438,35 +374,35 @@ fn read_and_validate_source(env: &Env, src: &OracleSource, now: u64) -> SourceRe
             let client = ReflectorClient::new(env, &src.address);
             let dec = match client.try_decimals() {
                 Ok(Ok(d)) => d,
-                _ => return fail(RejectReason::CallFailed, 0, 0, 0),
+                _ => return err_reading(MathRejectReason::CallFailed, 0),
             };
             if dec != src.expected_decimals {
-                return fail(RejectReason::InvalidDecimals, 0, 0, 0);
+                return err_reading(MathRejectReason::InvalidDecimals, 0);
             }
             let pd = match client.try_lastprice(&ReflectorAsset::Other(sym.clone())) {
                 Ok(Ok(Some(data))) => data,
-                _ => return fail(RejectReason::CallFailed, 0, 0, 0),
+                _ => return err_reading(MathRejectReason::CallFailed, 0),
             };
-            (normalize_i128(pd.price, dec), pd.timestamp)
+            (math_normalize_i128(pd.price, dec), pd.timestamp)
         }
         OracleKind::RedStoneFeed => {
             let client = RedStoneFeedClient::new(env, &src.address);
             let dec = match client.try_decimals() {
                 Ok(Ok(d)) => match u32::try_from(d) {
                     Ok(v) => v,
-                    Err(_) => return fail(RejectReason::InvalidDecimals, 0, 0, 0),
+                    Err(_) => return err_reading(MathRejectReason::InvalidDecimals, 0),
                 },
-                _ => return fail(RejectReason::CallFailed, 0, 0, 0),
+                _ => return err_reading(MathRejectReason::CallFailed, 0),
             };
             if dec != src.expected_decimals {
-                return fail(RejectReason::InvalidDecimals, 0, 0, 0);
+                return err_reading(MathRejectReason::InvalidDecimals, 0);
             }
             let pd = match client.try_read_price_data() {
                 Ok(Ok(data)) => data,
-                _ => return fail(RejectReason::CallFailed, 0, 0, 0),
+                _ => return err_reading(MathRejectReason::CallFailed, 0),
             };
             if pd.package_timestamp == 0 {
-                return fail(RejectReason::StalePrice, 0, 0, now);
+                return err_reading(MathRejectReason::StalePrice, 0);
             }
             (
                 normalize_u256(env, &pd.price, dec),
@@ -477,10 +413,10 @@ fn read_and_validate_source(env: &Env, src: &OracleSource, now: u64) -> SourceRe
             let client = RedStoneAdapterClient::new(env, &src.address);
             let pd = match client.try_read_price_data_for_feed(feed_id) {
                 Ok(Ok(data)) => data,
-                _ => return fail(RejectReason::CallFailed, 0, 0, 0),
+                _ => return err_reading(MathRejectReason::CallFailed, 0),
             };
             if pd.package_timestamp == 0 {
-                return fail(RejectReason::StalePrice, 0, 0, now);
+                return err_reading(MathRejectReason::StalePrice, 0);
             }
             (
                 normalize_u256(env, &pd.price, src.expected_decimals),
@@ -491,39 +427,28 @@ fn read_and_validate_source(env: &Env, src: &OracleSource, now: u64) -> SourceRe
             let client = ChainlinkClient::new(env, &src.address);
             let dec = match client.try_decimals(data_id) {
                 Ok(Ok(d)) => d,
-                _ => return fail(RejectReason::CallFailed, 0, 0, 0),
+                _ => return err_reading(MathRejectReason::CallFailed, 0),
             };
             if dec != src.expected_decimals {
-                return fail(RejectReason::InvalidDecimals, 0, 0, 0);
+                return err_reading(MathRejectReason::InvalidDecimals, 0);
             }
             let round = match client.try_latest_round(data_id, &dec) {
                 Ok(Ok(r)) => r,
-                _ => return fail(RejectReason::CallFailed, 0, 0, 0),
+                _ => return err_reading(MathRejectReason::CallFailed, 0),
             };
             (normalize_i256(env, &round.answer, dec), round.timestamp)
         }
     };
 
-    let price_14 = match norm_res {
-        Ok(p) => p,
-        Err(reason) => return fail(reason, 0, ts, now.saturating_sub(ts)),
-    };
-
-    if ts > now {
-        return fail(RejectReason::FutureTimestamp, price_14, ts, 0);
-    }
-
-    let age = now - ts;
-    if age > src.max_age {
-        return fail(RejectReason::StalePrice, price_14, ts, age);
-    }
-
-    SourceReport {
-        id: src.id.clone(),
-        price_14,
-        timestamp: ts,
-        age,
-        reason: RejectReason::Accepted,
+    match norm_res {
+        Ok(price_14) => RawReading {
+            ok: true,
+            pre_reason: MathRejectReason::Accepted,
+            price_14,
+            timestamp: ts,
+            max_age: src.max_age,
+        },
+        Err(reason) => err_reading(reason, ts),
     }
 }
 
@@ -531,139 +456,57 @@ fn pow10_u128(exp: u32) -> Option<u128> {
     10u128.checked_pow(exp)
 }
 
-fn normalize_i128(price: i128, decimals: u32) -> Result<i128, RejectReason> {
-    if price <= 0 {
-        return Err(RejectReason::NonPositivePrice);
-    }
-    if decimals == TARGET_DECIMALS {
-        return Ok(price);
-    }
-    if decimals < TARGET_DECIMALS {
-        let factor = pow10_u128(TARGET_DECIMALS - decimals).ok_or(RejectReason::Overflow)?;
-        let factor_i = i128::try_from(factor).map_err(|_| RejectReason::Overflow)?;
-        price.checked_mul(factor_i).ok_or(RejectReason::Overflow)
-    } else {
-        let factor = pow10_u128(decimals - TARGET_DECIMALS).ok_or(RejectReason::Overflow)?;
-        let factor_i = i128::try_from(factor).map_err(|_| RejectReason::Overflow)?;
-        let scaled = price / factor_i;
-        if scaled <= 0 {
-            Err(RejectReason::NonPositivePrice)
-        } else {
-            Ok(scaled)
-        }
-    }
-}
-
-fn normalize_u256(env: &Env, price: &U256, decimals: u32) -> Result<i128, RejectReason> {
+fn normalize_u256(env: &Env, price: &U256, decimals: u32) -> Result<i128, MathRejectReason> {
     let zero = U256::from_u32(env, 0);
     if price <= &zero {
-        return Err(RejectReason::NonPositivePrice);
+        return Err(MathRejectReason::NonPositivePrice);
     }
     let scaled_u256 = if decimals == TARGET_DECIMALS {
         price.clone()
     } else if decimals < TARGET_DECIMALS {
-        let factor = pow10_u128(TARGET_DECIMALS - decimals).ok_or(RejectReason::Overflow)?;
+        let factor = pow10_u128(TARGET_DECIMALS - decimals).ok_or(MathRejectReason::Overflow)?;
         let raw = price
             .to_u128()
-            .ok_or(RejectReason::Overflow)?
+            .ok_or(MathRejectReason::Overflow)?
             .checked_mul(factor)
-            .ok_or(RejectReason::Overflow)?;
-        return i128::try_from(raw).map_err(|_| RejectReason::Overflow);
+            .ok_or(MathRejectReason::Overflow)?;
+        return i128::try_from(raw).map_err(|_| MathRejectReason::Overflow);
     } else {
-        let factor = pow10_u128(decimals - TARGET_DECIMALS).ok_or(RejectReason::Overflow)?;
+        let factor = pow10_u128(decimals - TARGET_DECIMALS).ok_or(MathRejectReason::Overflow)?;
         price.div(&U256::from_u128(env, factor))
     };
 
-    let raw = scaled_u256.to_u128().ok_or(RejectReason::Overflow)?;
+    let raw = scaled_u256.to_u128().ok_or(MathRejectReason::Overflow)?;
     if raw == 0 {
-        return Err(RejectReason::NonPositivePrice);
+        return Err(MathRejectReason::NonPositivePrice);
     }
-    i128::try_from(raw).map_err(|_| RejectReason::Overflow)
+    i128::try_from(raw).map_err(|_| MathRejectReason::Overflow)
 }
 
-fn normalize_i256(env: &Env, price: &I256, decimals: u32) -> Result<i128, RejectReason> {
+fn normalize_i256(env: &Env, price: &I256, decimals: u32) -> Result<i128, MathRejectReason> {
     let zero = I256::from_i32(env, 0);
     if price <= &zero {
-        return Err(RejectReason::NonPositivePrice);
+        return Err(MathRejectReason::NonPositivePrice);
     }
     let scaled = if decimals == TARGET_DECIMALS {
         price.clone()
     } else if decimals < TARGET_DECIMALS {
-        let factor = pow10_u128(TARGET_DECIMALS - decimals).ok_or(RejectReason::Overflow)?;
+        let factor = pow10_u128(TARGET_DECIMALS - decimals).ok_or(MathRejectReason::Overflow)?;
         let raw = price
             .to_i128()
-            .ok_or(RejectReason::Overflow)?
-            .checked_mul(i128::try_from(factor).map_err(|_| RejectReason::Overflow)?)
-            .ok_or(RejectReason::Overflow)?;
+            .ok_or(MathRejectReason::Overflow)?
+            .checked_mul(i128::try_from(factor).map_err(|_| MathRejectReason::Overflow)?)
+            .ok_or(MathRejectReason::Overflow)?;
         return Ok(raw);
     } else {
-        let factor = pow10_u128(decimals - TARGET_DECIMALS).ok_or(RejectReason::Overflow)?;
-        let factor_i = i128::try_from(factor).map_err(|_| RejectReason::Overflow)?;
+        let factor = pow10_u128(decimals - TARGET_DECIMALS).ok_or(MathRejectReason::Overflow)?;
+        let factor_i = i128::try_from(factor).map_err(|_| MathRejectReason::Overflow)?;
         price.div(&I256::from_i128(env, factor_i))
     };
 
-    let raw = scaled.to_i128().ok_or(RejectReason::Overflow)?;
+    let raw = scaled.to_i128().ok_or(MathRejectReason::Overflow)?;
     if raw <= 0 {
-        return Err(RejectReason::NonPositivePrice);
+        return Err(MathRejectReason::NonPositivePrice);
     }
     Ok(raw)
-}
-
-fn sort_prices(env: &Env, candidates: &Vec<ValidCandidate>) -> Vec<i128> {
-    let mut vals: Vec<i128> = Vec::new(env);
-    for c in candidates.iter() {
-        vals.push_back(c.price);
-    }
-    let n = vals.len();
-    for i in 0..n {
-        for j in (i + 1)..n {
-            let a = vals.get(i).unwrap();
-            let b = vals.get(j).unwrap();
-            if b < a {
-                vals.set(i, b);
-                vals.set(j, a);
-            }
-        }
-    }
-    vals
-}
-
-fn median_of_sorted(sorted: &Vec<i128>) -> i128 {
-    let n = sorted.len();
-    if n % 2 == 1 {
-        sorted.get(n / 2).unwrap()
-    } else {
-        let a = sorted.get(n / 2 - 1).unwrap();
-        let b = sorted.get(n / 2).unwrap();
-        a + (b - a) / 2
-    }
-}
-
-fn exceeds_deviation(lo: i128, hi: i128, max_bps: u32) -> bool {
-    if lo <= 0 {
-        return true;
-    }
-    let diff = (hi - lo) as u128;
-    match diff.checked_mul(BPS_DENOM) {
-        Some(lhs) => {
-            let rhs = (lo as u128).saturating_mul(max_bps as u128);
-            lhs > rhs
-        }
-        None => true,
-    }
-}
-
-fn deviates_from_reference(price: i128, reference: i128, max_bps: u32) -> bool {
-    if reference <= 0 {
-        return true;
-    }
-    let diff = if price >= reference {
-        (price - reference) as u128
-    } else {
-        (reference - price) as u128
-    };
-    match diff.checked_mul(BPS_DENOM) {
-        Some(lhs) => lhs > (reference as u128).saturating_mul(max_bps as u128),
-        None => true,
-    }
 }
