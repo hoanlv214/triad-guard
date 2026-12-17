@@ -6,14 +6,28 @@
   "xlm_sac": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
   "contracts": {
     "price_guard_live": {
-      "contract_id": "CA7QSJHCZS26AGVF3PKJQYJFO6ONXFOXSSAC3JRGGOHWSVXFH6CJSM5G",
-      "wasm_hash": "e2f6cb0f2df0d6e6b5fd77c53642bd8bd6709ebed46134b5c7279f5321e1342b",
-      "upload_tx": "0298e1260c86a2c170c5f551c057da6334c8ebef5bffcb479816ff62b6cf0459",
-      "deploy_tx": "e91ade64ce2d78b8f65005927d335ecc32b658af1e45a73b0e17e41fce2e28e0",
+      "version": "v2",
+      "contract_id": "CBFSGRWRJVW2WD2RXTUEO3G3WCKIWZ3O7Z4CJTSVRYGXT4RPCM3BGCQW",
+      "wasm_hash": "eda225f0a5ab95e895790b84e8828002f28bc22768c6f694192d9cdfddc1dcc5",
+      "upload_tx": "756674f20d709fd9396f90eb04913d955d74bcc4b1068b299adc3cfd4679431e",
+      "deploy_tx": "93f3afe9dfca3fa81331457955fb490ee1f87e6e54306127ae65c0f4d81d91d4",
       "config_txs": {
-        "BTC": "add8de233c1a9b0bf74e8a45e8433e692599bd7c0127dc3b38d0ca4aba70d926",
-        "XLM": "ea2dd60a7f417aa2cb4356d3f36a1d21f96de4f1067d32f4edaff3167aa1310d",
-        "XLM_ALIAS": "8f375edd6315accb28657ef162b794cfbb691a38a9748158e7ebcaf88bf4b41b"
+        "BTC": "5807a2658e535dcc0e7d354d6ae4367df6f838c233bf2bab6d99c10324557e09",
+        "XLM": "ffcee8f3615e0acb66adf6dc9d243a86908cae6cb30108793cb7b484b16c2552",
+        "XLM_ALIAS": "6ce236697fc6fa885bb2cdb4002d5859d97da7cd53648764a22d695b52e0e586"
+      },
+      "params": {
+        "max_deviation_bps": 200,
+        "min_sources": 2,
+        "max_age": {
+          "Reflector": 900,
+          "RedStone": 3600,
+          "Chainlink": 4200
+        },
+        "assets_configured": [
+          "BTC",
+          "XLM"
+        ]
       }
     },
     "mock_oracles": [
@@ -54,6 +68,43 @@
       "wasm_hash": "1f29a7c066f52f94935f77268d4d8a6e463d923a17c1d6d94830e080d057571c",
       "deploy_tx": "34591d0cf4522a2b7e84d1e963deeee03a9c70828578e5aad2ea19bd4d9c91fa",
       "oracle": "CAOLCSQT6RGKANT4CUJID2MXOO264R3IMMXITEZHZI6O5QGWT6F4ER42"
+    },
+    "price_guard_live_v1": {
+      "contract_id": "CA7QSJHCZS26AGVF3PKJQYJFO6ONXFOXSSAC3JRGGOHWSVXFH6CJSM5G",
+      "wasm_hash": "e2f6cb0f2df0d6e6b5fd77c53642bd8bd6709ebed46134b5c7279f5321e1342b",
+      "upload_tx": "0298e1260c86a2c170c5f551c057da6334c8ebef5bffcb479816ff62b6cf0459",
+      "deploy_tx": "e91ade64ce2d78b8f65005927d335ecc32b658af1e45a73b0e17e41fce2e28e0",
+      "config_txs": {
+        "BTC": "add8de233c1a9b0bf74e8a45e8433e692599bd7c0127dc3b38d0ca4aba70d926",
+        "XLM": "ea2dd60a7f417aa2cb4356d3f36a1d21f96de4f1067d32f4edaff3167aa1310d",
+        "XLM_ALIAS": "8f375edd6315accb28657ef162b794cfbb691a38a9748158e7ebcaf88bf4b41b"
+      },
+      "version": "v1"
+    },
+    "price_guard_live_v2": {
+      "version": "v2",
+      "contract_id": "CBFSGRWRJVW2WD2RXTUEO3G3WCKIWZ3O7Z4CJTSVRYGXT4RPCM3BGCQW",
+      "wasm_hash": "eda225f0a5ab95e895790b84e8828002f28bc22768c6f694192d9cdfddc1dcc5",
+      "upload_tx": "756674f20d709fd9396f90eb04913d955d74bcc4b1068b299adc3cfd4679431e",
+      "deploy_tx": "93f3afe9dfca3fa81331457955fb490ee1f87e6e54306127ae65c0f4d81d91d4",
+      "config_txs": {
+        "BTC": "5807a2658e535dcc0e7d354d6ae4367df6f838c233bf2bab6d99c10324557e09",
+        "XLM": "ffcee8f3615e0acb66adf6dc9d243a86908cae6cb30108793cb7b484b16c2552",
+        "XLM_ALIAS": "6ce236697fc6fa885bb2cdb4002d5859d97da7cd53648764a22d695b52e0e586"
+      },
+      "params": {
+        "max_deviation_bps": 200,
+        "min_sources": 2,
+        "max_age": {
+          "Reflector": 900,
+          "RedStone": 3600,
+          "Chainlink": 4200
+        },
+        "assets_configured": [
+          "BTC",
+          "XLM"
+        ]
+      }
     }
   },
   "upstream_oracles": {
@@ -61,6 +112,7 @@
     "redstone_btc_feed": "CA4ANRUJLWRNEY6JT46LP2O7YM2R7HJWYWWIQUPW3WQEYXTV7GHIPC3L",
     "redstone_adapter": "CBIHT4HVRIT5OMVLSXZ44J2ZAXYBDDGOSCN3LTN2DOC6SWHDS5IP6BK3",
     "chainlink_proxy": "CBUF6IADAWPWIDWRTHJNINKXHG2UTIQ6TU2F2HRAXWAI7OT3KJPKK6O4",
-    "chainlink_btc_data_id": "01a0b4d920000332000000000000000000000000000000000000000000000000"
+    "chainlink_btc_data_id": "01a0b4d920000332000000000000000000000000000000000000000000000000",
+    "chainlink_xlm_data_id": "017be2f55a000332000000000000000000000000000000000000000000000000"
   }
 }

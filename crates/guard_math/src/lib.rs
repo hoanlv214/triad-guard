@@ -6,6 +6,7 @@ extern crate std;
 pub const TARGET_DECIMALS: u32 = 14;
 pub const BPS_DENOM: u128 = 10_000;
 pub const MAX_SOURCES: usize = 16;
+pub const FUTURE_GRACE_SECS: u64 = 60;
 
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
 #[repr(u32)]
@@ -18,6 +19,7 @@ pub enum MathRejectReason {
     FutureTimestamp = 5,
     StalePrice = 6,
     DeviationExceeded = 7,
+    PreMinTimestamp = 8,
 }
 
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
@@ -169,6 +171,24 @@ pub fn evaluate_readings(
     min_sources: u32,
     max_deviation_bps: u32,
 ) -> GuardOutcome {
+    evaluate_readings_since(
+        inputs,
+        now,
+        min_sources,
+        max_deviation_bps,
+        0,
+        FUTURE_GRACE_SECS,
+    )
+}
+
+pub fn evaluate_readings_since(
+    inputs: &[RawReading],
+    now: u64,
+    min_sources: u32,
+    max_deviation_bps: u32,
+    min_timestamp: u64,
+    future_grace_secs: u64,
+) -> GuardOutcome {
     let mut out = GuardOutcome {
         ok: false,
         price: 0,
@@ -188,6 +208,8 @@ pub fn evaluate_readings(
     let mut cand_prices = [0i128; MAX_SOURCES];
     let mut cand_ts = [0u64; MAX_SOURCES];
     let mut cand_len: usize = 0;
+
+    let max_allowed_ts = now.saturating_add(future_grace_secs);
 
     for (i, raw) in inputs.iter().enumerate() {
         if !raw.ok {
@@ -217,7 +239,7 @@ pub fn evaluate_readings(
             continue;
         }
 
-        if raw.timestamp > now {
+        if raw.timestamp > max_allowed_ts {
             out.readings[i] = EvaluatedReading {
                 price_14: raw.price_14,
                 timestamp: raw.timestamp,
@@ -228,7 +250,7 @@ pub fn evaluate_readings(
             continue;
         }
 
-        let age = now - raw.timestamp;
+        let age = now.saturating_sub(raw.timestamp);
         if age > raw.max_age {
             out.readings[i] = EvaluatedReading {
                 price_14: raw.price_14,
@@ -236,6 +258,17 @@ pub fn evaluate_readings(
                 age,
                 deviation_bps: 0,
                 reason: MathRejectReason::StalePrice,
+            };
+            continue;
+        }
+
+        if raw.timestamp < min_timestamp {
+            out.readings[i] = EvaluatedReading {
+                price_14: raw.price_14,
+                timestamp: raw.timestamp,
+                age,
+                deviation_bps: 0,
+                reason: MathRejectReason::PreMinTimestamp,
             };
             continue;
         }
@@ -454,7 +487,7 @@ mod tests {
         #[test]
         fn prop_stale_or_future_always_rejected(
             p in 1_000_000_000_000i128..=1_000_000_000_000_000_000i128,
-            future_offset in 1u64..=10_000u64,
+            future_offset in (FUTURE_GRACE_SECS + 1)..=10_000u64,
             stale_offset in 1u64..=10_000u64,
         ) {
             let now = 1_800_000_000u64;
@@ -483,6 +516,166 @@ mod tests {
             if let (Ok(nl), Ok(nh)) = (normalize_i128(lo, decimals), normalize_i128(hi, decimals)) {
                 prop_assert!(nl <= nh);
             }
+        }
+
+        #[test]
+        fn prop_min_ts_excludes_pre_expiry_feeds(
+            p_old in 1_000_000_000_000i128..=10_000_000_000_000_000_000i128,
+            p_fresh in 1_000_000_000_000_000i128..=100_000_000_000_000_000i128,
+            pre_delta in 1u64..=400u64,
+            post_delta1 in 0u64..=300u64,
+            post_delta2 in 0u64..=300u64,
+        ) {
+            let now = 1_800_000_000u64;
+            let min_ts = now - 300;
+            let max_age = 3_600u64;
+            let ts_old = min_ts - pre_delta;
+            let ts_1 = min_ts + post_delta1;
+            let ts_2 = min_ts + post_delta2;
+            let inputs = [
+                mk_raw(p_old, ts_old, max_age),
+                mk_raw(p_fresh, ts_1, max_age),
+                mk_raw(p_fresh, ts_2, max_age),
+            ];
+            let res = evaluate_readings_since(&inputs, now, 2, 200, min_ts, FUTURE_GRACE_SECS);
+            prop_assert!(res.ok);
+            prop_assert_eq!(res.sources_used, 2);
+            prop_assert_eq!(res.readings[0].reason, MathRejectReason::PreMinTimestamp);
+            prop_assert_eq!(res.price, p_fresh);
+            prop_assert!(res.oldest_timestamp >= min_ts);
+        }
+
+        #[test]
+        fn prop_min_ts_fails_closed_when_fewer_than_two_fresh(
+            p in 1_000_000_000_000_000i128..=100_000_000_000_000_000i128,
+            pre1 in 1u64..=500u64,
+            pre2 in 1u64..=500u64,
+            post in 0u64..=200u64,
+        ) {
+            let now = 1_800_000_000u64;
+            let min_ts = now - 200;
+            let max_age = 3_600u64;
+            let inputs = [
+                mk_raw(p, min_ts - pre1, max_age),
+                mk_raw(p, min_ts - pre2, max_age),
+                mk_raw(p, min_ts + post, max_age),
+            ];
+            let res = evaluate_readings_since(&inputs, now, 2, 200, min_ts, FUTURE_GRACE_SECS);
+            prop_assert!(!res.ok);
+            prop_assert_eq!(res.error_code, 2);
+            prop_assert_eq!(res.readings[0].reason, MathRejectReason::PreMinTimestamp);
+            prop_assert_eq!(res.readings[1].reason, MathRejectReason::PreMinTimestamp);
+            prop_assert_eq!(res.readings[2].reason, MathRejectReason::Accepted);
+        }
+
+        #[test]
+        fn prop_future_grace_window_boundary(
+            p in 1_000_000_000_000_000i128..=100_000_000_000_000_000i128,
+            in_grace in 0u64..=FUTURE_GRACE_SECS,
+            over_grace in (FUTURE_GRACE_SECS + 1)..=10_000u64,
+        ) {
+            let now = 1_800_000_000u64;
+            let inputs = [
+                mk_raw(p, now + in_grace, 900),
+                mk_raw(p, now - 10, 900),
+                mk_raw(p, now + over_grace, 900),
+            ];
+            let res = evaluate_readings(&inputs, now, 2, 200);
+            prop_assert!(res.ok);
+            prop_assert_eq!(res.sources_used, 2);
+            prop_assert_eq!(res.readings[0].reason, MathRejectReason::Accepted);
+            prop_assert_eq!(res.readings[0].age, 0);
+            prop_assert_eq!(res.readings[2].reason, MathRejectReason::FutureTimestamp);
+        }
+
+        #[test]
+        fn prop_all_stale_always_fails_closed(
+            p1 in 1_000_000_000_000i128..=10_000_000_000_000_000_000i128,
+            p2 in 1_000_000_000_000i128..=10_000_000_000_000_000_000i128,
+            p3 in 1_000_000_000_000i128..=10_000_000_000_000_000_000i128,
+            max_age in 1u64..=3_600u64,
+            extra1 in 1u64..=5_000u64,
+            extra2 in 1u64..=5_000u64,
+            extra3 in 1u64..=5_000u64,
+        ) {
+            let now = 1_800_000_000u64;
+            let inputs = [
+                mk_raw(p1, now - max_age - extra1, max_age),
+                mk_raw(p2, now - max_age - extra2, max_age),
+                mk_raw(p3, now - max_age - extra3, max_age),
+            ];
+            let res = evaluate_readings(&inputs, now, 2, 200);
+            prop_assert!(!res.ok);
+            prop_assert_eq!(res.error_code, 2);
+            prop_assert_eq!(res.sources_used, 0);
+        }
+
+        #[test]
+        fn prop_since_zero_matches_evaluate_readings(
+            p1 in 1_000_000_000_000i128..=10_000_000_000_000_000_000i128,
+            p2 in 1_000_000_000_000i128..=10_000_000_000_000_000_000i128,
+            p3 in 1_000_000_000_000i128..=10_000_000_000_000_000_000i128,
+            a1 in 0u64..=2_000u64,
+            a2 in 0u64..=2_000u64,
+            a3 in 0u64..=2_000u64,
+        ) {
+            let now = 1_800_000_000u64;
+            let inputs = [
+                mk_raw(p1, now - a1, 900),
+                mk_raw(p2, now - a2, 1800),
+                mk_raw(p3, now - a3, 3600),
+            ];
+            let legacy = evaluate_readings(&inputs, now, 2, 200);
+            let since0 = evaluate_readings_since(&inputs, now, 2, 200, 0, FUTURE_GRACE_SECS);
+            prop_assert_eq!(legacy, since0);
+        }
+
+        #[test]
+        fn prop_ok_outcome_always_has_oldest_ts_ge_min_ts(
+            p1 in 1_000_000_000_000i128..=10_000_000_000_000_000_000i128,
+            p2 in 1_000_000_000_000i128..=10_000_000_000_000_000_000i128,
+            p3 in 1_000_000_000_000i128..=10_000_000_000_000_000_000i128,
+            a1 in 0u64..=1_500u64,
+            a2 in 0u64..=1_500u64,
+            a3 in 0u64..=1_500u64,
+            min_age in 0u64..=1_500u64,
+        ) {
+            let now = 1_800_000_000u64;
+            let min_ts = now - min_age;
+            let inputs = [
+                mk_raw(p1, now - a1, 900),
+                mk_raw(p2, now - a2, 3600),
+                mk_raw(p3, now - a3, 3600),
+            ];
+            let res = evaluate_readings_since(&inputs, now, 2, 200, min_ts, FUTURE_GRACE_SECS);
+            if res.ok {
+                prop_assert!(res.oldest_timestamp >= min_ts);
+            }
+        }
+
+        #[test]
+        fn prop_higher_min_ts_never_increases_sources_used(
+            base in 10_000_000_000_000_000i128..=10_000_000_000_000_000_000i128,
+            d1 in 0i128..=50i128,
+            d2 in 0i128..=50i128,
+            d3 in 0i128..=50i128,
+            a1 in 0u64..=1_500u64,
+            a2 in 0u64..=1_500u64,
+            a3 in 0u64..=1_500u64,
+            m_a in 0u64..=1_500u64,
+            m_b in 0u64..=1_500u64,
+        ) {
+            let now = 1_800_000_000u64;
+            let min_lo = now - m_a.max(m_b);
+            let min_hi = now - m_a.min(m_b);
+            let inputs = [
+                mk_raw(base + (base * d1) / 10_000, now - a1, 3600),
+                mk_raw(base + (base * d2) / 10_000, now - a2, 3600),
+                mk_raw(base + (base * d3) / 10_000, now - a3, 3600),
+            ];
+            let res_lo = evaluate_readings_since(&inputs, now, 2, 200, min_lo, FUTURE_GRACE_SECS);
+            let res_hi = evaluate_readings_since(&inputs, now, 2, 200, min_hi, FUTURE_GRACE_SECS);
+            prop_assert!(res_hi.sources_used <= res_lo.sources_used);
         }
     }
 }

@@ -365,10 +365,11 @@ fn test_single_stale_source_excluded_two_survive() {
 #[test]
 fn test_future_timestamp_rejected() {
     let h = setup();
+    // Beyond 60s future grace (now + 61s) -> FutureTimestamp
     MockRedStoneFeedClient::new(&h.env, &h.redstone_id).set(
         &8,
         &45_010_00000000u128,
-        &(1_800_000_001 * 1000),
+        &(1_800_000_061 * 1000),
     );
 
     let report = h.guard.inspect_price(&Symbol::new(&h.env, "BTC"));
@@ -521,11 +522,11 @@ fn test_exact_staleness_and_future_boundaries() {
         &45_000_00000000000000i128,
         &(1_800_000_000 - 900),
     );
-    // Exact boundary timestamp == now -> Accepted
+    // Exact boundary timestamp == now + 60 (future grace) -> Accepted with age == 0
     MockRedStoneFeedClient::new(&h.env, &h.redstone_id).set(
         &8,
         &45_010_00000000u128,
-        &(1_800_000_000 * 1000),
+        &(1_800_000_060 * 1000),
     );
 
     let report = h.guard.inspect_price(&Symbol::new(&h.env, "BTC"));
@@ -653,12 +654,29 @@ fn test_sep40_drop_in_interface_and_alias() {
     assert_eq!(sep_price.price, 45_000_00000000000000i128);
     assert_eq!(sep_price.timestamp, 1_799_999_500);
 
-    // Alias mapping for Stellar(token)
+    // Historical SEP-40 methods explicitly return None (latest-only guard)
+    assert!(h
+        .guard
+        .price(&ReflectorAsset::Other(btc_sym.clone()), &1_799_999_500)
+        .is_none());
+    assert!(h
+        .guard
+        .prices(&ReflectorAsset::Other(btc_sym.clone()), &3)
+        .is_none());
+
+    // Alias mapping for Stellar(token) + appears in assets() without duplication
     assert!(h
         .guard
         .lastprice(&ReflectorAsset::Stellar(fake_token.clone()))
         .is_none());
     h.guard.set_asset_alias(&fake_token, &btc_sym);
+    h.guard.set_asset_alias(&fake_token, &btc_sym);
+    let assets_with_alias = h.guard.assets();
+    assert_eq!(assets_with_alias.len(), 2);
+    assert_eq!(
+        assets_with_alias.get(1).unwrap(),
+        ReflectorAsset::Stellar(fake_token.clone())
+    );
     let aliased = h
         .guard
         .lastprice(&ReflectorAsset::Stellar(fake_token))
@@ -669,6 +687,40 @@ fn test_sep40_drop_in_interface_and_alias() {
     MockReflectorClient::new(&h.env, &h.reflector_id).set_panic(&true);
     MockChainlinkClient::new(&h.env, &h.chainlink_id).set_fail(&true);
     assert!(h.guard.lastprice(&ReflectorAsset::Other(btc_sym)).is_none());
+}
+
+#[test]
+fn test_guarded_price_since_filters_pre_min_timestamp_and_preserves_zero() {
+    let h = setup();
+    let btc = Symbol::new(&h.env, "BTC");
+    // In setup(): Reflector ts=1_799_999_800, RedStone ts=1_799_999_500, Chainlink ts=1_799_999_600
+    assert_eq!(h.guard.guarded_price_since(&btc, &0), h.guard.get_price(&btc));
+
+    // Set min_ts = 1_799_999_550 -> RedStone (500) is rejected with PreMinTimestamp (8),
+    // while Reflector (800) & Chainlink (600) survive -> oldest_timestamp = 1_799_999_600 >= min_ts
+    let min_ts = 1_799_999_550u64;
+    let res = h.guard.guarded_price_since(&btc, &min_ts);
+    assert_eq!(res.sources_used, 2);
+    assert_eq!(res.timestamp, 1_799_999_600);
+    assert!(res.timestamp >= min_ts);
+    assert_eq!(res.price, 44_995_00000000000000i128);
+
+    let insp = h.guard.inspect_price_since(&btc, &min_ts);
+    assert!(insp.ok);
+    assert_eq!(
+        insp.reports.get(1).unwrap().reason,
+        RejectReason::PreMinTimestamp
+    );
+    assert_eq!(insp.reports.get(0).unwrap().reason, RejectReason::Accepted);
+    assert_eq!(insp.reports.get(2).unwrap().reason, RejectReason::Accepted);
+
+    // Raise min_ts = 1_799_999_700 -> only Reflector (800) meets min_ts -> InsufficientSources
+    let err = h
+        .guard
+        .try_guarded_price_since(&btc, &1_799_999_700)
+        .unwrap_err()
+        .unwrap();
+    assert_eq!(err, GuardError::InsufficientSources);
 }
 
 #[test]
@@ -807,5 +859,212 @@ fn test_attack_two_of_three_collusion_limit_documented() {
     assert_eq!(
         report.reports.get(2).unwrap().reason,
         RejectReason::DeviationExceeded
+    );
+}
+
+// ---------------- Contract-Level Tests via Deployed mock_oracle Instances ----------------
+
+struct MockOracleHarness<'a> {
+    env: Env,
+    xlm_sym: Symbol,
+    xlm_sac: Address,
+    m1: mock_oracle::MockOracleContractClient<'a>,
+    m2: mock_oracle::MockOracleContractClient<'a>,
+    m3: mock_oracle::MockOracleContractClient<'a>,
+    guard: PriceGuardContractClient<'a>,
+}
+
+fn setup_with_mock_oracles<'a>() -> MockOracleHarness<'a> {
+    let env = Env::default();
+    env.mock_all_auths();
+    let now = 1_800_000_000u64;
+    env.ledger().set_timestamp(now);
+
+    let owner = Address::generate(&env);
+    let xlm_sym = Symbol::new(&env, "XLM");
+    let xlm_sac = Address::generate(&env);
+
+    let m1_id = env.register(mock_oracle::MockOracleContract, (&owner,));
+    let m2_id = env.register(mock_oracle::MockOracleContract, (&owner,));
+    let m3_id = env.register(mock_oracle::MockOracleContract, (&owner,));
+    let m1 = mock_oracle::MockOracleContractClient::new(&env, &m1_id);
+    let m2 = mock_oracle::MockOracleContractClient::new(&env, &m2_id);
+    let m3 = mock_oracle::MockOracleContractClient::new(&env, &m3_id);
+
+    // Healthy XLM around $0.12 (14 decimals = 12_000_000_000_000)
+    m1.set_feed(&xlm_sym, &12_000_000_000_000i128, &(now - 800), &14);
+    m2.set_feed(&xlm_sym, &12_060_000_000_000i128, &(now - 200), &14);
+    m3.set_feed(&xlm_sym, &12_000_000_000_000i128, &(now - 100), &14);
+
+    let guard_id = env.register(PriceGuardContract, (&owner,));
+    let guard = PriceGuardContractClient::new(&env, &guard_id);
+
+    let mut sources = Vec::new(&env);
+    sources.push_back(OracleSource {
+        id: Symbol::new(&env, "m1"),
+        address: m1_id,
+        kind: OracleKind::Reflector(xlm_sym.clone()),
+        expected_decimals: 14,
+        max_age: 900,
+    });
+    sources.push_back(OracleSource {
+        id: Symbol::new(&env, "m2"),
+        address: m2_id,
+        kind: OracleKind::Reflector(xlm_sym.clone()),
+        expected_decimals: 14,
+        max_age: 3600,
+    });
+    sources.push_back(OracleSource {
+        id: Symbol::new(&env, "m3"),
+        address: m3_id,
+        kind: OracleKind::Reflector(xlm_sym.clone()),
+        expected_decimals: 14,
+        max_age: 4200,
+    });
+
+    guard.set_asset_config(
+        &xlm_sym,
+        &AssetConfig {
+            sources,
+            max_deviation_bps: 200,
+            min_sources: 2,
+        },
+    );
+
+    MockOracleHarness {
+        env,
+        xlm_sym,
+        xlm_sac,
+        m1,
+        m2,
+        m3,
+        guard,
+    }
+}
+
+#[test]
+fn test_contract_mock_oracle_guarded_price_since_excludes_pre_min_ts_and_fails_closed() {
+    let h = setup_with_mock_oracles();
+    let now = h.env.ledger().timestamp();
+
+    // min_ts = now - 500: m1 (age 800s < max_age 900s, ts = now - 800 < min_ts) must be PreMinTimestamp (8)
+    let min_ts = now - 500;
+    let res = h.guard.guarded_price_since(&h.xlm_sym, &min_ts);
+    assert_eq!(res.sources_used, 2);
+    assert_eq!(res.timestamp, now - 200);
+    assert!(res.timestamp >= min_ts);
+    // Midpoint of m2 ($0.1206) and m3 ($0.1200) = $0.1203
+    assert_eq!(res.price, 12_030_000_000_000i128);
+
+    let insp = h.guard.inspect_price_since(&h.xlm_sym, &min_ts);
+    assert_eq!(insp.reports.get(0).unwrap().reason, RejectReason::PreMinTimestamp);
+    assert_eq!(insp.reports.get(0).unwrap().reason as u32, 8);
+
+    // Raise min_ts to now - 150 -> only m3 qualifies -> fail closed InsufficientSources (#2)
+    let err = h
+        .guard
+        .try_guarded_price_since(&h.xlm_sym, &(now - 150))
+        .unwrap_err()
+        .unwrap();
+    assert_eq!(err, GuardError::InsufficientSources);
+}
+
+#[test]
+fn test_contract_mock_oracle_inspect_price_since_diagnostics() {
+    let h = setup_with_mock_oracles();
+    let now = h.env.ledger().timestamp();
+
+    // m1 is stale (> 900s), m2 is pre-min_ts (age 400s < 3600s but < now-300), m3 +50% outlier vs others? Wait: if m1 stale and m2 pre-min_ts, test all 3 diagnostics cleanly across two checks:
+    // Check 1: m1 stale (950s), m2 pre-min_ts (now - 400), m3 fresh (now - 50)
+    h.m1.set_feed(&h.xlm_sym, &12_000_000_000_000i128, &(now - 950), &14);
+    h.m2.set_feed(&h.xlm_sym, &12_000_000_000_000i128, &(now - 400), &14);
+    h.m3.set_feed(&h.xlm_sym, &12_000_000_000_000i128, &(now - 50), &14);
+
+    let insp = h.guard.inspect_price_since(&h.xlm_sym, &(now - 300));
+    assert!(!insp.ok);
+    assert_eq!(insp.error_code, 2);
+    assert_eq!(insp.reports.get(0).unwrap().reason, RejectReason::StalePrice);
+    assert_eq!(insp.reports.get(0).unwrap().age, 950);
+    assert_eq!(insp.reports.get(1).unwrap().reason, RejectReason::PreMinTimestamp);
+    assert_eq!(insp.reports.get(1).unwrap().age, 400);
+    assert_eq!(insp.reports.get(2).unwrap().reason, RejectReason::Accepted);
+    assert_eq!(insp.reports.get(2).unwrap().age, 50);
+
+    // Check 2: m1 stale, m2/m3 both post-min_ts but diverge by 1000 bps -> DeviationExceeded
+    h.m2.set_feed(&h.xlm_sym, &13_200_000_000_000i128, &(now - 50), &14);
+    let insp2 = h.guard.inspect_price_since(&h.xlm_sym, &(now - 300));
+    assert!(!insp2.ok);
+    assert_eq!(insp2.error_code, 3);
+    assert_eq!(insp2.reports.get(0).unwrap().reason, RejectReason::StalePrice);
+    assert_eq!(insp2.reports.get(1).unwrap().reason, RejectReason::DeviationExceeded);
+    assert_eq!(insp2.reports.get(1).unwrap().deviation_bps, 1000);
+    assert_eq!(insp2.reports.get(2).unwrap().reason, RejectReason::DeviationExceeded);
+    assert_eq!(insp2.reports.get(2).unwrap().deviation_bps, 1000);
+}
+
+#[test]
+fn test_contract_sep40_price_and_prices_return_none() {
+    let h = setup_with_mock_oracles();
+    h.guard.set_asset_alias(&h.xlm_sac, &h.xlm_sym);
+    let now = h.env.ledger().timestamp();
+
+    assert!(h
+        .guard
+        .price(&ReflectorAsset::Other(h.xlm_sym.clone()), &(now - 100))
+        .is_none());
+    assert!(h
+        .guard
+        .price(&ReflectorAsset::Stellar(h.xlm_sac.clone()), &(now - 100))
+        .is_none());
+    assert!(h
+        .guard
+        .prices(&ReflectorAsset::Other(h.xlm_sym.clone()), &5)
+        .is_none());
+    assert!(h
+        .guard
+        .prices(&ReflectorAsset::Stellar(h.xlm_sac.clone()), &5)
+        .is_none());
+}
+
+#[test]
+fn test_contract_sep40_assets_and_stellar_alias_maps_to_xlm() {
+    let h = setup_with_mock_oracles();
+    // Before alias: assets() has only Other("XLM")
+    assert_eq!(h.guard.assets().len(), 1);
+    assert!(h
+        .guard
+        .lastprice(&ReflectorAsset::Stellar(h.xlm_sac.clone()))
+        .is_none());
+
+    // Register alias twice to confirm deduplication in assets()
+    h.guard.set_asset_alias(&h.xlm_sac, &h.xlm_sym);
+    h.guard.set_asset_alias(&h.xlm_sac, &h.xlm_sym);
+
+    let all_assets = h.guard.assets();
+    assert_eq!(all_assets.len(), 2);
+    assert_eq!(
+        all_assets.get(0).unwrap(),
+        ReflectorAsset::Other(h.xlm_sym.clone())
+    );
+    assert_eq!(
+        all_assets.get(1).unwrap(),
+        ReflectorAsset::Stellar(h.xlm_sac.clone())
+    );
+
+    let direct = h.guard.get_price(&h.xlm_sym);
+    let via_sac = h
+        .guard
+        .lastprice(&ReflectorAsset::Stellar(h.xlm_sac))
+        .unwrap();
+    assert_eq!(via_sac.price, direct.price);
+    assert_eq!(via_sac.timestamp, direct.timestamp);
+}
+
+#[test]
+fn test_contract_guarded_price_since_zero_equals_get_price_with_mocks() {
+    let h = setup_with_mock_oracles();
+    assert_eq!(
+        h.guard.guarded_price_since(&h.xlm_sym, &0),
+        h.guard.get_price(&h.xlm_sym)
     );
 }

@@ -6,8 +6,8 @@ pub mod oracles;
 mod test;
 
 use guard_math::{
-    evaluate_readings, normalize_i128 as math_normalize_i128, MathRejectReason, RawReading,
-    MAX_SOURCES,
+    evaluate_readings_since, normalize_i128 as math_normalize_i128, MathRejectReason, RawReading,
+    FUTURE_GRACE_SECS, MAX_SOURCES,
 };
 use soroban_sdk::{
     contract, contracterror, contractimpl, contracttype, Address, BytesN, Env, String, Symbol,
@@ -33,6 +33,7 @@ pub enum DataKey {
     AssetConfig(Symbol),
     AssetList,
     StellarAlias(Address),
+    AliasList,
 }
 
 #[contracttype]
@@ -83,6 +84,7 @@ pub enum RejectReason {
     FutureTimestamp = 5,
     StalePrice = 6,
     DeviationExceeded = 7,
+    PreMinTimestamp = 8,
 }
 
 #[contracttype]
@@ -212,11 +214,32 @@ impl PriceGuardContract {
             return Err(GuardError::AssetNotConfigured);
         }
 
-        let key = DataKey::StellarAlias(token);
+        let key = DataKey::StellarAlias(token.clone());
         env.storage().persistent().set(&key, &asset);
         env.storage()
             .persistent()
             .extend_ttl(&key, TTL_THRESHOLD, TTL_EXTEND_TO);
+
+        let mut aliases: Vec<Address> = env
+            .storage()
+            .persistent()
+            .get(&DataKey::AliasList)
+            .unwrap_or_else(|| Vec::new(&env));
+        let mut exists = false;
+        for item in aliases.iter() {
+            if item == token {
+                exists = true;
+                break;
+            }
+        }
+        if !exists {
+            aliases.push_back(token);
+            env.storage().persistent().set(&DataKey::AliasList, &aliases);
+        }
+        env.storage()
+            .persistent()
+            .extend_ttl(&DataKey::AliasList, TTL_THRESHOLD, TTL_EXTEND_TO);
+
         env.storage()
             .instance()
             .extend_ttl(TTL_THRESHOLD, TTL_EXTEND_TO);
@@ -228,7 +251,15 @@ impl PriceGuardContract {
     }
 
     pub fn get_price(env: Env, asset: Symbol) -> Result<GuardedPrice, GuardError> {
-        let report = evaluate_asset(&env, &asset)?;
+        Self::guarded_price_since(env, asset, 0)
+    }
+
+    pub fn guarded_price_since(
+        env: Env,
+        asset: Symbol,
+        min_ts: u64,
+    ) -> Result<GuardedPrice, GuardError> {
+        let report = evaluate_asset(&env, &asset, min_ts)?;
         if !report.ok {
             return Err(match report.error_code {
                 2 => GuardError::InsufficientSources,
@@ -245,7 +276,15 @@ impl PriceGuardContract {
     }
 
     pub fn inspect_price(env: Env, asset: Symbol) -> Result<GuardReport, GuardError> {
-        evaluate_asset(&env, &asset)
+        evaluate_asset(&env, &asset, 0)
+    }
+
+    pub fn inspect_price_since(
+        env: Env,
+        asset: Symbol,
+        min_ts: u64,
+    ) -> Result<GuardReport, GuardError> {
+        evaluate_asset(&env, &asset, min_ts)
     }
 
     // ---------------- SEP-40 Drop-In Interface ----------------
@@ -274,7 +313,33 @@ impl PriceGuardContract {
         for sym in list.iter() {
             out.push_back(ReflectorAsset::Other(sym));
         }
+        let aliases: Vec<Address> = env
+            .storage()
+            .persistent()
+            .get(&DataKey::AliasList)
+            .unwrap_or_else(|| Vec::new(&env));
+        for addr in aliases.iter() {
+            out.push_back(ReflectorAsset::Stellar(addr));
+        }
         out
+    }
+
+    pub fn price(
+        env: Env,
+        asset: ReflectorAsset,
+        timestamp: u64,
+    ) -> Option<ReflectorPriceData> {
+        let _ = (env, asset, timestamp);
+        None
+    }
+
+    pub fn prices(
+        env: Env,
+        asset: ReflectorAsset,
+        records: u32,
+    ) -> Option<Vec<ReflectorPriceData>> {
+        let _ = (env, asset, records);
+        None
     }
 
     pub fn lastprice(env: Env, asset: ReflectorAsset) -> Option<ReflectorPriceData> {
@@ -305,10 +370,11 @@ fn map_reason(r: MathRejectReason) -> RejectReason {
         MathRejectReason::FutureTimestamp => RejectReason::FutureTimestamp,
         MathRejectReason::StalePrice => RejectReason::StalePrice,
         MathRejectReason::DeviationExceeded => RejectReason::DeviationExceeded,
+        MathRejectReason::PreMinTimestamp => RejectReason::PreMinTimestamp,
     }
 }
 
-fn evaluate_asset(env: &Env, asset: &Symbol) -> Result<GuardReport, GuardError> {
+fn evaluate_asset(env: &Env, asset: &Symbol, min_ts: u64) -> Result<GuardReport, GuardError> {
     let config: AssetConfig = env
         .storage()
         .persistent()
@@ -329,11 +395,13 @@ fn evaluate_asset(env: &Env, asset: &Symbol) -> Result<GuardReport, GuardError> 
         raw_buf[idx] = fetch_raw_reading(env, &src);
     }
 
-    let outcome = evaluate_readings(
+    let outcome = evaluate_readings_since(
         &raw_buf[..len],
         now,
         config.min_sources,
         config.max_deviation_bps,
+        min_ts,
+        FUTURE_GRACE_SECS,
     );
 
     let mut reports: Vec<SourceReport> = Vec::new(env);
