@@ -1,8 +1,8 @@
-# TriadGuard — Multi-Oracle Price Guard, SEP-40 Drop-In & Lending Attack Lab on Stellar
+# TriadGuard — Multi-Oracle Price Guard, SEP-40 Feed & Real-XLM DeFi Consumers on Stellar
 
-**TriadGuard** is a Soroban (Protocol 30) multi-oracle price guard that aggregates **Reflector**, **RedStone**, and **Chainlink** on Stellar, enforces per-oracle staleness (`max_age`), verifies decimals on every read, filters outliers via median + pairwise spread bounds (`max_deviation_bps`), and exposes a **SEP-40 drop-in interface** (`decimals`, `base`, `resolution`, `assets`, `lastprice`) alongside a **2-mode comparative lending vault** and **6 repeatable on-chain attack proofs**.
+**TriadGuard** is a Soroban (Protocol 30) multi-oracle price guard that aggregates **Reflector**, **RedStone**, and **Chainlink** on Stellar, enforces per-oracle staleness (`max_age`), verifies decimals on every read, filters outliers via median + pairwise spread bounds (`max_deviation_bps`), supports settlement-grade post-expiry quoting (`guarded_price_since`), and proves safety across two real-XLM Testnet consumers: a **2-mode Comparative Lending Vault** (S1–S7 attack proofs) and a **Pari-Mutuel Binary Market** (M1–M5 settlement/void proofs).
 
-Built net-new for **Stellar Hacks: Full Orbit** (Idea #1: *Price guard*).
+Built net-new for **Stellar Hacks: Full Orbit** (Idea #1: *Price guard* & Wild #15: *Oracle-guarded prediction market*).
 
 ---
 
@@ -10,98 +10,68 @@ Built net-new for **Stellar Hacks: Full Orbit** (Idea #1: *Price guard*).
 
 ```mermaid
 flowchart LR
-    R["Reflector CEX/DEX (14 dec, s)"] --> PG["price_guard Contract (SEP-40 Drop-in, 14 dec)"]
-    RS["RedStone Feed / Adapter (8 dec, ms)"] --> PG
+    R["Reflector CEX/DEX (14 dec, s)"] --> PG["price_guard v2 (SEP-40 + guarded_price_since)"]
+    RS["RedStone Feed / Adapter (8 dec, package_timestamp/1000)"] --> PG
     CL["Chainlink Proxy (18 dec, s)"] --> PG
-    MO["mock_oracle #1-#3 (Attackable)"] --> PGA["price_guard_arena"]
-    MO -->|"Single Oracle (Unprotected)"| VU["lending_vault (Unprotected)"]
-    PGA -->|"SEP-40 Drop-in (Guarded)"| VG["lending_vault (Guarded)"]
-    PG --> WEB["packages/web (Live Monitor + Attack Lab + Telemetry)"]
+    PG -->|"SEP-40 Asset::Stellar(XLM_SAC)"| VL["lending_vault v2 (Real XLM SAC + mUSD)"]
+    PG -->|"guarded_price_since(BTC, expiry_ts)"| BM["binary_market v2 (Real XLM SAC)"]
+    MO["mock_oracle x3 (Lab)"] --> LG["lab_guard_v2"] --> LAB["Attack Lab (S1-S7 & M1-M5)"]
 ```
 
 ### Repository Layout
 
 | Path | Purpose |
 | :--- | :--- |
-| `crates/guard_math` | Pure `#![no_std]` arithmetic, normalization, median, deviation, and quorum engine + `proptest` invariants |
-| `contracts/price_guard` | Soroban `soroban-sdk 30.0.0` (`wasm32v1-none`) cross-contract guard + SEP-40 drop-in + `inspect_price` diagnostics |
-| `contracts/mock_oracle` | Attackable SEP-40 oracle supporting arbitrary prices, timestamps, decimals, and deliberate panics |
-| `contracts/lending_vault` | 2-mode collateralized lending vault (75% LTV, 85% liq threshold, 10% liq bonus) calling SEP-40 `lastprice` |
-| `packages/web` | React + Vite + Tailwind + `@stellar/stellar-sdk` UI (Live 3-Oracle Monitor, 6-Vector Attack Lab, Telemetry Charts) |
-| `scripts/` | `oracle_logger.py` (60s sampler), `analyze_telemetry.py`, `deploy_testnet.py`, `run_attacks_testnet.py`, `export_web_data.py` |
-| `docs/` | `spec.md`, `testnet-deployments.json`, `attack-results.json`, `evidence.md` |
+| `crates/guard_math` | Pure `#![no_std]` fixed-point normalization, median, deviation, `min_ts`, and quorum engine + 13 `proptest` invariants |
+| `contracts/price_guard` | Soroban contract (`wasm32v1-none`) with full 7-fn SEP-40 facade, `guarded_price_since`, and `inspect_price_since` diagnostics (`RejectReason` 0–8) |
+| `contracts/mock_usd` | Testnet-only SEP-41 Mock USD (`mUSD`, 7 decimals, admin-minted for vault debt pools) |
+| `contracts/lending_vault` | Real-XLM-collateral lending vault (60% LTV, 75% liq threshold, 5% liq bonus, bad-debt tracking, oracle-independent `repay` / 0-debt `withdraw_collateral`) + 5 `proptest` invariants |
+| `contracts/binary_market` | Pari-mutuel BTC/USD binary market staked in real XLM SAC (`settle` via `guarded_price_since(asset, expiry_ts)`, tie/stale-window `Voided` 100% refunds, zero-dust last-claimer sweep) |
+| `contracts/mock_oracle` | Attackable SEP-40 oracle supporting arbitrary prices, timestamps, decimals, and traps |
+| `packages/web` | Read-only & interactive React + Vite UI |
+| `scripts/` | 18-feed Testnet+Mainnet sampler (`oracle_logger.py`), KM censoring analyzer (`analyze_telemetry.py`), deploy & attack scripts |
+| `docs/` | `spec.md`, `testnet-deployments.json`, `attack-results-v2.json`, `market-results-v2.json`, `calibration.json`, `evidence.md` |
 
 ---
 
-## Compatibility Note: Blend & SEP-40 Protocols
+## Honest Disclosures, Limitations & Threat Model
 
-Blend pools consume any oracle implementing SEP-40 `decimals()` and `lastprice(Asset::Stellar(sac_address))`. Because Blend pool oracle addresses are immutable once a pool is created, `price_guard` acts as a **drop-in oracle when deploying new Blend pools or any SEP-40 lending protocol**—only one contract address changes, with zero changes to consumer math. Native XLM SAC (`CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`) is aliased on `price_guard_live` via `set_asset_alias`.
-
----
-
-## Threat Model & Calibrated Parameters
-
-| Parameter | Current Value | Basis & Trade-off |
-| :--- | :--- | :--- |
-| `Reflector max_age` | `900 s` | Reflector pushes every `~300 s` on Testnet; `900 s` tolerates 2 missed heartbeats |
-| `RedStone max_age` | `3600 s` | Push deviation feed; observed `1195–1564 s` ages during low BTC volatility |
-| `Chainlink max_age` | `3600 s` | Proxy round feed; observed `961–2126 s` ages before 0.5% BTC moves |
-| `max_deviation_bps` | `200 bps` (2.0%) | Live 3-oracle spread observed at `3–32 bps`; `200 bps` absorbs normal noise while blocking manipulation |
-| `min_sources` | `>= 2` | Rejects single-source fallback; if 2 sources remain, enforces direct pairwise spread `<= max_deviation_bps` |
-
-**Explicit Threat Model Boundary (2-of-3 Collusion):** A 3-oracle median guard tolerates $f = 1$ faulty, stale, panicking, or manipulated oracle. As demonstrated explicitly in **Attack #6**, if **2 of 3 oracles collude simultaneously**, the median shifts to the colluding price and excludes the honest source.
+- **Real XLM vs. Mock mUSD:** In `lending_vault` v2 and `binary_market` v2, **only collateral / stakes use real native Testnet XLM (`XLM SAC`)**. Vault debt (`mUSD`) is an admin-minted Testnet mock SEP-41 token (`1 mUSD = $1`).
+- **Blend Pool Compatibility (New Pools Only):** Blend v2 pools read SEP-40 `decimals()` and `lastprice(Asset::Stellar(sac))` and cache a 24h max staleness check, **but `PoolConfig.oracle` is immutable once initialized** (`pool/src/pool/config.rs`). Thus `price_guard` works only for **newly deployed Blend pools**, not existing pools in-place.
+- **Definition of Damage ("Thiệt hại") in Attack Lab:** Excess borrow above the true-price LTV limit (`borrowed - max_borrow(true_price)`).
+  - **S3 (Wrong Decimals):** Maximum damage equals seeded pool liquidity (`50,000 mUSD` demonstrated).
+  - **S4 (`0` price):** Liveness benefit — unprotected halts (`OracleUnavailable`), whereas `price_guard` excludes the faulty feed and keeps borrowing live.
+  - **S5 (All Stale):** Unprotected accepts stale quotes without failing; no dollar loss is measured because reference spot was unchanged, while `price_guard` fails closed yet allows oracle-free `repay` and `withdraw_collateral`.
+  - **S6 (2-of-3 Collusion — Documented Limit):** When 2 of 3 oracles collude (`+40%`), the median shifts to the colluding price and **mis-excludes the honest third feed (`r7@2857bps`)**.
+  - **S7 (2-Source Fail-Closed):** With only 2 sources (`XLM2`), pairwise divergence `> max_deviation_bps` reverts (`$0` loss, trading liveness for safety).
+- **Binary Market Settlement Quorum & Constraints:**
+  - Chainlink Testnet updates on `0.5%` moves / `24h` heartbeat (Mainnet `24h` heartbeat), so Chainlink rarely updates inside a short post-expiry window. Therefore, live post-expiry settlement (`guarded_price_since(BTC, expiry_ts)`) practically relies on **Reflector + RedStone (2 sources)**, meaning settlement can experience up to `max_deviation_bps` spread rather than 3-source fault tolerance, and Reflector's `floor(ts / 300) * 300` quantization adds up to ~5 min settlement lag.
+  - Once `settle(id)` succeeds, `settle_price` is locked immutably from storage-bound `m.expiry_ts`; however, any caller can time `settle` within `settlement_window` as individual oracles update asynchronously.
+  - Proof of early settlement revert (`M4`): calling `guarded_price_since("BTC", now - 600)` on `price_guard_live_v2` reverted with `Error(Contract, #2)` because RedStone (`PreMinTimestamp`, reason 8) and Chainlink (`PreMinTimestamp`, reason 8) left only 1 source after `min_ts`.
 
 ---
 
-## Live Stellar Testnet Deployments
+## Live Stellar Testnet Deployments (`docs/testnet-deployments.json`)
 
-All contract IDs and transaction hashes are recorded in [`docs/testnet-deployments.json`](docs/testnet-deployments.json) and [`docs/evidence.md`](docs/evidence.md):
-
-- **`price_guard_live` (Real Reflector + RedStone + Chainlink):** `CA7QSJHCZS26AGVF3PKJQYJFO6ONXFOXSSAC3JRGGOHWSVXFH6CJSM5G`
-- **`price_guard_arena` (Attack Arena):** `CAOLCSQT6RGKANT4CUJID2MXOO264R3IMMXITEZHZI6O5QGWT6F4ER42`
-- **`vault_unprotected` (Single Oracle):** `CDVHNCWHGAG7N7HYECCL5N23QZOUMYBTCOFLGGLVP7A2SGOH5TDLMXUV`
-- **`vault_guarded` (`price_guard` SEP-40):** `CBDFRH44DOY3UMWTMBKRLPXCHCDFOTY5JMB2SJR7TXPXHA5ZUCBSJCPD`
+- **`price_guard_live` v2:** `CBFSGRWRJVW2WD2RXTUEO3G3WCKIWZ3O7Z4CJTSVRYGXT4RPCM3BGCQW` *(v1 preserved at `CA7QSJHCZS26AGVF3PKJQYJFO6ONXFOXSSAC3JRGGOHWSVXFH6CJSM5G`)*
+- **`mock_usd_v2` (`mUSD`, 7 dec):** `CBQ7JMF6QW3VCAWK4GBBICO5PJYJHXB44DT6QBDUAM45UDGHMQZ2IG7Z`
+- **`vault_live_v2` (3-src XLM/USD):** `CBCNFAQB77OBQGI3JTLUK62VBB6KBMMXRMZP3LDZMSFGPOWZX6R3SX57`
+- **Attack Lab v2 (`lab_guard_v2`):** `CCJLLXH4URIN53KWR3B5XCDRLXUHJLA5YKEMAC4XWRK6WLLK4NGOALKZ`
+- **`binary_market_lab_v2` (25s horizon / 45s window):** `CAXNC4TMWZVFKTMHBRFKNFOYLPNN6BWG33QTTDLQDP6GZHBHWXE4ADGJ`
+- **`binary_market_live_v2` (3600s horizon / 5400s window, BTC/USD):** `CCEJ3XAYTUE4MNLMIVIICJHTOAOBXCUZEGY4WMOBWLUSEF5XLK5QZJID`
+- **Calibration (`max_age` provisional until 24h completes):** Reflector `900s`, RedStone `3600s`, Chainlink `4200s`, `max_deviation_bps = 200`, `min_sources = 2`.
 
 ---
 
 ## How to Run
 
 ### Prerequisites
-- Rust + `wasm32v1-none` target (`rustup target add wasm32v1-none`)
-- `stellar-cli` (`v30.1.0+`)
-- Node.js (`v20+`) and Python `3.10+`
-
-### 1. Run All Rust Unit Tests, Property Tests (`proptest`), and Web Tests
+- Rust `1.93+` + `wasm32v1-none` target (`rustup target add wasm32v1-none`)
+- `stellar-cli` (`v30.1.0+`), Node.js (`v20+`), Python `3.10+`
 
 ```bash
 npm install
-npm test
+npm test                  # Runs all Rust unit + proptests & Web Vitest
+stellar contract build    # Compiles all Soroban WASMs (target/wasm32v1-none/release/*.wasm)
+python scripts/analyze_telemetry.py
 ```
-
-### 2. Build All 3 Soroban WASMs
-
-```bash
-stellar contract build
-```
-
-### 3. Start the Web Dashboard (Live Testnet RPC + Attack Simulator + Telemetry)
-
-```bash
-npm run web:dev
-```
-
-*(Reads directly from Stellar Testnet RPC via `@stellar/stellar-sdk` — no browser wallet or API key required.)*
-
-### 4. Re-Run the 6 Live Testnet Attacks (Optional, requires Friendbot-funded `spike` key)
-
-```bash
-stellar keys generate spike --network testnet --fund
-npm run demo
-```
-
----
-
-## Third-Party Libraries
-
-- `soroban-sdk` `30.0.0`, `proptest` `1.x`
-- `@stellar/stellar-sdk` `17.5.0`, React `19`, Vite `6`, TailwindCSS `3`, `lucide-react`, `vitest`

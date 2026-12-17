@@ -1,0 +1,114 @@
+{
+  "recorded_at": "2026-12-17T12:26:11.422986Z",
+  "lab_contract": "CAXNC4TMWZVFKTMHBRFKNFOYLPNN6BWG33QTTDLQDP6GZHBHWXE4ADGJ",
+  "lab_results": [
+    {
+      "id": "M1",
+      "title": "Normal settlement (UP wins, 5 XLM payout)",
+      "market_id": 2,
+      "create_tx": "a69816a43897a2247212b57e43699fbda781ce0aa3e52f467690c31b31491774",
+      "bet_txs": [
+        "a82eae9e7d27d180bada958c7bb250c5c66bcd42730af5c49a96d313068e958e",
+        "92987e17d85dc4e0dbc106e587bee2e9056efaf075ead72d162de6b836f3c3fd"
+      ],
+      "settle_tx": "9a60cd657dcd21bdf9443488c45c5985fa30ac14c9a778bc2121c0711e008e7f",
+      "claim_tx": "aee53e7c648cf551fc702a757e9e8d31f54638e689b6b6339d4f79546bf34438",
+      "status": 1,
+      "payout_xlm": 5.0
+    },
+    {
+      "id": "M2",
+      "title": "Stale oracle past settlement_window -> Voided (100% refund)",
+      "market_id": 3,
+      "create_tx": "586e9ee1715a61579109fcb7932a39d6f95271616d4ef241cfb2f8d33e738c97",
+      "bet_txs": [
+        "df27c293872acf226175ebb938db102b1d378fab468348b56c3608bd147bb3d8",
+        "d1782725b599aae9a743e5ee9d59eb79ed56a225f9c207fcc4d5924d32d4ee89"
+      ],
+      "void_tx": "ee0c96a72e16a398db27e66c3e64207455b659466b823425bef0fecf64198e40",
+      "claim_txs": [
+        "48486ab58b5886026722fb1b3359b7b08c037e240ce99b467e3311b1cb849ff3",
+        "44ff57d30c6d80e53a2afadced85abac734a12c9b21a2251bcf17a4a6488f304"
+      ],
+      "status": 3,
+      "refund_xlm": [
+        2.0,
+        3.0
+      ]
+    },
+    {
+      "id": "M3",
+      "title": "Manipulated feed at expiry excluded -> honest DOWN wins (5 XLM)",
+      "market_id": 4,
+      "create_tx": "792b8cc9f471f3c9117057c37c625b674d2b111dd390f2744598dc9af015ebae",
+      "bet_txs": [
+        "614514e2b32344a4888c97f768263905dad9c63d55f421f04e6635096688cd5d",
+        "7703ebf2a42785978d9115ad5800c5a4d0b7dd7a4a27d4f0e588095a24f01031"
+      ],
+      "settle_tx": "43423dbedc318c8505cc6444cefd1b6d5309f7d89f348fd3282c7221c423ffe4",
+      "claim_tx": "aa703a11321a928bf1b9673d170421a85e7c6afcd992d0a583a489cea3c4ed4d",
+      "status": 2,
+      "settle_price_usd": 44500.0,
+      "payout_xlm": 5.0
+    },
+    {
+      "id": "M4",
+      "title": "Pre-quorum post-expiry settle reverts (#9) then succeeds on 2nd feed",
+      "market_id": 5,
+      "create_tx": "8844c87702590add23a6862d46a732685382c394a620ec579709506be5c43143",
+      "bet_txs": [
+        "a2df32247811c1a122d9c525c019feaec918e86f6b21b1658d962bd64473433e"
+      ],
+      "early_settle_err": "Error(Contract, #9): escalating Ok(ScErrorType::Contract) frame-exit to Err",
+      "settle_tx": "77cc50f0a16f73c9808be32aeee94d7d98178a84549e0349bdd1130872c9bba6",
+      "claim_tx": "983bec657e7391f20f9d67d9a593e3740ad902fedc407d96042c03af1d4b69b8",
+      "status": 1,
+      "payout_xlm": 2.0
+    },
+    {
+      "id": "M5",
+      "title": "Empty winning side (pool_up == 0 on UP outcome) -> Voided refund (2 XLM)",
+      "market_id": 6,
+      "create_tx": "9b10e61334a8d33e8b8e84c3357dcf86299385664a5030b3e73b68637bdab16e",
+      "bet_txs": [
+        "e6d68f609b6082f6c11afc8908a23162e9742a4fc6b70a87ec2381ed2c9862f9"
+      ],
+      "settle_tx": "236bf14f304e7b0c7fd3516843ad7d9e42253a7bc62300a9c6e00209421c3062",
+      "claim_tx": "162f4a693b676900979aeb9536eca9b254c78c1f6e94a73a794434419bf2b777",
+      "status": 3,
+      "refund_xlm": 2.0
+    }
+  ],
+  "live_market": {
+    "contract_id": "CCEJ3XAYTUE4MNLMIVIICJHTOAOBXCUZEGY4WMOBWLUSEF5XLK5QZJID",
+    "market_id": 1,
+    "asset": "BTC",
+    "live_spot_at_create_usd": 45697.01,
+    "strike_usd": 45700,
+    "strike_14": "4570000000000000000",
+    "betting_close_ts": 1797512149,
+    "expiry_ts": 1797514849,
+    "settlement_window": 5400,
+    "expiry_utc": "2026-12-17T13:40:49Z",
+    "window_end_utc": "2026-12-17T15:10:49Z",
+    "create_tx": "f9d6520cab9c150a843ef28d97203af732409d2e66fe88854d5a996fc9464b86",
+    "bet_up_tx": "5080d0ae45988ce63da83511c44a5fbe83a09414900e9b9f0ac9c90ad345a75d",
+    "bet_down_tx": "30d913bd31924a5885bd123a98c43502845f4b30009f63af84e0d5c19ee3d335",
+    "market_state": {
+      "asset": "BTC",
+      "betting_close_ts": 1797512149,
+      "claimed_winning_stake": "0",
+      "creator": "GCW7HYXJHY2XATQ3P2KJ3MTPKMQXWDV4Q3YVM7VMPKEEPANRDG2W6W4N",
+      "expiry_ts": 1797514849,
+      "id": 1,
+      "pool_down": "50000000",
+      "pool_up": "50000000",
+      "settle_price": "0",
+      "settle_ts": 0,
+      "settlement_window": 5400,
+      "status": 0,
+      "strike": "4570000000000000000",
+      "total_paid_out": "0"
+    }
+  }
+}

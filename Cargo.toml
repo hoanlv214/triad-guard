@@ -6,6 +6,7 @@ members = [
   "contracts/mock_oracle",
   "contracts/mock_usd",
   "contracts/lending_vault",
+  "contracts/binary_market",
 ]
 
 [workspace.dependencies]

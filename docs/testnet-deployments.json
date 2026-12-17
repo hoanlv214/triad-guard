@@ -151,7 +151,8 @@
       "deploy_tx": "40c843ed1a1214df6a986674a7f1338535448a967dc995ae56e50f281032838d",
       "config_txs": {
         "XLM3": "853b13d3628d3925c8c49cf7f46dc01d6ae12f61d87bb955ecd29c13abd7340c",
-        "XLM2": "53c41d92e9158bf0cc756cbc11521ddfa96630c08bcc442990e1af8b42b20e50"
+        "XLM2": "53c41d92e9158bf0cc756cbc11521ddfa96630c08bcc442990e1af8b42b20e50",
+        "BTC3": "388e614b77f0c278b8aa9bc0965056bf5bc1792da99c3558c4aac09a66216157"
       }
     },
     "vault_live_v2": {
@@ -200,6 +201,29 @@
       "deploy_tx": "079ef6654cb2b143b93da1dc0541ab13ac113dc498e6e35974f18ce8d018ec68",
       "oracle": "CCJLLXH4URIN53KWR3B5XCDRLXUHJLA5YKEMAC4XWRK6WLLK4NGOALKZ",
       "asset": "XLM2"
+    },
+    "binary_market_lab_v2": {
+      "version": "v2",
+      "contract_id": "CAXNC4TMWZVFKTMHBRFKNFOYLPNN6BWG33QTTDLQDP6GZHBHWXE4ADGJ",
+      "wasm_hash": "cf7819f138008693131b0f69edffa35853440b9c8fa4ff1285a58d9cc82c1678",
+      "upload_tx": "263ab8025bf8d2e79b901f11c26d3f22864431594acc7658cfc8d9b421b9d025",
+      "deploy_tx": "25ac852684f80210c2c8df2612f9bdf4c5bec6dde686fc3ee515ca613b8e5418",
+      "guard": "CCJLLXH4URIN53KWR3B5XCDRLXUHJLA5YKEMAC4XWRK6WLLK4NGOALKZ",
+      "asset_token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "min_horizon": 25,
+      "settlement_window": 45,
+      "fee_bps": 0
+    },
+    "binary_market_live_v2": {
+      "version": "v2",
+      "contract_id": "CCEJ3XAYTUE4MNLMIVIICJHTOAOBXCUZEGY4WMOBWLUSEF5XLK5QZJID",
+      "wasm_hash": "cf7819f138008693131b0f69edffa35853440b9c8fa4ff1285a58d9cc82c1678",
+      "deploy_tx": "4cb6449985cdc472e18be3948fc0dfc057198fae06e579ceb93c126ff63a478a",
+      "guard": "CBFSGRWRJVW2WD2RXTUEO3G3WCKIWZ3O7Z4CJTSVRYGXT4RPCM3BGCQW",
+      "asset_token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "min_horizon": 3600,
+      "settlement_window": 5400,
+      "fee_bps": 0
     }
   },
   "upstream_oracles": {
