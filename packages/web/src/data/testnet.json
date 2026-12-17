@@ -682,40 +682,52 @@
   },
   "markets_v2": null,
   "markets_v3": {
-    "generated_at": "2026-12-17T15:19:59Z",
+    "generated_at": "2026-12-17T16:58:30Z",
     "live_contract_id": "CALU5XAAECTB5ZTHYLVUSB57D52CNTGZDNOTO333S3RKXTPPTIZIGJRV",
     "lab_contract_id": "CCGOYDDGDG4FFA34DQWAPCOLBM2RGIX77RZPC3ZSSITG7DZUFYVFE67B",
     "live_markets": [
       {
         "label": "Live BTC Round #1",
         "market_id": 1,
-        "slug": "btc-updown-1h-close-1797520929",
+        "slug": "btc-updown-1h-1797526189",
+        "create_tx": "d158ceba1241b7f0f227a0df7a727b6ea6f4c7b2db210b45cdc1f3044c11f08e",
+        "bet_up_tx": "5ec59f70c527d696fe22cc5b93c92d04d7d62c635ec9c0a4de7a4f9eace6623b",
+        "bet_down_tx": "131434a81a1bc7c69b2d59d9f5bea56d9ee7ad40a3b8a0427bcd331d06873948",
+        "lock_strike_tx": "357c91caedde8a15594b4b0a29a8fd98e1b27a7c22825481c81c19e39741165c",
+        "settle_tx": "119e3393763eb53b77ebbcd9aeeed373268b24103863a842dab41e7c73a17313",
+        "claim_tx": "cdc3fa3bfdf4ddddbcfe3daf0e5141226a4401c7c89573ea422d5781e1d7772f",
+        "strike_usd": 45434.25263715339,
+        "settle_price_usd": 45738.3424303031,
+        "payout_xlm": 18.0,
         "market_state": {
           "asset": "BTC",
           "betting_close_ts": 1797520929,
           "creator": "GCW7HYXJHY2XATQ3P2KJ3MTPKMQXWDV4Q3YVM7VMPKEEPANRDG2W6W4N",
           "duration": 3600,
-          "expiry_ts": 0,
+          "expiry_ts": 1797526189,
           "id": 1,
           "lock_deadline": 1797523329,
           "lock_window": 2400,
           "pool_down": "80000000",
           "pool_up": "100000000",
-          "settle_deadline": 0,
-          "settle_price": "0",
-          "settle_ts": 0,
+          "settle_deadline": 1797528589,
+          "settle_price": "4573834243030309877",
+          "settle_ts": 1797526200,
           "settle_window": 2400,
-          "status": 0,
-          "strike": "0",
-          "strike_locked_ts": 0,
-          "strike_oracle_ts": 0,
-          "total_paid_out": "0"
+          "status": 2,
+          "strike": "4543425263715338712",
+          "strike_locked_ts": 1797522589,
+          "strike_oracle_ts": 1797522014,
+          "total_paid_out": "180000000"
         }
       },
       {
         "label": "Live BTC Round #2",
         "market_id": 2,
         "slug": "btc-updown-1h-close-1797534000",
+        "create_tx": "e2b31693478df5ce7de4e7a8cc2f67067795c9e87946810ca280233c218234f9",
+        "bet_up_tx": "ded75591ca0c70e9daa390bac4afe7a546bb5ad981f6981f95710dfe229cb17a",
+        "bet_down_tx": "6516be8c6f9eb0fcc162d6313301c263ac0b5eb3adeb201157e709b4ca826c88",
         "market_state": {
           "asset": "BTC",
           "betting_close_ts": 1797534000,
@@ -739,7 +751,54 @@
         }
       }
     ],
-    "live_keeper_events": [],
+    "live_keeper_events": [
+      {
+        "contract_id": "CALU5XAAECTB5ZTHYLVUSB57D52CNTGZDNOTO333S3RKXTPPTIZIGJRV",
+        "market_id": 1,
+        "action": "lock_strike",
+        "ledger_ts_before": 1797522574,
+        "first_quorum_observed_ts": 1797522581,
+        "first_quorum_observed_at": "2026-12-17T15:49:41Z",
+        "submitted_ts": 1797522581,
+        "submitted_at": "2026-12-17T15:49:41Z",
+        "tx_hash": "357c91caedde8a15594b4b0a29a8fd98e1b27a7c22825481c81c19e39741165c",
+        "new_status": 1
+      },
+      {
+        "contract_id": "CALU5XAAECTB5ZTHYLVUSB57D52CNTGZDNOTO333S3RKXTPPTIZIGJRV",
+        "market_id": 3,
+        "action": "create_market",
+        "asset": "BTC",
+        "betting_close_ts": 1797526800,
+        "betting_close_utc": "2026-12-17T17:00:00Z",
+        "submitted_ts": 1797524756,
+        "submitted_at": "2026-12-17T16:25:56Z",
+        "tx_hash": "ea5164bb7a0d30063976e3add6fdb8b15a825596a36cbb07ef554171b11c4d06"
+      },
+      {
+        "contract_id": "CALU5XAAECTB5ZTHYLVUSB57D52CNTGZDNOTO333S3RKXTPPTIZIGJRV",
+        "market_id": 4,
+        "action": "create_market",
+        "asset": "BTC",
+        "betting_close_ts": 1797530400,
+        "betting_close_utc": "2026-12-17T18:00:00Z",
+        "submitted_ts": 1797524766,
+        "submitted_at": "2026-12-17T16:26:06Z",
+        "tx_hash": "333a0bf0c0f132ab3b962ab17eeb6a36dcda2d845979c1525b5d0c751f9e22ac"
+      },
+      {
+        "contract_id": "CALU5XAAECTB5ZTHYLVUSB57D52CNTGZDNOTO333S3RKXTPPTIZIGJRV",
+        "market_id": 1,
+        "action": "settle",
+        "ledger_ts_before": 1797526414,
+        "first_quorum_observed_ts": 1797526455,
+        "first_quorum_observed_at": "2026-12-17T16:54:15Z",
+        "submitted_ts": 1797526455,
+        "submitted_at": "2026-12-17T16:54:15Z",
+        "tx_hash": "119e3393763eb53b77ebbcd9aeeed373268b24103863a842dab41e7c73a17313",
+        "new_status": 2
+      }
+    ],
     "lab_results": [
       {
         "id": "L1",

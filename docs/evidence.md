@@ -30,8 +30,20 @@
 
 ### A. Live 3-Oracle BTC Rounds (`binary_market_live_v3` · `CALU5XAAECTB5ZTHYLVUSB57D52CNTGZDNOTO333S3RKXTPPTIZIGJRV`)
 
-- **Round #1 (`id=1`, `BTC`, 1h):** `betting_close_ts = 1797520929`, `lock_window = 2400`, `duration = 3600`, `settle_window = 2400`, seeded `pool_up = 10 XLM`, `pool_down = 8 XLM`. Currently awaiting post-close 2/3 oracle quorum (`GuardRejected #9` before quorum).
-- **Round #2 (`id=2`, `BTC`, 1h):** `betting_close_ts = 1797534000`, `pool_up = 10 XLM`, `pool_down = 8 XLM`, `Open` (blind betting).
+- **Round #1 (`id=1`, `BTC`, 1h — COMPLETE END-TO-END LIVE 3-ORACLE CYCLE):**
+  - `betting_close_ts = 1797520929`, `lock_window = 2400`, `duration = 3600`, `settle_window = 2400`
+  - **Pool:** `10.00 XLM` Up (`spike`) vs `8.00 XLM` Down (`lab_liq`) → **Winner payout:** `18.00 XLM` (`0` stroops fee)
+  - **Target (`lock_strike`):** `$45,434.2526` at `15:49:49 UTC` (`strike_oracle_ts = 1797522014`) → `expiry_ts = 1797526189` (`16:49:49 UTC`)
+  - **Final (`settle`):** `$45,738.3424` (`settle_ts = 1797526200 > expiry_ts`) → **`SettledUp`** (`status = 2`) → `claim` returned **`180000000` stroops (`18.00 XLM`)**
+  - **Tx hashes:**
+    - `create_market`: `d158ceba1241b7f0f227a0df7a727b6ea6f4c7b2db210b45cdc1f3044c11f08e`
+    - `bet (Up 10 XLM)`: `5ec59f70c527d696fe22cc5b93c92d04d7d62c635ec9c0a4de7a4f9eace6623b`
+    - `bet (Down 8 XLM)`: `131434a81a1bc7c69b2d59d9f5bea56d9ee7ad40a3b8a0427bcd331d06873948`
+    - `lock_strike`: `357c91caedde8a15594b4b0a29a8fd98e1b27a7c22825481c81c19e39741165c`
+    - `settle`: `119e3393763eb53b77ebbcd9aeeed373268b24103863a842dab41e7c73a17313`
+    - `claim (18 XLM)`: `cdc3fa3bfdf4ddddbcfe3daf0e5141226a4401c7c89573ea422d5781e1d7772f`
+- **Round #2 (`id=2`, `BTC`, `19:00:00 UTC`):** `betting_close_ts = 1797534000`, `pool_up = 10 XLM`, `pool_down = 8 XLM`, `Open` (`create_tx`: `e2b31693478df5ce7de4e7a8cc2f67067795c9e87946810ca280233c218234f9`).
+- **Auto-Scheduled Top-of-Hour Rounds:** **#3** (`17:00:00 UTC`, `ea5164bb7a0d30063976e3add6fdb8b15a825596a36cbb07ef554171b11c4d06`) and **#4** (`18:00:00 UTC`, `333a0bf0c0f132ab3b962ab17eeb6a36dcda2d845979c1525b5d0c751f9e22ac`), maintained by `scripts/binary_market_keeper.py --auto-schedule-hourly`.
 
 ### B. Short-Round Mock-Oracle Proofs (`binary_market_lab_v3` · Real `XLM SAC`)
 

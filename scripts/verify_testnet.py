@@ -58,16 +58,38 @@ def collect_checks() -> list[tuple[str, str]]:
 
     if MARKETS_V3_PATH.exists():
         mv3 = json.loads(MARKETS_V3_PATH.read_text(encoding="utf-8"))
+        seen_hashes = {h for _, h in checks}
+        for row in mv3.get("live_markets", []):
+            mid = row.get("market_id", "?")
+            for field in (
+                "create_tx",
+                "bet_up_tx",
+                "bet_down_tx",
+                "lock_strike_tx",
+                "settle_tx",
+                "void_tx",
+                "claim_tx",
+            ):
+                tx = row.get(field)
+                if tx and tx not in seen_hashes:
+                    checks.append((f"live#{mid}:{field}", tx))
+                    seen_hashes.add(tx)
         for row in mv3.get("lab_results", []):
             rid = row.get("id", "L?")
             for field in ("create_tx", "lock_strike_tx", "settle_tx", "void_tx", "claim_tx"):
-                if row.get(field):
-                    checks.append((f"{rid}:{field}", row[field]))
+                tx = row.get(field)
+                if tx and tx not in seen_hashes:
+                    checks.append((f"{rid}:{field}", tx))
+                    seen_hashes.add(tx)
             for idx, ch in enumerate(row.get("claim_txs") or [], start=1):
-                checks.append((f"{rid}:claim_tx[{idx}]", ch))
+                if ch and ch not in seen_hashes:
+                    checks.append((f"{rid}:claim_tx[{idx}]", ch))
+                    seen_hashes.add(ch)
         for idx, ev in enumerate(mv3.get("live_keeper_events") or [], start=1):
-            if ev.get("tx_hash"):
-                checks.append((f"live_keeper[{idx}]:{ev.get('action')}", ev["tx_hash"]))
+            tx = ev.get("tx_hash")
+            if tx and tx not in seen_hashes:
+                checks.append((f"live_keeper[{idx}]:{ev.get('action')}", tx))
+                seen_hashes.add(tx)
 
     if ATTACKS_V2_PATH.exists():
         av2 = json.loads(ATTACKS_V2_PATH.read_text(encoding="utf-8"))

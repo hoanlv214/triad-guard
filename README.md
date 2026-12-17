@@ -39,8 +39,9 @@ Full tx hashes (`L1–L3` Binary Market proofs, `S1–S7` Vault Attack Lab, `vau
 
 ### Current Live Round Status (`binary_market_live_v3`)
 
-- **Live BTC Round #1** (`id=1`, `betting_close_ts=1797520929`, `10 Up / 8 Down XLM`) locked its strike on-chain at `$45,434.25` (`lock_strike` tx `357c91caedde8a15594b4b0a29a8fd98e1b27a7c22825481c81c19e39741165c`, `expiry_ts=1797526189`). **Round #2** (`id=2`, `19:00 UTC`) and auto-scheduled top-of-hour UTC rounds **#3** (`17:00 UTC`, tx `ea5164bb7a0d30063976e3add6fdb8b15a825596a36cbb07ef554171b11c4d06`) and **#4** (`18:00 UTC`, tx `333a0bf0c0f132ab3b962ab17eeb6a36dcda2d845979c1525b5d0c751f9e22ac`) are Open on Testnet.
-- A genuine live 3-oracle round requires ~1.5–2 hours wall-clock (`bet_close` -> quorum -> `duration=3600s` -> quorum -> `claim`); verified complete-cycle proofs `L1`, `L2` (`void_unlocked`), and `L3` (`void_unsettled`) on `binary_market_lab_v3` settled with **`0 stroops` remaining** on the contract.
+- **Live BTC Round #1 (COMPLETE END-TO-END LIVE 3-ORACLE CYCLE):** `id=1` (`10 Up / 8 Down XLM`) completed `create` (`d158ceba...`) → `bet` Up (`5ec59f70...`) & Down (`131434a8...`) → `lock_strike` at `$45,434.25` (`357c91ca...`) → 1h horizon → `settle` at `$45,738.34` (`119e3393...`, `SettledUp`) → `claim` `18.00 XLM` (`cdc3fa3b...`).
+- **Active Exact Top-of-Hour UTC Rounds:** **Round #3** (`17:00 UTC`, `ea5164bb...`), **Round #4** (`18:00 UTC`, `333a0bf0...`), and **Round #2** (`19:00 UTC`, `e2b31693...`, `10 Up / 8 Down XLM`) are Open for betting; new top-of-hour rounds are automatically scheduled by the keeper.
+- **Short-Round Void & Refund Proofs (`binary_market_lab_v3`, Mock Oracle):** `L1` (`SettledUp`, `$85k` outlier rejected), `L2` (`void_unlocked`), and `L3` (`void_unsettled`) completed with **`0 stroops` remaining** on the lab contract.
 
 ---
 
