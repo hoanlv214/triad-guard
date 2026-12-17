@@ -35,10 +35,10 @@ jobs:
       - name: Install Stellar CLI v30.1.0
         if: steps.check_secret.outputs.has_secret == 'true'
         run: |
-          mkdir -p "$HOME/.local/bin"
+          mkdir -p "$HOME/.local/bin" /tmp/stellar-cli-extract
           curl -fsSL "https://github.com/stellar/stellar-cli/releases/download/v30.1.0/stellar-cli-30.1.0-x86_64-unknown-linux-gnu.tar.gz" -o /tmp/stellar-cli.tar.gz
-          tar -xzf /tmp/stellar-cli.tar.gz -C /tmp
-          find /tmp -maxdepth 3 -type f -name stellar -exec mv {} "$HOME/.local/bin/stellar" \;
+          tar -xzf /tmp/stellar-cli.tar.gz -C /tmp/stellar-cli-extract
+          find /tmp/stellar-cli-extract -type f -name stellar -exec mv {} "$HOME/.local/bin/stellar" \;
           chmod +x "$HOME/.local/bin/stellar"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
@@ -47,9 +47,13 @@ jobs:
         env:
           STELLAR_KEEPER_SECRET: ${{ secrets.STELLAR_KEEPER_SECRET }}
         run: |
-          mkdir -p "$HOME/.config/stellar"
+          mkdir -p "$HOME/.config/stellar/identity"
           printf '[settings]\ndotenv_parent_resolution = false\n' > "$HOME/.config/stellar/config.toml"
-          printf '%s\n' "$STELLAR_KEEPER_SECRET" | stellar keys add keeper --secret-key
+          if ! STELLAR_SECRET_KEY="$STELLAR_KEEPER_SECRET" stellar keys add keeper --secret-key 2>/dev/null; then
+            printf 'secret_key = "%s"\n' "$STELLAR_KEEPER_SECRET" > "$HOME/.config/stellar/identity/keeper.toml"
+            chmod 600 "$HOME/.config/stellar/identity/keeper.toml"
+          fi
+          stellar keys address keeper
           python3 scripts/binary_market_keeper.py \
             --contract CALU5XAAECTB5ZTHYLVUSB57D52CNTGZDNOTO333S3RKXTPPTIZIGJRV \
             --source keeper \
