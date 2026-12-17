@@ -44,6 +44,10 @@ def confidence_label(span_hours: float, n_events: int) -> str:
     return "LOW"
 
 
+def fmt_s(val: float | None) -> str:
+    return f"{val}s" if val is not None else "N/A"
+
+
 def extract_asset_container(rec: dict, network: str, asset: str) -> dict | None:
     if network == "testnet":
         val = rec.get(asset)
@@ -399,7 +403,7 @@ def main() -> int:
         print(
             f"  QuorumWait(>=2, step=300s, method={qw['method']}): "
             f"completed={qw['completed_n']}/{qw['total_expiries']} censored={qw['censored_n']} "
-            f"KM_p50={qw['km_p50_s']}s KM_p95={qw['km_p95_s']}s max_obs={qw['max_observed_wait_s']}s [{qw['confidence']}]"
+            f"KM_p50={fmt_s(qw['km_p50_s'])} KM_p95={fmt_s(qw['km_p95_s'])} max_obs={fmt_s(qw['max_observed_wait_s'])} [{qw['confidence']}]"
         )
         print("  HorizonAttain(eligible e+H<=end): " + " | ".join(hz_parts))
         for src, st in res["oracles"].items():

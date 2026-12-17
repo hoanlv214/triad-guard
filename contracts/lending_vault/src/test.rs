@@ -1,11 +1,15 @@
 #![cfg(test)]
 
-use crate::{LendingVaultContract, LendingVaultContractClient, VaultError};
+use crate::{
+    collateral_value_usd_1e7, mul_ceil_div, LendingVaultContract, LendingVaultContractClient,
+    VaultError, BPS_DENOM, PRICE_SCALE_1E14,
+};
 use mock_oracle::{MockOracleContract, MockOracleContractClient};
 use mock_usd::{MockUsdContract, MockUsdContractClient};
 use price_guard::{
     AssetConfig, OracleKind, OracleSource, PriceGuardContract, PriceGuardContractClient,
 };
+use proptest::prelude::*;
 use soroban_sdk::{
     testutils::{Address as _, Ledger},
     token::{Client as TokenClient, StellarAssetClient},
@@ -590,4 +594,131 @@ fn test_real_auth_withdraw_rejected_without_sig() {
     );
     let vault = LendingVaultContractClient::new(&env, &vault_id);
     vault.withdraw_collateral(&user, &(10 * XLM_1E7));
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(32))]
+
+    #[test]
+    fn prop_seized_never_exceeds_collateral(
+        col_xlm in 10i128..=10_000i128,
+        repay_usd in 1i128..=500i128,
+        crash_bps in 2_000i128..=5_500i128,
+    ) {
+        let a = setup_arena();
+        let col = col_xlm * XLM_1E7;
+        a.vault_guarded.deposit_collateral(&a.victim, &col);
+        let max_b = (col * XLM_012_1E14 / PRICE_SCALE_1E14) * 6000 / 10_000;
+        let borrow_amt = (max_b - (max_b % 1_000)).max(10_000);
+        a.vault_guarded.borrow(&a.victim, &borrow_amt);
+
+        let now = a.env.ledger().timestamp();
+        let crash_price = (XLM_012_1E14 * crash_bps) / 10_000;
+        a.o1.set_feed(&a.xlm3, &crash_price, &(now - 10), &14);
+        a.o2.set_feed(&a.xlm3, &crash_price, &(now - 10), &14);
+        a.o3.set_feed(&a.xlm3, &crash_price, &(now - 10), &14);
+
+        let repay_req = (repay_usd * USD_1E7).min(borrow_amt);
+        if let Ok(Ok(r)) = a.vault_guarded.try_liquidate(&a.liquidator, &a.victim, &repay_req) {
+            prop_assert!(r.seized_collateral_1e7 <= col);
+            let pos = a.vault_guarded.get_position(&a.victim);
+            prop_assert!(pos.collateral_1e7 >= 0);
+            prop_assert!(pos.debt_usd_1e7 >= 0);
+            if pos.collateral_1e7 > 0 {
+                prop_assert_eq!(r.bad_debt_usd_1e7, 0);
+            }
+        }
+    }
+
+    #[test]
+    fn prop_token_conservation_across_lifecycle(
+        dep_xlm in 200i128..=5_000i128,
+        borrow_pct in 10i128..=55i128,
+        repay_pct in 0i128..=100i128,
+        wdr_xlm in 10i128..=100i128,
+    ) {
+        let a = setup_arena();
+        let v_addr = &a.vault_guarded.address;
+        let xlm_total0 = a.xlm_token.balance(&a.victim)
+            + a.xlm_token.balance(&a.liquidator)
+            + a.xlm_token.balance(v_addr);
+        let musd_total0 = a.musd_token.balance(&a.victim)
+            + a.musd_token.balance(&a.liquidator)
+            + a.musd_token.balance(v_addr);
+
+        let dep = dep_xlm * XLM_1E7;
+        a.vault_guarded.deposit_collateral(&a.victim, &dep);
+        let b_amt = (((dep_xlm * 12) / 100) * borrow_pct / 100).max(1) * USD_1E7;
+        let _ = a.vault_guarded.try_borrow(&a.victim, &b_amt);
+
+        let pos = a.vault_guarded.get_position(&a.victim);
+        if pos.debt_usd_1e7 > 0 && repay_pct > 0 {
+            let r_amt = (pos.debt_usd_1e7 * repay_pct / 100).max(1_000).min(pos.debt_usd_1e7);
+            let _ = a.vault_guarded.try_repay(&a.victim, &r_amt);
+        }
+        let _ = a.vault_guarded.try_withdraw_collateral(&a.victim, &(wdr_xlm * XLM_1E7));
+
+        let now = a.env.ledger().timestamp();
+        let crash = 5_000_000_000_000i128; // $0.05
+        a.o1.set_feed(&a.xlm3, &crash, &(now - 10), &14);
+        a.o2.set_feed(&a.xlm3, &crash, &(now - 10), &14);
+        a.o3.set_feed(&a.xlm3, &crash, &(now - 10), &14);
+        let pos2 = a.vault_guarded.get_position(&a.victim);
+        if pos2.debt_usd_1e7 > 0 {
+            let _ = a.vault_guarded.try_liquidate(&a.liquidator, &a.victim, &pos2.debt_usd_1e7);
+        }
+
+        let xlm_total1 = a.xlm_token.balance(&a.victim)
+            + a.xlm_token.balance(&a.liquidator)
+            + a.xlm_token.balance(v_addr);
+        let musd_total1 = a.musd_token.balance(&a.victim)
+            + a.musd_token.balance(&a.liquidator)
+            + a.musd_token.balance(v_addr);
+        prop_assert_eq!(xlm_total0, xlm_total1);
+        prop_assert_eq!(musd_total0, musd_total1);
+    }
+
+    #[test]
+    fn prop_debt_and_collateral_never_negative(
+        dep_xlm in 100i128..=2_000i128,
+        borrow_xlm in 1i128..=200i128,
+        repay_usd in 1i128..=500i128,
+        wdr_xlm in 1i128..=2_500i128,
+    ) {
+        let a = setup_arena();
+        a.vault_guarded.deposit_collateral(&a.victim, &(dep_xlm * XLM_1E7));
+        let _ = a.vault_guarded.try_borrow(&a.victim, &(borrow_xlm * USD_1E7));
+        let _ = a.vault_guarded.try_repay(&a.victim, &(repay_usd * USD_1E7));
+        let _ = a.vault_guarded.try_withdraw_collateral(&a.victim, &(wdr_xlm * XLM_1E7));
+        let pos = a.vault_guarded.get_position(&a.victim);
+        prop_assert!(pos.collateral_1e7 >= 0);
+        prop_assert!(pos.debt_usd_1e7 >= 0);
+    }
+
+    #[test]
+    fn prop_rounding_always_favorable_to_vault(
+        col in 0i128..=100_000_000_000_000i128,
+        price in 1_000_000_000_000i128..=10_000_000_000_000_000_000i128,
+        a_amt in 0i128..=1_000_000_000_000_000i128,
+        b_factor in 10_000i128..=12_000i128,
+    ) {
+        let val = collateral_value_usd_1e7(col, price).unwrap();
+        prop_assert!(val * PRICE_SCALE_1E14 <= col * price);
+        prop_assert!(val * PRICE_SCALE_1E14 + PRICE_SCALE_1E14 > col * price);
+
+        let ceil_res = mul_ceil_div(a_amt, b_factor, BPS_DENOM).unwrap();
+        prop_assert!(ceil_res * BPS_DENOM >= a_amt * b_factor);
+    }
+
+    #[test]
+    fn prop_checked_math_never_overflows_large_values(
+        col in (i128::MAX / 4)..=i128::MAX,
+        price in 1_000_000_000_000i128..=10_000_000_000_000_000_000i128,
+    ) {
+        let res_val = collateral_value_usd_1e7(col, price);
+        prop_assert_eq!(res_val, Err(VaultError::InvalidAmount));
+
+        let res_mul = mul_ceil_div(col, price, PRICE_SCALE_1E14);
+        prop_assert_eq!(res_mul, Err(VaultError::InvalidAmount));
+    }
 }

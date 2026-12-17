@@ -463,7 +463,7 @@ fn read_sep40_price(env: &Env, cfg: &VaultConfig) -> Result<(i128, u64), VaultEr
     Ok((data.price, data.timestamp))
 }
 
-fn collateral_value_usd_1e7(collateral_1e7: i128, price_1e14: i128) -> Result<i128, VaultError> {
+pub(crate) fn collateral_value_usd_1e7(collateral_1e7: i128, price_1e14: i128) -> Result<i128, VaultError> {
     if collateral_1e7 < 0 || price_1e14 <= 0 {
         return Err(VaultError::OracleUnavailable);
     }
@@ -473,7 +473,7 @@ fn collateral_value_usd_1e7(collateral_1e7: i128, price_1e14: i128) -> Result<i1
     Ok(prod / PRICE_SCALE_1E14)
 }
 
-fn mul_ceil_div(a: i128, b: i128, denom: i128) -> Result<i128, VaultError> {
+pub(crate) fn mul_ceil_div(a: i128, b: i128, denom: i128) -> Result<i128, VaultError> {
     if a < 0 || b < 0 || denom <= 0 {
         return Err(VaultError::InvalidAmount);
     }

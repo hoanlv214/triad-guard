@@ -15,3 +15,4 @@ soroban-sdk = { workspace = true, features = ["testutils"] }
 price_guard = { path = "../price_guard" }
 mock_oracle = { path = "../mock_oracle" }
 mock_usd = { path = "../mock_usd" }
+proptest = "1"
