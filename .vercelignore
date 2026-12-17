@@ -1,0 +1,17 @@
+/.git
+/.github
+/.stellar
+/.vercel
+/contracts
+/crates
+/data
+/docs
+/scripts
+/target
+/node_modules
+/packages/web/node_modules
+/packages/web/dist
+*.wasm
+*.log
+/Cargo.toml
+/Cargo.lock

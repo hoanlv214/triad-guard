@@ -3,25 +3,52 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    color-scheme: dark;
+  }
+
   body {
-    background-color: #0b0e14;
-    color: #f1f5f9;
-    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: #0c1418;
+    color: #eef6f7;
+    font-family: "Sora", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    letter-spacing: -0.008em;
+    text-rendering: optimizeLegibility;
+  }
+
+  button,
+  a,
+  summary,
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid #00bef0;
+    outline-offset: 2px;
   }
 
   ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
   }
   ::-webkit-scrollbar-track {
-    background: #0b0e14;
+    background: #0c1418;
   }
   ::-webkit-scrollbar-thumb {
-    background: #232c3d;
+    background: #22323a;
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #334155;
+    background: #2e434e;
   }
 }
 
@@ -29,8 +56,181 @@
   font-variant-numeric: tabular-nums;
 }
 
+.terminal-panel {
+  background-color: #121d22;
+  border: 1px solid #22323a;
+}
+
+.terminal-well {
+  background-color: #17242a;
+  border: 1px solid #22323a;
+}
+
+.jup-cta-gradient {
+  background: linear-gradient(90deg, #acf47d 0%, #47e4b6 50%, #00bef0 100%);
+}
+
 .glass-card {
-  background: linear-gradient(180deg, rgba(24, 31, 46, 0.72) 0%, rgba(18, 23, 34, 0.96) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+  background-color: #121d22;
+  border: 1px solid #22323a;
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(100deg, #1c2a31 40%, #2a3b43 50%, #1c2a31 60%) 0 / 300% 100%;
+  animation: tg-shine 1.4s linear infinite;
+}
+
+@keyframes tg-shine {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+/* TriadGuard Quorum Storytelling Logo Mark */
+.tg-mark {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tg-mark .tg-shield {
+  stroke: #eef6f7;
+  stroke-width: 3;
+}
+
+.tg-mark .tg-edge {
+  stroke: #00bef0;
+  stroke-width: 2.5;
+}
+
+.tg-mark .tg-node {
+  fill: #acf47d;
+}
+
+.tg-mark .tg-node.tg-node-c {
+  fill: #00bef0;
+}
+
+.tg-mark .tg-core {
+  fill: #eef6f7;
+}
+
+/* Intro: two quorum nodes -> 3rd node -> shield closes -> center locked price */
+.tg-intro .tg-shield,
+.tg-intro .tg-edge {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: tg-draw 0.7s ease forwards;
+}
+
+.tg-intro .tg-node,
+.tg-intro .tg-core {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tg-pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) forwards;
+}
+
+.tg-intro .tg-n1 {
+  animation-delay: 0.1s;
+}
+.tg-intro .tg-n2 {
+  animation-delay: 0.3s;
+}
+.tg-intro .tg-e1 {
+  animation-delay: 0.55s;
+}
+.tg-intro .tg-n3 {
+  animation-delay: 0.9s;
+}
+.tg-intro .tg-e2 {
+  animation-delay: 1.1s;
+}
+.tg-intro .tg-e3 {
+  animation-delay: 1.2s;
+}
+.tg-intro .tg-shield {
+  animation-delay: 1.5s;
+  animation-duration: 0.8s;
+}
+.tg-intro .tg-core {
+  animation-delay: 2.2s;
+}
+
+@keyframes tg-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes tg-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Looping Quorum Loader */
+.tg-loader .tg-node {
+  animation: tg-beat 1.5s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.tg-loader .tg-n2 {
+  animation-delay: 0.2s;
+}
+.tg-loader .tg-n3 {
+  animation-delay: 0.4s;
+}
+.tg-loader .tg-edge {
+  stroke-dasharray: 0.45 0.55;
+  animation: tg-run 1.5s linear infinite;
+}
+.tg-loader .tg-shield {
+  opacity: 0.28;
+}
+
+@keyframes tg-beat {
+  0%,
+  60%,
+  100% {
+    opacity: 0.32;
+    transform: scale(0.82);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes tg-run {
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .tg-intro .tg-shield,
+  .tg-intro .tg-edge {
+    stroke-dashoffset: 0 !important;
+  }
+  .tg-intro .tg-node,
+  .tg-intro .tg-core {
+    opacity: 1 !important;
+  }
 }

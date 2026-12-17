@@ -1,4 +1,4 @@
-//! Oracle-guarded Pari-Mutuel Binary Prediction Market staked in real XLM SAC.
+//! Oracle-guarded Two-Step Pari-Mutuel Binary Market (Bet -> Lock Strike -> Settle / Void -> Claim) in real XLM SAC.
 #![no_std]
 
 #[cfg(test)]
@@ -13,7 +13,7 @@ pub const MIN_BET: i128 = 10_000_000; // 1 XLM at 7 decimals
 const TTL_THRESHOLD: u32 = 100_000;
 const TTL_EXTEND_TO: u32 = 500_000;
 const MAX_SAFE_TTL: u32 = 3_000_000; // < Protocol 30 max_entry_ttl (3,110,400)
-const CLAIM_GRACE_SECS: u64 = 30 * 86_400; // 30 days post-window TTL buffer
+const CLAIM_GRACE_SECS: u64 = 30 * 86_400;
 
 #[contracttype]
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -42,9 +42,10 @@ pub enum Side {
 #[repr(u32)]
 pub enum MarketStatus {
     Open = 0,
-    SettledUp = 1,
-    SettledDown = 2,
-    Voided = 3,
+    Locked = 1,
+    SettledUp = 2,
+    SettledDown = 3,
+    Voided = 4,
 }
 
 #[contracttype]
@@ -62,8 +63,9 @@ pub struct MarketConfig {
     pub owner: Address,
     pub guard: Address,
     pub asset_token: Address,
-    pub min_horizon: u64,
-    pub settlement_window: u64,
+    pub default_duration: u64,
+    pub default_lock_window: u64,
+    pub default_settle_window: u64,
     pub fee_bps: u32,
 }
 
@@ -73,16 +75,21 @@ pub struct Market {
     pub id: u32,
     pub creator: Address,
     pub asset: Symbol,
-    pub strike: i128,
     pub betting_close_ts: u64,
+    pub duration: u64,
+    pub lock_window: u64,
+    pub settle_window: u64,
+    pub lock_deadline: u64,
+    pub strike: i128,
+    pub strike_locked_ts: u64,
+    pub strike_oracle_ts: u64,
     pub expiry_ts: u64,
-    pub settlement_window: u64,
+    pub settle_deadline: u64,
     pub status: MarketStatus,
     pub pool_up: i128,
     pub pool_down: i128,
     pub settle_price: i128,
     pub settle_ts: u64,
-    pub claimed_winning_stake: i128,
     pub total_paid_out: i128,
 }
 
@@ -111,6 +118,8 @@ pub enum MarketError {
     AlreadyClaimed = 11,
     Overflow = 12,
     MarketNotFinal = 13,
+    AlreadyLocked = 14,
+    StrikeNotLocked = 15,
 }
 
 #[contract]
@@ -118,25 +127,31 @@ pub struct BinaryMarketContract;
 
 #[contractimpl]
 impl BinaryMarketContract {
+    #[allow(clippy::too_many_arguments)]
     pub fn __constructor(
         env: Env,
         owner: Address,
         guard: Address,
         asset_token: Address,
-        min_horizon: u64,
-        settlement_window: u64,
+        default_duration: u64,
+        default_lock_window: u64,
+        default_settle_window: u64,
         fee_bps: u32,
     ) {
         assert!(
-            min_horizon > 0 && settlement_window > 0 && fee_bps == 0,
+            default_duration > 0
+                && default_lock_window > 0
+                && default_settle_window > 0
+                && fee_bps == 0,
             "invalid market config"
         );
         let cfg = MarketConfig {
             owner,
             guard,
             asset_token,
-            min_horizon,
-            settlement_window,
+            default_duration,
+            default_lock_window,
+            default_settle_window,
             fee_bps,
         };
         env.storage().instance().set(&DataKey::Config, &cfg);
@@ -180,25 +195,44 @@ impl BinaryMarketContract {
             })
     }
 
+    /// Creates a pari-mutuel market with blind betting until `betting_close_ts`.
+    /// Passing `0` for `duration`, `lock_window`, or `settle_window` uses the contract default.
+    /// All chosen window values are stored immutably on the market at creation.
     pub fn create_market(
         env: Env,
         creator: Address,
         asset: Symbol,
-        strike: i128,
         betting_close_ts: u64,
-        expiry_ts: u64,
+        duration: u64,
+        lock_window: u64,
+        settle_window: u64,
     ) -> Result<u32, MarketError> {
         creator.require_auth();
         let cfg = Self::get_config(env.clone());
         let now = env.ledger().timestamp();
 
-        if strike <= 0
-            || betting_close_ts <= now
-            || expiry_ts <= betting_close_ts
-            || expiry_ts.saturating_sub(now) < cfg.min_horizon
-        {
+        let dur = if duration == 0 {
+            cfg.default_duration
+        } else {
+            duration
+        };
+        let lwin = if lock_window == 0 {
+            cfg.default_lock_window
+        } else {
+            lock_window
+        };
+        let swin = if settle_window == 0 {
+            cfg.default_settle_window
+        } else {
+            settle_window
+        };
+
+        if betting_close_ts <= now || dur == 0 || lwin == 0 || swin == 0 {
             return Err(MarketError::InvalidParams);
         }
+        let lock_deadline = betting_close_ts
+            .checked_add(lwin)
+            .ok_or(MarketError::Overflow)?;
 
         let id: u32 = env
             .storage()
@@ -212,16 +246,21 @@ impl BinaryMarketContract {
             id,
             creator,
             asset,
-            strike,
             betting_close_ts,
-            expiry_ts,
-            settlement_window: cfg.settlement_window,
+            duration: dur,
+            lock_window: lwin,
+            settle_window: swin,
+            lock_deadline,
+            strike: 0,
+            strike_locked_ts: 0,
+            strike_oracle_ts: 0,
+            expiry_ts: 0,
+            settle_deadline: 0,
             status: MarketStatus::Open,
             pool_up: 0,
             pool_down: 0,
             settle_price: 0,
             settle_ts: 0,
-            claimed_winning_stake: 0,
             total_paid_out: 0,
         };
         save_market(&env, &market);
@@ -238,8 +277,12 @@ impl BinaryMarketContract {
         user.require_auth();
         let cfg = Self::get_config(env.clone());
         let mut m = Self::get_market(env.clone(), id)?;
-        if m.status != MarketStatus::Open {
-            return Err(MarketError::AlreadyFinal);
+        match m.status {
+            MarketStatus::Open => {}
+            MarketStatus::Locked => return Err(MarketError::AlreadyLocked),
+            MarketStatus::SettledUp | MarketStatus::SettledDown | MarketStatus::Voided => {
+                return Err(MarketError::AlreadyFinal)
+            }
         }
         let now = env.ledger().timestamp();
         if now >= m.betting_close_ts {
@@ -280,34 +323,89 @@ impl BinaryMarketContract {
         Ok(pos)
     }
 
-    /// Permissionless settlement reading `m.expiry_ts` directly from market storage.
+    /// Permissionless strike lock once `betting_close_ts <= now <= lock_deadline`.
+    /// Requires all quorum oracle timestamps strictly greater (`>`) than `m.betting_close_ts`
+    /// by passing `min_ts = m.betting_close_ts + 1` to `guarded_price_since`.
+    /// Starts the round clock: `expiry_ts = now + m.duration`.
+    pub fn lock_strike(env: Env, id: u32) -> Result<Market, MarketError> {
+        let cfg = Self::get_config(env.clone());
+        let mut m = Self::get_market(env.clone(), id)?;
+        match m.status {
+            MarketStatus::Open => {}
+            MarketStatus::Locked => return Err(MarketError::AlreadyLocked),
+            MarketStatus::SettledUp | MarketStatus::SettledDown | MarketStatus::Voided => {
+                return Err(MarketError::AlreadyFinal)
+            }
+        }
+
+        let now = env.ledger().timestamp();
+        if now < m.betting_close_ts {
+            return Err(MarketError::TooEarly);
+        }
+        if now > m.lock_deadline {
+            return Err(MarketError::WindowClosed);
+        }
+
+        let strict_min_ts = m
+            .betting_close_ts
+            .checked_add(1)
+            .ok_or(MarketError::Overflow)?;
+        let q = match PriceGuardClient::new(&env, &cfg.guard)
+            .try_guarded_price_since(&m.asset, &strict_min_ts)
+        {
+            Ok(Ok(val)) => val,
+            _ => return Err(MarketError::GuardRejected),
+        };
+        if q.price <= 0 || q.timestamp <= m.betting_close_ts {
+            return Err(MarketError::GuardRejected);
+        }
+
+        let expiry_ts = now.checked_add(m.duration).ok_or(MarketError::Overflow)?;
+        let settle_deadline = expiry_ts
+            .checked_add(m.settle_window)
+            .ok_or(MarketError::Overflow)?;
+
+        m.strike = q.price;
+        m.strike_locked_ts = now;
+        m.strike_oracle_ts = q.timestamp;
+        m.expiry_ts = expiry_ts;
+        m.settle_deadline = settle_deadline;
+        m.status = MarketStatus::Locked;
+
+        save_market(&env, &m);
+        Ok(m)
+    }
+
+    /// Permissionless settlement once `expiry_ts <= now <= settle_deadline`.
+    /// Requires all quorum oracle timestamps strictly greater (`>`) than `m.expiry_ts`
+    /// by passing `min_ts = m.expiry_ts + 1` to `guarded_price_since`.
     pub fn settle(env: Env, id: u32) -> Result<Market, MarketError> {
         let cfg = Self::get_config(env.clone());
         let mut m = Self::get_market(env.clone(), id)?;
-        if m.status != MarketStatus::Open {
-            return Err(MarketError::AlreadyFinal);
+        match m.status {
+            MarketStatus::Open => return Err(MarketError::StrikeNotLocked),
+            MarketStatus::Locked => {}
+            MarketStatus::SettledUp | MarketStatus::SettledDown | MarketStatus::Voided => {
+                return Err(MarketError::AlreadyFinal)
+            }
         }
 
         let now = env.ledger().timestamp();
         if now < m.expiry_ts {
             return Err(MarketError::TooEarly);
         }
-        let window_end = m
-            .expiry_ts
-            .checked_add(m.settlement_window)
-            .ok_or(MarketError::Overflow)?;
-        if now > window_end {
+        if now > m.settle_deadline {
             return Err(MarketError::WindowClosed);
         }
 
-        // Always pass stored m.expiry_ts — never caller-supplied min_ts.
+        let strict_min_ts = m.expiry_ts.checked_add(1).ok_or(MarketError::Overflow)?;
         let q = match PriceGuardClient::new(&env, &cfg.guard)
-            .try_guarded_price_since(&m.asset, &m.expiry_ts)
+            .try_guarded_price_since(&m.asset, &strict_min_ts)
         {
             Ok(Ok(val)) => val,
             _ => return Err(MarketError::GuardRejected),
         };
-        if q.price <= 0 || q.timestamp < m.expiry_ts {
+        if q.price <= 0 || q.timestamp <= m.expiry_ts {
             return Err(MarketError::GuardRejected);
         }
 
@@ -331,17 +429,35 @@ impl BinaryMarketContract {
         Ok(m)
     }
 
-    pub fn void_expired(env: Env, id: u32) -> Result<Market, MarketError> {
+    pub fn void_unlocked(env: Env, id: u32) -> Result<Market, MarketError> {
         let mut m = Self::get_market(env.clone(), id)?;
-        if m.status != MarketStatus::Open {
-            return Err(MarketError::AlreadyFinal);
+        match m.status {
+            MarketStatus::Open => {}
+            MarketStatus::Locked => return Err(MarketError::AlreadyLocked),
+            MarketStatus::SettledUp | MarketStatus::SettledDown | MarketStatus::Voided => {
+                return Err(MarketError::AlreadyFinal)
+            }
         }
         let now = env.ledger().timestamp();
-        let window_end = m
-            .expiry_ts
-            .checked_add(m.settlement_window)
-            .ok_or(MarketError::Overflow)?;
-        if now <= window_end {
+        if now <= m.lock_deadline {
+            return Err(MarketError::WindowStillOpen);
+        }
+        m.status = MarketStatus::Voided;
+        save_market(&env, &m);
+        Ok(m)
+    }
+
+    pub fn void_unsettled(env: Env, id: u32) -> Result<Market, MarketError> {
+        let mut m = Self::get_market(env.clone(), id)?;
+        match m.status {
+            MarketStatus::Open => return Err(MarketError::StrikeNotLocked),
+            MarketStatus::Locked => {}
+            MarketStatus::SettledUp | MarketStatus::SettledDown | MarketStatus::Voided => {
+                return Err(MarketError::AlreadyFinal)
+            }
+        }
+        let now = env.ledger().timestamp();
+        if now <= m.settle_deadline {
             return Err(MarketError::WindowStillOpen);
         }
         m.status = MarketStatus::Voided;
@@ -353,7 +469,7 @@ impl BinaryMarketContract {
         user.require_auth();
         let cfg = Self::get_config(env.clone());
         let mut m = Self::get_market(env.clone(), id)?;
-        if m.status == MarketStatus::Open {
+        if matches!(m.status, MarketStatus::Open | MarketStatus::Locked) {
             return Err(MarketError::MarketNotFinal);
         }
 
@@ -372,15 +488,26 @@ impl BinaryMarketContract {
                 .up_stake
                 .checked_add(pos.down_stake)
                 .ok_or(MarketError::Overflow)?,
-            MarketStatus::SettledUp => compute_winner_payout(&mut m, pos.up_stake, pool_up, total_pool)?,
-            MarketStatus::SettledDown => {
-                compute_winner_payout(&mut m, pos.down_stake, pool_down, total_pool)?
+            MarketStatus::SettledUp => {
+                compute_winner_payout_floor(&mut m, pos.up_stake, pool_up, total_pool)?
             }
-            MarketStatus::Open => return Err(MarketError::MarketNotFinal),
+            MarketStatus::SettledDown => {
+                compute_winner_payout_floor(&mut m, pos.down_stake, pool_down, total_pool)?
+            }
+            MarketStatus::Open | MarketStatus::Locked => return Err(MarketError::MarketNotFinal),
         };
 
         if payout <= 0 {
             return Err(MarketError::NothingToClaim);
+        }
+        if m.status == MarketStatus::Voided {
+            m.total_paid_out = m
+                .total_paid_out
+                .checked_add(payout)
+                .ok_or(MarketError::Overflow)?;
+        }
+        if m.total_paid_out > total_pool {
+            return Err(MarketError::Overflow);
         }
 
         pos.claimed = true;
@@ -395,7 +522,9 @@ impl BinaryMarketContract {
     }
 }
 
-pub(crate) fn compute_winner_payout(
+/// Deterministic checked floor share: `floor(stake * total_pool / winning_pool)`.
+/// Any integer division remainder stays in the contract rather than being swept to one winner.
+pub(crate) fn compute_winner_payout_floor(
     m: &mut Market,
     user_win_stake: i128,
     winning_pool: i128,
@@ -404,23 +533,10 @@ pub(crate) fn compute_winner_payout(
     if user_win_stake <= 0 || winning_pool <= 0 {
         return Err(MarketError::NothingToClaim);
     }
-    let next_claimed = m
-        .claimed_winning_stake
-        .checked_add(user_win_stake)
+    let num = user_win_stake
+        .checked_mul(total_pool)
         .ok_or(MarketError::Overflow)?;
-
-    let payout = if next_claimed == winning_pool {
-        total_pool
-            .checked_sub(m.total_paid_out)
-            .ok_or(MarketError::Overflow)?
-    } else {
-        let num = user_win_stake
-            .checked_mul(total_pool)
-            .ok_or(MarketError::Overflow)?;
-        num / winning_pool
-    };
-
-    m.claimed_winning_stake = next_claimed;
+    let payout = num / winning_pool;
     m.total_paid_out = m
         .total_paid_out
         .checked_add(payout)
@@ -430,10 +546,14 @@ pub(crate) fn compute_winner_payout(
 
 fn target_ttl_ledgers(env: &Env, m: &Market) -> u32 {
     let now = env.ledger().timestamp();
-    let keep_until = m
-        .expiry_ts
-        .saturating_add(m.settlement_window)
-        .saturating_add(CLAIM_GRACE_SECS);
+    let base_end = if m.settle_deadline > 0 {
+        m.settle_deadline
+    } else {
+        m.lock_deadline
+            .saturating_add(m.duration)
+            .saturating_add(m.settle_window)
+    };
+    let keep_until = base_end.saturating_add(CLAIM_GRACE_SECS);
     let secs = keep_until.saturating_sub(now);
     let ledgers = (secs / 5) as u32;
     ledgers.clamp(TTL_EXTEND_TO, MAX_SAFE_TTL)

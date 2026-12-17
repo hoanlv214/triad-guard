@@ -15,7 +15,8 @@
         "config_txs": {
           "BTC": "5807a2658e535dcc0e7d354d6ae4367df6f838c233bf2bab6d99c10324557e09",
           "XLM": "ffcee8f3615e0acb66adf6dc9d243a86908cae6cb30108793cb7b484b16c2552",
-          "XLM_ALIAS": "6ce236697fc6fa885bb2cdb4002d5859d97da7cd53648764a22d695b52e0e586"
+          "XLM_ALIAS": "6ce236697fc6fa885bb2cdb4002d5859d97da7cd53648764a22d695b52e0e586",
+          "ETH": "620caeb9cfdc80783c26d9904a461393b74f8509be68281868a4a730fce159e0"
         },
         "params": {
           "max_deviation_bps": 200,
@@ -27,6 +28,7 @@
           },
           "assets_configured": [
             "BTC",
+            "ETH",
             "XLM"
           ]
         }
@@ -91,7 +93,8 @@
         "config_txs": {
           "BTC": "5807a2658e535dcc0e7d354d6ae4367df6f838c233bf2bab6d99c10324557e09",
           "XLM": "ffcee8f3615e0acb66adf6dc9d243a86908cae6cb30108793cb7b484b16c2552",
-          "XLM_ALIAS": "6ce236697fc6fa885bb2cdb4002d5859d97da7cd53648764a22d695b52e0e586"
+          "XLM_ALIAS": "6ce236697fc6fa885bb2cdb4002d5859d97da7cd53648764a22d695b52e0e586",
+          "ETH": "620caeb9cfdc80783c26d9904a461393b74f8509be68281868a4a730fce159e0"
         },
         "params": {
           "max_deviation_bps": 200,
@@ -103,6 +106,7 @@
           },
           "assets_configured": [
             "BTC",
+            "ETH",
             "XLM"
           ]
         }
@@ -225,6 +229,44 @@
         "min_horizon": 3600,
         "settlement_window": 5400,
         "fee_bps": 0
+      },
+      "prediction_amm_live_v3": {
+        "version": "v3",
+        "contract_id": "CBZC55H6X32W4YABYFKWSJHARHAGLI2NNIF7IVJ2MSM5WNPNMIUO5W6Y",
+        "wasm_hash": "bc0af0c2a6352d9f9b9cbfe0dc943918302d33d26689093c6edc08525e825b25",
+        "upload_tx": "66e05ed0fefd068d16ce65e2196dbcf4e36ac114c5d94fcadb2a683701a735c8",
+        "deploy_tx": "7ab2a7c008118a627c365614b56a2440d7eb95011001b3742f428b456e334e79",
+        "guard": "CBFSGRWRJVW2WD2RXTUEO3G3WCKIWZ3O7Z4CJTSVRYGXT4RPCM3BGCQW",
+        "asset_token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "min_horizon": 3600,
+        "settlement_window": 5400,
+        "fee_bps": 30
+      },
+      "binary_market_live_v3": {
+        "version": "v3",
+        "contract_id": "CALU5XAAECTB5ZTHYLVUSB57D52CNTGZDNOTO333S3RKXTPPTIZIGJRV",
+        "wasm_hash": "2f94307f72b206858e8ecd36b8826e82498d993529fcf777e7d6ade7b3676480",
+        "upload_tx": "5969d26e5889558b22fac85d6f2dc890e76c53be54bf2cd265eb2d7a3f5fed93",
+        "deploy_tx": "c8756c40c10057614b0eaf39579762286897e6f8306563f5a1d577d0cfcbff26",
+        "guard": "CBFSGRWRJVW2WD2RXTUEO3G3WCKIWZ3O7Z4CJTSVRYGXT4RPCM3BGCQW",
+        "asset_token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "default_duration": 3600,
+        "default_lock_window": 2400,
+        "default_settle_window": 2400,
+        "fee_bps": 0
+      },
+      "binary_market_lab_v3": {
+        "version": "v3",
+        "contract_id": "CCGOYDDGDG4FFA34DQWAPCOLBM2RGIX77RZPC3ZSSITG7DZUFYVFE67B",
+        "wasm_hash": "2f94307f72b206858e8ecd36b8826e82498d993529fcf777e7d6ade7b3676480",
+        "upload_tx": null,
+        "deploy_tx": "4296c07de841b2146f4c3fff6f09a204be803a9a13830848790befd75c3c5ce7",
+        "guard": "CCJLLXH4URIN53KWR3B5XCDRLXUHJLA5YKEMAC4XWRK6WLLK4NGOALKZ",
+        "asset_token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+        "default_duration": 30,
+        "default_lock_window": 90,
+        "default_settle_window": 90,
+        "fee_bps": 0
       }
     },
     "upstream_oracles": {
@@ -233,10 +275,24 @@
       "redstone_adapter": "CBIHT4HVRIT5OMVLSXZ44J2ZAXYBDDGOSCN3LTN2DOC6SWHDS5IP6BK3",
       "chainlink_proxy": "CBUF6IADAWPWIDWRTHJNINKXHG2UTIQ6TU2F2HRAXWAI7OT3KJPKK6O4",
       "chainlink_btc_data_id": "01a0b4d920000332000000000000000000000000000000000000000000000000",
-      "chainlink_xlm_data_id": "017be2f55a000332000000000000000000000000000000000000000000000000"
+      "chainlink_xlm_data_id": "017be2f55a000332000000000000000000000000000000000000000000000000",
+      "redstone_eth_feed": "CBCT7A5D5SBYUNXYD223N7ODZGENYJPEK32XNVWM3DJ4YFIWQGZUHWIM",
+      "chainlink_eth_data_id": "01d585327c000332000000000000000000000000000000000000000000000000"
     },
     "liquidator_alias": "lab_liq",
-    "liquidator_address": "GCSBPOXKIBZHFNJAZJ3XM4X2RH2IFUOBX2Y4URGMIRN4WSV2FDFKKAIQ"
+    "liquidator_address": "GCSBPOXKIBZHFNJAZJ3XM4X2RH2IFUOBX2Y4URGMIRN4WSV2FDFKKAIQ",
+    "sol_oracle_audit": {
+      "asset": "SOL",
+      "reflector_live": true,
+      "reflector_price_usd": 57.08823303966309,
+      "reflector_timestamp": 1797513600,
+      "redstone_testnet": false,
+      "chainlink_testnet": false,
+      "eligible_sources": 1,
+      "required_min_sources": 2,
+      "guard_decision": "FailClosed_MinSources2",
+      "note": "Reflector publishes SOL/USD on Stellar Testnet, but neither RedStone Adapter nor Chainlink Testnet proxy lists SOL/USD; TriadGuard blocks single-oracle markets."
+    }
   },
   "attacks_v2": {
     "recorded_at": "2026-12-17T11:25:14.121611Z",
@@ -624,119 +680,204 @@
       "withdraw_tx": "3c9a1e113e431e551f79af9828f353885f274bdb9f28096f0abec630282644fd"
     }
   },
-  "markets_v2": {
-    "recorded_at": "2026-12-17T12:26:11.422986Z",
-    "lab_contract": "CAXNC4TMWZVFKTMHBRFKNFOYLPNN6BWG33QTTDLQDP6GZHBHWXE4ADGJ",
-    "lab_results": [
+  "markets_v2": null,
+  "markets_v3": {
+    "generated_at": "2026-12-17T15:19:59Z",
+    "live_contract_id": "CALU5XAAECTB5ZTHYLVUSB57D52CNTGZDNOTO333S3RKXTPPTIZIGJRV",
+    "lab_contract_id": "CCGOYDDGDG4FFA34DQWAPCOLBM2RGIX77RZPC3ZSSITG7DZUFYVFE67B",
+    "live_markets": [
       {
-        "id": "M1",
-        "title": "Normal settlement (UP wins, 5 XLM payout)",
+        "label": "Live BTC Round #1",
+        "market_id": 1,
+        "slug": "btc-updown-1h-close-1797520929",
+        "market_state": {
+          "asset": "BTC",
+          "betting_close_ts": 1797520929,
+          "creator": "GCW7HYXJHY2XATQ3P2KJ3MTPKMQXWDV4Q3YVM7VMPKEEPANRDG2W6W4N",
+          "duration": 3600,
+          "expiry_ts": 0,
+          "id": 1,
+          "lock_deadline": 1797523329,
+          "lock_window": 2400,
+          "pool_down": "80000000",
+          "pool_up": "100000000",
+          "settle_deadline": 0,
+          "settle_price": "0",
+          "settle_ts": 0,
+          "settle_window": 2400,
+          "status": 0,
+          "strike": "0",
+          "strike_locked_ts": 0,
+          "strike_oracle_ts": 0,
+          "total_paid_out": "0"
+        }
+      },
+      {
+        "label": "Live BTC Round #2",
         "market_id": 2,
-        "create_tx": "a69816a43897a2247212b57e43699fbda781ce0aa3e52f467690c31b31491774",
-        "bet_txs": [
-          "a82eae9e7d27d180bada958c7bb250c5c66bcd42730af5c49a96d313068e958e",
-          "92987e17d85dc4e0dbc106e587bee2e9056efaf075ead72d162de6b836f3c3fd"
-        ],
-        "settle_tx": "9a60cd657dcd21bdf9443488c45c5985fa30ac14c9a778bc2121c0711e008e7f",
-        "claim_tx": "aee53e7c648cf551fc702a757e9e8d31f54638e689b6b6339d4f79546bf34438",
-        "status": 1,
-        "payout_xlm": 5.0
-      },
-      {
-        "id": "M2",
-        "title": "Stale oracle past settlement_window -> Voided (100% refund)",
-        "market_id": 3,
-        "create_tx": "586e9ee1715a61579109fcb7932a39d6f95271616d4ef241cfb2f8d33e738c97",
-        "bet_txs": [
-          "df27c293872acf226175ebb938db102b1d378fab468348b56c3608bd147bb3d8",
-          "d1782725b599aae9a743e5ee9d59eb79ed56a225f9c207fcc4d5924d32d4ee89"
-        ],
-        "void_tx": "ee0c96a72e16a398db27e66c3e64207455b659466b823425bef0fecf64198e40",
-        "claim_txs": [
-          "48486ab58b5886026722fb1b3359b7b08c037e240ce99b467e3311b1cb849ff3",
-          "44ff57d30c6d80e53a2afadced85abac734a12c9b21a2251bcf17a4a6488f304"
-        ],
-        "status": 3,
-        "refund_xlm": [
-          2.0,
-          3.0
-        ]
-      },
-      {
-        "id": "M3",
-        "title": "Manipulated feed at expiry excluded -> honest DOWN wins (5 XLM)",
-        "market_id": 4,
-        "create_tx": "792b8cc9f471f3c9117057c37c625b674d2b111dd390f2744598dc9af015ebae",
-        "bet_txs": [
-          "614514e2b32344a4888c97f768263905dad9c63d55f421f04e6635096688cd5d",
-          "7703ebf2a42785978d9115ad5800c5a4d0b7dd7a4a27d4f0e588095a24f01031"
-        ],
-        "settle_tx": "43423dbedc318c8505cc6444cefd1b6d5309f7d89f348fd3282c7221c423ffe4",
-        "claim_tx": "aa703a11321a928bf1b9673d170421a85e7c6afcd992d0a583a489cea3c4ed4d",
-        "status": 2,
-        "settle_price_usd": 44500.0,
-        "payout_xlm": 5.0
-      },
-      {
-        "id": "M4",
-        "title": "Pre-quorum post-expiry settle reverts (#9) then succeeds on 2nd feed",
-        "market_id": 5,
-        "create_tx": "8844c87702590add23a6862d46a732685382c394a620ec579709506be5c43143",
-        "bet_txs": [
-          "a2df32247811c1a122d9c525c019feaec918e86f6b21b1658d962bd64473433e"
-        ],
-        "early_settle_err": "Error(Contract, #9): escalating Ok(ScErrorType::Contract) frame-exit to Err",
-        "settle_tx": "77cc50f0a16f73c9808be32aeee94d7d98178a84549e0349bdd1130872c9bba6",
-        "claim_tx": "983bec657e7391f20f9d67d9a593e3740ad902fedc407d96042c03af1d4b69b8",
-        "status": 1,
-        "payout_xlm": 2.0
-      },
-      {
-        "id": "M5",
-        "title": "Empty winning side (pool_up == 0 on UP outcome) -> Voided refund (2 XLM)",
-        "market_id": 6,
-        "create_tx": "9b10e61334a8d33e8b8e84c3357dcf86299385664a5030b3e73b68637bdab16e",
-        "bet_txs": [
-          "e6d68f609b6082f6c11afc8908a23162e9742a4fc6b70a87ec2381ed2c9862f9"
-        ],
-        "settle_tx": "236bf14f304e7b0c7fd3516843ad7d9e42253a7bc62300a9c6e00209421c3062",
-        "claim_tx": "162f4a693b676900979aeb9536eca9b254c78c1f6e94a73a794434419bf2b777",
-        "status": 3,
-        "refund_xlm": 2.0
+        "slug": "btc-updown-1h-close-1797534000",
+        "market_state": {
+          "asset": "BTC",
+          "betting_close_ts": 1797534000,
+          "creator": "GCW7HYXJHY2XATQ3P2KJ3MTPKMQXWDV4Q3YVM7VMPKEEPANRDG2W6W4N",
+          "duration": 3600,
+          "expiry_ts": 0,
+          "id": 2,
+          "lock_deadline": 1797536400,
+          "lock_window": 2400,
+          "pool_down": "80000000",
+          "pool_up": "100000000",
+          "settle_deadline": 0,
+          "settle_price": "0",
+          "settle_ts": 0,
+          "settle_window": 2400,
+          "status": 0,
+          "strike": "0",
+          "strike_locked_ts": 0,
+          "strike_oracle_ts": 0,
+          "total_paid_out": "0"
+        }
       }
     ],
-    "live_market": {
-      "contract_id": "CCEJ3XAYTUE4MNLMIVIICJHTOAOBXCUZEGY4WMOBWLUSEF5XLK5QZJID",
-      "market_id": 1,
-      "asset": "BTC",
-      "live_spot_at_create_usd": 45697.01,
-      "strike_usd": 45700,
-      "strike_14": "4570000000000000000",
-      "betting_close_ts": 1797512149,
-      "expiry_ts": 1797514849,
-      "settlement_window": 5400,
-      "expiry_utc": "2026-12-17T13:40:49Z",
-      "window_end_utc": "2026-12-17T15:10:49Z",
-      "create_tx": "f9d6520cab9c150a843ef28d97203af732409d2e66fe88854d5a996fc9464b86",
-      "bet_up_tx": "5080d0ae45988ce63da83511c44a5fbe83a09414900e9b9f0ac9c90ad345a75d",
-      "bet_down_tx": "30d913bd31924a5885bd123a98c43502845f4b30009f63af84e0d5c19ee3d335",
-      "market_state": {
-        "asset": "BTC",
-        "betting_close_ts": 1797512149,
-        "claimed_winning_stake": "0",
-        "creator": "GCW7HYXJHY2XATQ3P2KJ3MTPKMQXWDV4Q3YVM7VMPKEEPANRDG2W6W4N",
-        "expiry_ts": 1797514849,
-        "id": 1,
-        "pool_down": "50000000",
-        "pool_up": "50000000",
-        "settle_price": "0",
-        "settle_ts": 0,
-        "settlement_window": 5400,
-        "status": 0,
-        "strike": "4570000000000000000",
-        "total_paid_out": "0"
+    "live_keeper_events": [],
+    "lab_results": [
+      {
+        "id": "L1",
+        "title": "BTC3 Lock-after-Close -> Outlier ($85k) Rejected -> SettledUp & Claim 15 XLM",
+        "market_id": 1,
+        "create_tx": "7699011c3af22936f970ec123c593d83b243232e28ccda1ca9a867fb11162a7c",
+        "bet_txs": [
+          "bf2afaa99b9479cb0c9e4e375f235e9e4fd1aedf000108f0c43b9e3ad8864e1a",
+          "a6d351467c91b7d8f423ddb3995d1acc0998ef6f601c2d5e04bc4721d0aa6c46"
+        ],
+        "oracle_lock_txs": [
+          "1a77d4d277e9c3452ec14ca9fc5501c21a97fb6cee324e269a2fd8f5504c4323",
+          "be5c92011bd0afa65391522b8110c1ddd5f63849ac6b9b9250e092b3b322abf3"
+        ],
+        "lock_strike_tx": "801e58bbc1d1def7df95a3c4cb603798bd6f54503cc7e69b49ea5a7290b15904",
+        "oracle_settle_txs": [
+          "8d9951f35f68619bf3e6513458f0d34115d4008ca4f4e94bc9dc5b8aa6a7a4a6",
+          "6270e4de15de351d49ede6206a1443d231eedf12c2f8ab538367af9f4adcd57d",
+          "33fbf6ba7b2c37422b5ec8d41a19cbab12532c4dad415dc119c8653419195bf8"
+        ],
+        "settle_tx": "ad5465d5176fb2210308c79ced65f550f52db4f26e2243ab38746f6c2d6aa701",
+        "claim_tx": "49a82aa3eecbfd8da74860c224352d49cc630372bc35c5c2da8d7e67186a42de",
+        "status": 2,
+        "strike_usd": 45000.0,
+        "settle_price_usd": 46050.0,
+        "payout_xlm": 15.0,
+        "market_state": {
+          "asset": "BTC3",
+          "betting_close_ts": 1797520369,
+          "creator": "GCW7HYXJHY2XATQ3P2KJ3MTPKMQXWDV4Q3YVM7VMPKEEPANRDG2W6W4N",
+          "duration": 30,
+          "expiry_ts": 1797520444,
+          "id": 1,
+          "lock_deadline": 1797520459,
+          "lock_window": 90,
+          "pool_down": "50000000",
+          "pool_up": "100000000",
+          "settle_deadline": 1797520534,
+          "settle_price": "4605000000000000000",
+          "settle_ts": 1797520449,
+          "settle_window": 90,
+          "status": 2,
+          "strike": "4500000000000000000",
+          "strike_locked_ts": 1797520414,
+          "strike_oracle_ts": 1797520379,
+          "total_paid_out": "150000000"
+        }
+      },
+      {
+        "id": "L2",
+        "title": "XLM3 No Quorum in Lock Window -> void_unlocked -> 100% Both-Side Refund",
+        "market_id": 2,
+        "create_tx": "44a948672ad56c8b0319607357028d8bede03e6724feb7c6d20e69cb7517cfdb",
+        "bet_txs": [
+          "dac318a6fbabb88b96e2a1d7aa87a6661913f4157e04e3e95f1846a8177a30f6",
+          "544027a7ed81f89030a2e0cb8d4258c39b9415bb3af5ab429f672288b07c5b53"
+        ],
+        "void_tx": "3efe2abb2d0f6e2ba1286db555b7f2dfc6cbd69c5030fe8e7c73fda508464d9b",
+        "claim_txs": [
+          "8bcf6e5f330d6272d2ede94b6e781e9114988e7a72bf7dff55422e89cf714945",
+          "0aa708988963dca2b7682cb5be425c8d9a1a34239ffbf649d219f307e3e7d47f"
+        ],
+        "status": 4,
+        "refund_xlm": [
+          5.0,
+          5.0
+        ],
+        "market_state": {
+          "asset": "XLM3",
+          "betting_close_ts": 1797520539,
+          "creator": "GCW7HYXJHY2XATQ3P2KJ3MTPKMQXWDV4Q3YVM7VMPKEEPANRDG2W6W4N",
+          "duration": 30,
+          "expiry_ts": 0,
+          "id": 2,
+          "lock_deadline": 1797520559,
+          "lock_window": 20,
+          "pool_down": "50000000",
+          "pool_up": "50000000",
+          "settle_deadline": 0,
+          "settle_price": "0",
+          "settle_ts": 0,
+          "settle_window": 30,
+          "status": 4,
+          "strike": "0",
+          "strike_locked_ts": 0,
+          "strike_oracle_ts": 0,
+          "total_paid_out": "100000000"
+        }
+      },
+      {
+        "id": "L3",
+        "title": "BTC3 Lock Strike OK -> No Post-Expiry Feed -> void_unsettled -> 100% Refund",
+        "market_id": 3,
+        "create_tx": "7e27045ded5e2dc5dd0d15aeb8143b59c80ade7cc135225d3eae3cc3921d82ad",
+        "bet_txs": [
+          "0faaa96bdf19d0575c99a19dc8609eabca57211222ab7b25f98dd32770be4ebb",
+          "134da20e7d806fb79b7eee590ee83a7dd077a90dc838f996fdbe987897702d26"
+        ],
+        "oracle_lock_txs": [
+          "17a740754899ccdee3c7422e01b1c9265d22ad7f62b3ce178e1d25fab5845cc6",
+          "e24ca2dd2b2b3ff234195cc9313258ddee36801981f323b1f6e0ea3db9014b93"
+        ],
+        "lock_strike_tx": "6da23f323eb4eeb17fecfb4821671624588c17051a76c668cda751d5d04b5675",
+        "void_tx": "94ff2b51d7cc9a087996e7de8b4fd04f77d2134f634473f25e7763bfd54c0edb",
+        "claim_txs": [
+          "55bf460751d6c42aa3c9ed281aa1a217371318c6984ef6abbfe5a52874c5ff4b",
+          "73631caefc2c3df2558a0cde206658c9f3c87efe08e6c7c2596ceb9ddd9eebd7"
+        ],
+        "status": 4,
+        "strike_usd": 45000.0,
+        "refund_xlm": [
+          4.0,
+          6.0
+        ],
+        "market_state": {
+          "asset": "BTC3",
+          "betting_close_ts": 1797520654,
+          "creator": "GCW7HYXJHY2XATQ3P2KJ3MTPKMQXWDV4Q3YVM7VMPKEEPANRDG2W6W4N",
+          "duration": 25,
+          "expiry_ts": 1797520729,
+          "id": 3,
+          "lock_deadline": 1797520714,
+          "lock_window": 60,
+          "pool_down": "60000000",
+          "pool_up": "40000000",
+          "settle_deadline": 1797520754,
+          "settle_price": "0",
+          "settle_ts": 0,
+          "settle_window": 25,
+          "status": 4,
+          "strike": "4500000000000000000",
+          "strike_locked_ts": 1797520704,
+          "strike_oracle_ts": 1797520659,
+          "total_paid_out": "100000000"
+        }
       }
-    }
+    ],
+    "final_lab_contract_balance_stroops": 0
   },
   "calibration": {
     "window_start": "2026-12-17T09:35:44.816256Z",

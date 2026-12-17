@@ -8,7 +8,13 @@ import {
   scValToNative,
   xdr,
 } from "@stellar/stellar-sdk";
-import type { OnChainMarket, OnChainPosition, MarketStatus } from "./marketMath";
+import type {
+  OnChainAmmMarket,
+  OnChainAmmPosition,
+  OnChainMarket,
+  OnChainPosition,
+  MarketStatus,
+} from "./marketMath";
 
 export interface OnChainSourceReport {
   id: string;
@@ -143,10 +149,12 @@ async function simulateContractCall(
   });
 }
 
+export type GuardedAsset = "BTC" | "ETH" | "XLM";
+
 export async function fetchInspectPrice(
   contractId: string,
   sourceAddress: string,
-  asset: "BTC" | "XLM",
+  asset: GuardedAsset,
 ): Promise<OnChainGuardReport> {
   const raw = (await simulateContractCall(contractId, sourceAddress, "inspect_price", [
     xdr.ScVal.scvSymbol(asset),
@@ -157,7 +165,7 @@ export async function fetchInspectPrice(
 export async function fetchInspectPriceSince(
   contractId: string,
   sourceAddress: string,
-  asset: "BTC" | "XLM",
+  asset: GuardedAsset,
   minTs: number,
 ): Promise<OnChainGuardReport> {
   const raw = (await simulateContractCall(contractId, sourceAddress, "inspect_price_since", [
@@ -165,6 +173,52 @@ export async function fetchInspectPriceSince(
     xdr.ScVal.scvU64(xdr.Uint64.fromString(String(Math.max(0, Math.floor(minTs))))),
   ])) as Record<string, unknown>;
   return mapGuardReport(asset, raw);
+}
+
+export async function fetchReflectorSpot(
+  reflectorContractId: string,
+  sourceAddress: string,
+  symbol: string,
+): Promise<Sep40Quote | null> {
+  return fetchSep40LastPrice(reflectorContractId, sourceAddress, {
+    kind: "Other",
+    symbol,
+  });
+}
+
+export async function fetchReflectorHistory(
+  reflectorContractId: string,
+  sourceAddress: string,
+  symbol: string,
+  records = 20,
+): Promise<Sep40Quote[]> {
+  const clamped = Math.max(1, Math.min(20, Math.floor(records)));
+  const arg = xdr.ScVal.scvVec([
+    xdr.ScVal.scvSymbol("Other"),
+    xdr.ScVal.scvSymbol(symbol),
+  ]);
+  const raw = await simulateContractCall(reflectorContractId, sourceAddress, "prices", [
+    arg,
+    xdr.ScVal.scvU32(clamped),
+  ]);
+  if (!Array.isArray(raw)) return [];
+  const quotes: Sep40Quote[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const rec = item as Record<string, unknown>;
+    const price14 = toBigInt(rec.price);
+    const priceUsd = Number(price14) / 1e14;
+    const timestamp = toNum(rec.timestamp);
+    if (priceUsd > 0 && Number.isFinite(priceUsd) && timestamp > 0) {
+      quotes.push({
+        price_14: price14,
+        priceUsd,
+        timestamp,
+      });
+    }
+  }
+  quotes.sort((a, b) => a.timestamp - b.timestamp);
+  return quotes;
 }
 
 export async function fetchSep40LastPrice(
@@ -219,11 +273,17 @@ export async function fetchMarket(
     id: toNum(raw.id || marketId),
     creator: String(raw.creator ?? ""),
     asset: String(raw.asset ?? "BTC"),
+    betting_close_ts: toNum(raw.betting_close_ts),
+    duration: toNum(raw.duration),
+    lock_window: toNum(raw.lock_window),
+    settle_window: toNum(raw.settle_window),
+    lock_deadline: toNum(raw.lock_deadline),
     strike_14: strike14,
     strikeUsd: Number(strike14) / 1e14,
-    betting_close_ts: toNum(raw.betting_close_ts),
+    strike_locked_ts: toNum(raw.strike_locked_ts),
+    strike_oracle_ts: toNum(raw.strike_oracle_ts),
     expiry_ts: toNum(raw.expiry_ts),
-    settlement_window: toNum(raw.settlement_window),
+    settle_deadline: toNum(raw.settle_deadline),
     status: toNum(raw.status) as MarketStatus,
     pool_up_1e7: poolUp1e7,
     pool_down_1e7: poolDown1e7,
@@ -232,7 +292,6 @@ export async function fetchMarket(
     settle_price_14: settle14,
     settlePriceUsd: Number(settle14) / 1e14,
     settle_ts: toNum(raw.settle_ts),
-    claimed_winning_stake_1e7: toBigInt(raw.claimed_winning_stake),
     total_paid_out_1e7: toBigInt(raw.total_paid_out),
   };
 }
@@ -257,6 +316,94 @@ export async function fetchMarketPosition(
     downXlm: Number(down) / 1e7,
     claimed: Boolean(raw.claimed),
   };
+}
+
+export async function fetchAmmMarketCount(contractId: string, sourceAddress: string): Promise<number> {
+  return fetchMarketCount(contractId, sourceAddress);
+}
+
+export async function fetchAmmMarket(
+  contractId: string,
+  sourceAddress: string,
+  marketId: number,
+): Promise<OnChainAmmMarket> {
+  const raw = (await simulateContractCall(contractId, sourceAddress, "get_market", [
+    xdr.ScVal.scvU32(marketId),
+  ])) as Record<string, unknown>;
+
+  const strike14 = toBigInt(raw.strike);
+  const resUp1e7 = toBigInt(raw.reserve_up);
+  const resDown1e7 = toBigInt(raw.reserve_down);
+  const totalLp1e7 = toBigInt(raw.total_lp_shares);
+  const collateral1e7 = toBigInt(raw.collateral_xlm);
+  const accFees1e7 = toBigInt(raw.accumulated_fees_xlm);
+  const vol1e7 = toBigInt(raw.volume_xlm);
+  const settle14 = toBigInt(raw.settle_price);
+
+  return {
+    id: toNum(raw.id || marketId),
+    creator: String(raw.creator ?? ""),
+    asset: String(raw.asset ?? "BTC"),
+    strike_14: strike14,
+    strikeUsd: Number(strike14) / 1e14,
+    betting_close_ts: toNum(raw.betting_close_ts),
+    expiry_ts: toNum(raw.expiry_ts),
+    settlement_window: toNum(raw.settlement_window),
+    status: toNum(raw.status) as MarketStatus,
+    reserve_up_1e7: resUp1e7,
+    reserve_down_1e7: resDown1e7,
+    reserveUpXlm: Number(resUp1e7) / 1e7,
+    reserveDownXlm: Number(resDown1e7) / 1e7,
+    total_lp_shares_1e7: totalLp1e7,
+    totalLpSharesXlm: Number(totalLp1e7) / 1e7,
+    collateral_xlm_1e7: collateral1e7,
+    collateralXlm: Number(collateral1e7) / 1e7,
+    acc_fee_per_lp: toBigInt(raw.acc_fee_per_lp),
+    accumulated_fees_xlm_1e7: accFees1e7,
+    accumulatedFeesXlm: Number(accFees1e7) / 1e7,
+    volume_xlm_1e7: vol1e7,
+    volumeXlm: Number(vol1e7) / 1e7,
+    settle_price_14: settle14,
+    settlePriceUsd: Number(settle14) / 1e14,
+    settle_ts: toNum(raw.settle_ts),
+  };
+}
+
+export async function fetchAmmPosition(
+  contractId: string,
+  sourceAddress: string,
+  marketId: number,
+  userAddress: string,
+): Promise<OnChainAmmPosition> {
+  const raw = (await simulateContractCall(contractId, sourceAddress, "get_position", [
+    xdr.ScVal.scvU32(marketId),
+    new Address(userAddress).toScVal(),
+  ])) as Record<string, unknown>;
+
+  const up = toBigInt(raw.up_shares);
+  const down = toBigInt(raw.down_shares);
+  const lp = toBigInt(raw.lp_shares);
+
+  return {
+    up_shares_1e7: up,
+    down_shares_1e7: down,
+    lp_shares_1e7: lp,
+    fee_debt: toBigInt(raw.fee_debt),
+    upSharesXlm: Number(up) / 1e7,
+    downSharesXlm: Number(down) / 1e7,
+    lpSharesXlm: Number(lp) / 1e7,
+  };
+}
+
+export async function fetchXlmSacBalance(
+  xlmSacId: string,
+  sourceAddress: string,
+  userAddress: string,
+): Promise<number> {
+  const raw = await simulateContractCall(xlmSacId, sourceAddress, "balance", [
+    new Address(userAddress).toScVal(),
+  ]);
+  return Number(toBigInt(raw)) / 1e7;
 }
 
 export async function buildAndSubmitContractTx(params: {

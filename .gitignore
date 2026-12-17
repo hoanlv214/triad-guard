@@ -8,10 +8,12 @@ node_modules/
 dist/
 build/
 .vite/
+.vercel/
 *.tsbuildinfo
 
 # Secrets & local testnet keypairs
 .env
+.env*
 .env.local
 .env.*.local
 *.secret
@@ -20,7 +22,7 @@ build/
 # Live telemetry & temporary data
 data/*.jsonl
 data/*.tmp
-**/test_snapshots/test/prop_*.json
+**/test_snapshots/
 
 # Python & OS / Editor
 __pycache__/

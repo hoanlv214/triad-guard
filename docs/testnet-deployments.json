@@ -14,7 +14,8 @@
       "config_txs": {
         "BTC": "5807a2658e535dcc0e7d354d6ae4367df6f838c233bf2bab6d99c10324557e09",
         "XLM": "ffcee8f3615e0acb66adf6dc9d243a86908cae6cb30108793cb7b484b16c2552",
-        "XLM_ALIAS": "6ce236697fc6fa885bb2cdb4002d5859d97da7cd53648764a22d695b52e0e586"
+        "XLM_ALIAS": "6ce236697fc6fa885bb2cdb4002d5859d97da7cd53648764a22d695b52e0e586",
+        "ETH": "620caeb9cfdc80783c26d9904a461393b74f8509be68281868a4a730fce159e0"
       },
       "params": {
         "max_deviation_bps": 200,
@@ -26,6 +27,7 @@
         },
         "assets_configured": [
           "BTC",
+          "ETH",
           "XLM"
         ]
       }
@@ -90,7 +92,8 @@
       "config_txs": {
         "BTC": "5807a2658e535dcc0e7d354d6ae4367df6f838c233bf2bab6d99c10324557e09",
         "XLM": "ffcee8f3615e0acb66adf6dc9d243a86908cae6cb30108793cb7b484b16c2552",
-        "XLM_ALIAS": "6ce236697fc6fa885bb2cdb4002d5859d97da7cd53648764a22d695b52e0e586"
+        "XLM_ALIAS": "6ce236697fc6fa885bb2cdb4002d5859d97da7cd53648764a22d695b52e0e586",
+        "ETH": "620caeb9cfdc80783c26d9904a461393b74f8509be68281868a4a730fce159e0"
       },
       "params": {
         "max_deviation_bps": 200,
@@ -102,6 +105,7 @@
         },
         "assets_configured": [
           "BTC",
+          "ETH",
           "XLM"
         ]
       }
@@ -224,6 +228,44 @@
       "min_horizon": 3600,
       "settlement_window": 5400,
       "fee_bps": 0
+    },
+    "prediction_amm_live_v3": {
+      "version": "v3",
+      "contract_id": "CBZC55H6X32W4YABYFKWSJHARHAGLI2NNIF7IVJ2MSM5WNPNMIUO5W6Y",
+      "wasm_hash": "bc0af0c2a6352d9f9b9cbfe0dc943918302d33d26689093c6edc08525e825b25",
+      "upload_tx": "66e05ed0fefd068d16ce65e2196dbcf4e36ac114c5d94fcadb2a683701a735c8",
+      "deploy_tx": "7ab2a7c008118a627c365614b56a2440d7eb95011001b3742f428b456e334e79",
+      "guard": "CBFSGRWRJVW2WD2RXTUEO3G3WCKIWZ3O7Z4CJTSVRYGXT4RPCM3BGCQW",
+      "asset_token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "min_horizon": 3600,
+      "settlement_window": 5400,
+      "fee_bps": 30
+    },
+    "binary_market_live_v3": {
+      "version": "v3",
+      "contract_id": "CALU5XAAECTB5ZTHYLVUSB57D52CNTGZDNOTO333S3RKXTPPTIZIGJRV",
+      "wasm_hash": "2f94307f72b206858e8ecd36b8826e82498d993529fcf777e7d6ade7b3676480",
+      "upload_tx": "5969d26e5889558b22fac85d6f2dc890e76c53be54bf2cd265eb2d7a3f5fed93",
+      "deploy_tx": "c8756c40c10057614b0eaf39579762286897e6f8306563f5a1d577d0cfcbff26",
+      "guard": "CBFSGRWRJVW2WD2RXTUEO3G3WCKIWZ3O7Z4CJTSVRYGXT4RPCM3BGCQW",
+      "asset_token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "default_duration": 3600,
+      "default_lock_window": 2400,
+      "default_settle_window": 2400,
+      "fee_bps": 0
+    },
+    "binary_market_lab_v3": {
+      "version": "v3",
+      "contract_id": "CCGOYDDGDG4FFA34DQWAPCOLBM2RGIX77RZPC3ZSSITG7DZUFYVFE67B",
+      "wasm_hash": "2f94307f72b206858e8ecd36b8826e82498d993529fcf777e7d6ade7b3676480",
+      "upload_tx": null,
+      "deploy_tx": "4296c07de841b2146f4c3fff6f09a204be803a9a13830848790befd75c3c5ce7",
+      "guard": "CCJLLXH4URIN53KWR3B5XCDRLXUHJLA5YKEMAC4XWRK6WLLK4NGOALKZ",
+      "asset_token": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+      "default_duration": 30,
+      "default_lock_window": 90,
+      "default_settle_window": 90,
+      "fee_bps": 0
     }
   },
   "upstream_oracles": {
@@ -232,8 +274,22 @@
     "redstone_adapter": "CBIHT4HVRIT5OMVLSXZ44J2ZAXYBDDGOSCN3LTN2DOC6SWHDS5IP6BK3",
     "chainlink_proxy": "CBUF6IADAWPWIDWRTHJNINKXHG2UTIQ6TU2F2HRAXWAI7OT3KJPKK6O4",
     "chainlink_btc_data_id": "01a0b4d920000332000000000000000000000000000000000000000000000000",
-    "chainlink_xlm_data_id": "017be2f55a000332000000000000000000000000000000000000000000000000"
+    "chainlink_xlm_data_id": "017be2f55a000332000000000000000000000000000000000000000000000000",
+    "redstone_eth_feed": "CBCT7A5D5SBYUNXYD223N7ODZGENYJPEK32XNVWM3DJ4YFIWQGZUHWIM",
+    "chainlink_eth_data_id": "01d585327c000332000000000000000000000000000000000000000000000000"
   },
   "liquidator_alias": "lab_liq",
-  "liquidator_address": "GCSBPOXKIBZHFNJAZJ3XM4X2RH2IFUOBX2Y4URGMIRN4WSV2FDFKKAIQ"
+  "liquidator_address": "GCSBPOXKIBZHFNJAZJ3XM4X2RH2IFUOBX2Y4URGMIRN4WSV2FDFKKAIQ",
+  "sol_oracle_audit": {
+    "asset": "SOL",
+    "reflector_live": true,
+    "reflector_price_usd": 57.08823303966309,
+    "reflector_timestamp": 1797513600,
+    "redstone_testnet": false,
+    "chainlink_testnet": false,
+    "eligible_sources": 1,
+    "required_min_sources": 2,
+    "guard_decision": "FailClosed_MinSources2",
+    "note": "Reflector publishes SOL/USD on Stellar Testnet, but neither RedStone Adapter nor Chainlink Testnet proxy lists SOL/USD; TriadGuard blocks single-oracle markets."
+  }
 }

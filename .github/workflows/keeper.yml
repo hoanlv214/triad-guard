@@ -1,0 +1,58 @@
+name: Testnet Binary Market Keeper
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: testnet-keeper
+  cancel-in-progress: false
+
+jobs:
+  run-keeper:
+    name: Poll BinaryMarket v3 & Hourly Schedule
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check Testnet Keeper Secret
+        id: check_secret
+        env:
+          STELLAR_KEEPER_SECRET: ${{ secrets.STELLAR_KEEPER_SECRET }}
+        run: |
+          if [ -z "$STELLAR_KEEPER_SECRET" ]; then
+            echo "STELLAR_KEEPER_SECRET secret not configured; skipping."
+            echo "has_secret=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "has_secret=true" >> "$GITHUB_OUTPUT"
+
+      - name: Install Stellar CLI v30.1.0
+        if: steps.check_secret.outputs.has_secret == 'true'
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL "https://github.com/stellar/stellar-cli/releases/download/v30.1.0/stellar-cli-30.1.0-x86_64-unknown-linux-gnu.tar.gz" -o /tmp/stellar-cli.tar.gz
+          tar -xzf /tmp/stellar-cli.tar.gz -C /tmp
+          find /tmp -maxdepth 3 -type f -name stellar -exec mv {} "$HOME/.local/bin/stellar" \;
+          chmod +x "$HOME/.local/bin/stellar"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Configure Ephemeral Keeper Identity & Run Single Cycle
+        if: steps.check_secret.outputs.has_secret == 'true'
+        env:
+          STELLAR_KEEPER_SECRET: ${{ secrets.STELLAR_KEEPER_SECRET }}
+        run: |
+          mkdir -p "$HOME/.config/stellar"
+          printf '[settings]\ndotenv_parent_resolution = false\n' > "$HOME/.config/stellar/config.toml"
+          printf '%s\n' "$STELLAR_KEEPER_SECRET" | stellar keys add keeper --secret-key
+          python3 scripts/binary_market_keeper.py \
+            --contract CALU5XAAECTB5ZTHYLVUSB57D52CNTGZDNOTO333S3RKXTPPTIZIGJRV \
+            --source keeper \
+            --once \
+            --auto-schedule-hourly \
+            --lookahead-hours 2

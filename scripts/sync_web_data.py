@@ -7,6 +7,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 DEPLOYMENTS_PATH = ROOT / "docs" / "testnet-deployments.json"
 ATTACKS_V2_PATH = ROOT / "docs" / "attack-results-v2.json"
 MARKETS_V2_PATH = ROOT / "docs" / "market-results-v2.json"
+MARKETS_V3_PATH = ROOT / "docs" / "market-results-v3.json"
 CALIBRATION_PATH = ROOT / "docs" / "calibration.json"
 TELEMETRY_JSONL_PATH = ROOT / "data" / "oracle_telemetry.jsonl"
 
@@ -67,13 +68,23 @@ def compact_telemetry_records(jsonl_path: pathlib.Path, limit: int = 500) -> lis
 def main() -> int:
     deployments = json.loads(DEPLOYMENTS_PATH.read_text(encoding="utf-8"))
     attacks_v2 = json.loads(ATTACKS_V2_PATH.read_text(encoding="utf-8"))
-    markets_v2 = json.loads(MARKETS_V2_PATH.read_text(encoding="utf-8"))
+    markets_v2 = (
+        json.loads(MARKETS_V2_PATH.read_text(encoding="utf-8"))
+        if MARKETS_V2_PATH.exists()
+        else None
+    )
+    markets_v3 = (
+        json.loads(MARKETS_V3_PATH.read_text(encoding="utf-8"))
+        if MARKETS_V3_PATH.exists()
+        else None
+    )
     calibration = json.loads(CALIBRATION_PATH.read_text(encoding="utf-8"))
 
     bundle = {
         "deployments": deployments,
         "attacks_v2": attacks_v2,
         "markets_v2": markets_v2,
+        "markets_v3": markets_v3,
         "calibration": calibration,
     }
     WEB_TESTNET_JSON.parent.mkdir(parents=True, exist_ok=True)

@@ -10,8 +10,10 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@creit.tech/stellar-wallets-kit": "^2.8.0",
     "@stellar/freighter-api": "^6.0.1",
     "@stellar/stellar-sdk": "17.5.0",
+    "@stellar/varial-sdk": "^7.0.0",
     "lucide-react": "^0.468.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

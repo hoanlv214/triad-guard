@@ -45,31 +45,31 @@ interface Props {
 const CATEGORY_MAP: Record<string, { label: string; cls: string }> = {
   S1: {
     label: "Dollar Loss Prevented",
-    cls: "bg-[#00E599]/15 text-[#00E599] border-[#00E599]/30",
+    cls: "bg-[#ACF47D]/12 text-[#ACF47D] border-[#ACF47D]/30",
   },
   S2: {
     label: "Dollar Loss Prevented",
-    cls: "bg-[#00E599]/15 text-[#00E599] border-[#00E599]/30",
+    cls: "bg-[#ACF47D]/12 text-[#ACF47D] border-[#ACF47D]/30",
   },
   S3: {
     label: "Pool Cap Prevented",
-    cls: "bg-[#00E599]/15 text-[#00E599] border-[#00E599]/30",
+    cls: "bg-[#ACF47D]/12 text-[#ACF47D] border-[#ACF47D]/30",
   },
   S4: {
     label: "Liveness Benefit",
-    cls: "bg-sky-500/15 text-sky-300 border-sky-400/30",
+    cls: "bg-[#00BEF0]/12 text-[#00BEF0] border-[#00BEF0]/30",
   },
   S5: {
     label: "Stale Acceptance + Exit",
-    cls: "bg-sky-500/15 text-sky-300 border-sky-400/30",
+    cls: "bg-[#00BEF0]/12 text-[#00BEF0] border-[#00BEF0]/30",
   },
   S6: {
     label: "Documented Limit",
-    cls: "bg-amber-500/15 text-amber-300 border-amber-400/30",
+    cls: "bg-amber-500/12 text-amber-300 border-amber-400/30",
   },
   S7: {
     label: "Fail-Closed 2-Source",
-    cls: "bg-[#00E599]/15 text-[#00E599] border-[#00E599]/30",
+    cls: "bg-[#ACF47D]/12 text-[#ACF47D] border-[#ACF47D]/30",
   },
 };
 
@@ -254,32 +254,32 @@ export const AttackArenaTab: React.FC<Props> = ({
   return (
     <div className="space-y-6">
       {/* Honest Disclosure Banner */}
-      <div className="rounded-2xl border border-amber-400/20 bg-amber-500/5 p-4 text-xs text-amber-100/90">
+      <div className="rounded-2xl border border-amber-400/25 bg-amber-500/[0.06] p-4 text-xs text-amber-100/90">
         <div className="flex flex-wrap items-center gap-2 font-semibold text-amber-300">
           <Info className="h-4 w-4" /> Real-XLM Collateral Vault Disclosures (v2 On-Chain Proofs)
         </div>
-        <p className="mt-1.5 leading-relaxed text-slate-300">
-          <strong className="text-white">Collateral vs. Debt:</strong> Each scenario deposits <strong className="text-sky-300">1,000 real Testnet XLM</strong> (<span className="font-mono">XLM SAC</span>) into the vault and borrows <span className="font-mono text-amber-300">mUSD</span> (an admin-minted mock SEP-41 token fixed at $1). <strong className="text-white">Damage definition:</strong> Excess borrow above true-price 60% LTV limit (<span className="font-mono">borrowed − max_borrow(true_price)</span>); S3 max loss equals seeded pool liquidity (<span className="font-mono">50,000 mUSD</span>), S4 demonstrates liveness, S5 proves oracle-free <span className="font-mono">repay</span> + <span className="font-mono">withdraw</span>, and S6 documents the honest 2-of-3 collusion limit.
+        <p className="mt-1 leading-relaxed text-[#CBD5E1]">
+          <strong className="text-white">Testnet Lab:</strong> Uses real Testnet <span className="font-mono">XLM</span> collateral + mock <span className="font-mono text-amber-300">mUSD</span> debt (60% LTV) to compare a single-oracle vault vs. TriadGuard across 7 live attacks.
         </p>
       </div>
 
       {/* Verified On-Chain Testnet Table (S1-S7) */}
-      <div className="glass-card rounded-2xl p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] pb-4">
+      <div className="terminal-panel rounded-2xl p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] pb-4">
           <div>
             <h3 className="text-base font-bold text-white">
-              Verified Stellar Testnet Real-XLM Proofs (S1–S7)
+              Verified Attack Tests on Stellar Testnet (S1–S7)
             </h3>
-            <p className="text-xs text-slate-400">
-              Executed via isolated accounts (<code className="font-mono text-slate-300">lab_s1</code>..<code className="font-mono text-slate-300">lab_s7</code>) against <code className="font-mono text-slate-300">lending_vault</code> v2
+            <p className="text-xs text-[#909AA4]">
+              Side-by-side results: unprotected single-oracle vault vs. TriadGuard vault
             </p>
           </div>
-          <div className="flex flex-wrap gap-2 text-[11px] font-mono">
+          <div className="flex flex-wrap gap-2 font-mono text-[11px]">
             <a
               href={stellarExpertContractUrl(vaultLiveId)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 rounded-lg border border-sky-400/25 bg-sky-500/10 px-2.5 py-1 text-sky-300"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#00BEF0]/30 bg-[#00BEF0]/12 px-2.5 py-1 text-[#00BEF0] hover:bg-[#00BEF0]/20 transition"
             >
               vault_live_v2 <ExternalLink className="h-3 w-3" />
             </a>
@@ -287,7 +287,7 @@ export const AttackArenaTab: React.FC<Props> = ({
               href={stellarExpertContractUrl(vaultUnprotectedId)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 rounded-lg border border-[#FF4D6A]/25 bg-[#FF4D6A]/10 px-2.5 py-1 text-[#FF6B84]"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#FF4D6A]/30 bg-[#FF4D6A]/12 px-2.5 py-1 text-[#FF6B84] hover:bg-[#FF4D6A]/20 transition"
             >
               Unprotected v2 <ExternalLink className="h-3 w-3" />
             </a>
@@ -295,7 +295,7 @@ export const AttackArenaTab: React.FC<Props> = ({
               href={stellarExpertContractUrl(vaultGuardedId)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 rounded-lg border border-[#00E599]/25 bg-[#00E599]/10 px-2.5 py-1 text-[#00E599]"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#ACF47D]/30 bg-[#ACF47D]/12 px-2.5 py-1 text-[#ACF47D] hover:bg-[#ACF47D]/20 transition"
             >
               Guarded v2 <ExternalLink className="h-3 w-3" />
             </a>
@@ -303,7 +303,7 @@ export const AttackArenaTab: React.FC<Props> = ({
               href={stellarExpertContractUrl(vaultGuarded2SrcId)}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#181F2E] px-2.5 py-1 text-slate-300"
+              className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-[#151C26] px-2.5 py-1 text-[#CBD5E1] hover:border-white/25 transition"
             >
               2-Src Guard ({vaultUnprotected2SrcId.slice(0, 4)} / {vaultGuarded2SrcId.slice(0, 4)})
               <ExternalLink className="h-3 w-3" />
@@ -314,7 +314,7 @@ export const AttackArenaTab: React.FC<Props> = ({
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-white/[0.08] text-[11px] uppercase tracking-wider text-slate-400">
+              <tr className="border-b border-white/[0.08] text-[11px] uppercase tracking-wider text-[#64707D]">
                 <th className="py-2.5 pr-3">ID &amp; Scenario</th>
                 <th className="py-2.5 pr-3">Category</th>
                 <th className="py-2.5 pr-3">Unprotected Vault</th>
@@ -322,23 +322,23 @@ export const AttackArenaTab: React.FC<Props> = ({
                 <th className="py-2.5 text-right">Reject Codes</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.06]">
+            <tbody className="divide-y divide-white/[0.05]">
               {verifiedScenarios.map((sc) => {
                 const cat = CATEGORY_MAP[sc.id] ?? CATEGORY_MAP.S1;
                 return (
                   <tr key={sc.id} className="hover:bg-white/[0.02]">
                     <td className="py-3 pr-3 align-top">
                       <div className="font-semibold text-white">
-                        <span className="font-mono text-sky-400 mr-1.5">{sc.id}</span>
+                        <span className="mr-1.5 font-mono text-[#00BEF0]">{sc.id}</span>
                         {sc.title}
                       </div>
-                      <div className="mt-1 space-y-0.5 text-[11px] text-slate-400">
+                      <div className="mt-1 space-y-0.5 text-[11px] text-[#909AA4]">
                         <div>
-                          <span className="text-[#FF6B84] font-medium">Unprotected:</span>{" "}
+                          <span className="font-medium text-[#FF6B84]">Unprotected:</span>{" "}
                           {sc.unprotected_impact}
                         </div>
                         <div>
-                          <span className="text-[#00E599] font-medium">Guarded:</span>{" "}
+                          <span className="font-medium text-[#ACF47D]">Guarded:</span>{" "}
                           {sc.guarded_impact}
                         </div>
                       </div>
@@ -346,7 +346,7 @@ export const AttackArenaTab: React.FC<Props> = ({
 
                     <td className="py-3 pr-3 align-top">
                       <span
-                        className={`inline-block rounded-full border px-2.5 py-0.5 text-[10px] font-semibold whitespace-nowrap ${cat.cls}`}
+                        className={`inline-block whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${cat.cls}`}
                       >
                         {cat.label}
                       </span>
@@ -375,14 +375,14 @@ export const AttackArenaTab: React.FC<Props> = ({
                           target="_blank"
                           rel="noreferrer"
                           className={`inline-flex items-center gap-1 hover:underline ${
-                            sc.id === "S6" ? "text-amber-300" : "text-[#00E599]"
+                            sc.id === "S6" ? "text-amber-300" : "text-[#ACF47D]"
                           }`}
                         >
                           EXECUTED ({sc.guarded.tx.slice(0, 8)})
                           <ExternalLink className="h-3 w-3" />
                         </a>
                       ) : (
-                        <span className="text-[#00E599]">BLOCKED (Safe)</span>
+                        <span className="text-[#ACF47D]">BLOCKED (Safe)</span>
                       )}
                       {sc.extra_txs?.repay && (
                         <div className="mt-1 flex flex-wrap gap-2 text-[10px]">
@@ -390,7 +390,7 @@ export const AttackArenaTab: React.FC<Props> = ({
                             href={stellarExpertTxUrl(sc.extra_txs.repay)}
                             target="_blank"
                             rel="noreferrer"
-                            className="text-sky-400 hover:underline"
+                            className="text-[#00BEF0] hover:underline"
                           >
                             repay tx <ExternalLink className="inline h-2.5 w-2.5" />
                           </a>
@@ -399,7 +399,7 @@ export const AttackArenaTab: React.FC<Props> = ({
                               href={stellarExpertTxUrl(sc.extra_txs.withdraw)}
                               target="_blank"
                               rel="noreferrer"
-                              className="text-sky-400 hover:underline"
+                              className="text-[#00BEF0] hover:underline"
                             >
                               withdraw tx <ExternalLink className="inline h-2.5 w-2.5" />
                             </a>
@@ -408,7 +408,7 @@ export const AttackArenaTab: React.FC<Props> = ({
                       )}
                     </td>
 
-                    <td className="py-3 text-right align-top font-mono text-[11px] text-slate-300 whitespace-nowrap">
+                    <td className="whitespace-nowrap py-3 text-right align-top font-mono text-[11px] text-[#CBD5E1]">
                       {sc.inspect.reports.map((r) => `${r.id}:r${r.reason}`).join(" · ")}
                     </td>
                   </tr>
@@ -420,26 +420,27 @@ export const AttackArenaTab: React.FC<Props> = ({
       </div>
 
       {/* Interactive 2-Mode Simulator */}
-      <div className="glass-card rounded-2xl p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] pb-4">
+      <div className="terminal-panel rounded-2xl p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] pb-4">
           <div>
             <h3 className="text-base font-bold text-white">
               Interactive 2-Mode Lending Vault Attack Simulator
             </h3>
-            <p className="text-xs text-slate-400">
-              1.0 BTC Collateral · 75% LTV · 85% Liq Threshold · Safe Debt = $30,000 · Mirrors Rust <code className="font-mono text-slate-300">guard_math</code>
+            <p className="text-xs text-[#909AA4]">
+              1.0 BTC Collateral · 75% LTV · 85% Liq Threshold · Safe Debt = $30,000 · Mirrors Rust <code className="font-mono text-[#CBD5E1]">guard_math</code>
             </p>
           </div>
-          <div className="flex items-center gap-2 text-xs font-mono">
-            <span className="text-slate-400">max_deviation_bps:</span>
+          <div className="flex items-center gap-2 font-mono text-xs">
+            <span className="text-[#909AA4]">max_deviation_bps:</span>
             <input
               type="number"
               min={10}
               max={2000}
               step={10}
+              aria-label="Max deviation in basis points"
               value={maxDeviationBps}
               onChange={(e) => setMaxDeviationBps(Math.max(10, Number(e.target.value) || 200))}
-              className="w-20 rounded-lg border border-white/[0.1] bg-[#0B0E14] px-2.5 py-1 text-slate-100 tabular-nums"
+              className="w-20 rounded-lg border border-white/[0.1] bg-[#151C26] px-2.5 py-1 text-white tabular-nums"
             />
           </div>
         </div>
@@ -454,8 +455,8 @@ export const AttackArenaTab: React.FC<Props> = ({
                 activePreset === p.id
                   ? p.id === "collusion"
                     ? "border-amber-400/60 bg-amber-500/15 text-amber-200"
-                    : "border-[#00E599]/50 bg-[#00E599]/15 text-[#00E599]"
-                  : "border-white/[0.08] bg-[#0B0E14] text-slate-300 hover:border-white/20"
+                    : "border-[#ACF47D]/50 bg-[#ACF47D]/15 text-[#ACF47D]"
+                  : "border-white/[0.08] bg-[#151C26] text-[#CBD5E1] hover:border-white/20"
               }`}
             >
               {p.label}
@@ -473,16 +474,16 @@ export const AttackArenaTab: React.FC<Props> = ({
                 key={src.id}
                 className={`rounded-xl border p-4 ${
                   accepted
-                    ? "border-white/[0.08] bg-[#0B0E14]/80"
+                    ? "border-white/[0.07] bg-[#151C26]/80"
                     : "border-[#FF4D6A]/45 bg-[#FF4D6A]/5"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-white">{src.label}</span>
                   <span
-                    className={`rounded-md px-2 py-0.5 text-[10px] font-mono font-semibold ${
+                    className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold ${
                       accepted
-                        ? "bg-[#00E599]/15 text-[#00E599]"
+                        ? "bg-[#ACF47D]/15 text-[#ACF47D]"
                         : "bg-[#FF4D6A]/15 text-[#FF6B84]"
                     }`}
                   >
@@ -492,38 +493,38 @@ export const AttackArenaTab: React.FC<Props> = ({
 
                 <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
                   <label className="block">
-                    <span className="text-[11px] text-slate-400">Price (USD)</span>
+                    <span className="text-[11px] text-[#909AA4]">Price (USD)</span>
                     <input
                       type="number"
                       value={src.priceUsd}
                       onChange={(e) => updateSource(idx, { priceUsd: Number(e.target.value) })}
-                      className="mt-1 w-full rounded-lg border border-white/[0.1] bg-[#121722] px-2 py-1 font-mono text-white tabular-nums"
+                      className="mt-1 w-full rounded-lg border border-white/[0.1] bg-[#0B0E14] px-2 py-1 font-mono text-white tabular-nums"
                     />
                   </label>
                   <label className="block">
-                    <span className="text-[11px] text-slate-400">Age (s, &lt;0 future)</span>
+                    <span className="text-[11px] text-[#909AA4]">Age (s, &lt;0 future)</span>
                     <input
                       type="number"
                       value={src.ageSeconds}
                       onChange={(e) => updateSource(idx, { ageSeconds: Number(e.target.value) })}
-                      className="mt-1 w-full rounded-lg border border-white/[0.1] bg-[#121722] px-2 py-1 font-mono text-white tabular-nums"
+                      className="mt-1 w-full rounded-lg border border-white/[0.1] bg-[#0B0E14] px-2 py-1 font-mono text-white tabular-nums"
                     />
                   </label>
                   <label className="block">
-                    <span className="text-[11px] text-slate-400">Decimals (exp {src.expectedDecimals})</span>
+                    <span className="text-[11px] text-[#909AA4]">Decimals (exp {src.expectedDecimals})</span>
                     <input
                       type="number"
                       value={src.decimals}
                       onChange={(e) => updateSource(idx, { decimals: Number(e.target.value) })}
-                      className="mt-1 w-full rounded-lg border border-white/[0.1] bg-[#121722] px-2 py-1 font-mono text-white tabular-nums"
+                      className="mt-1 w-full rounded-lg border border-white/[0.1] bg-[#0B0E14] px-2 py-1 font-mono text-white tabular-nums"
                     />
                   </label>
-                  <label className="flex items-end gap-2 pb-1 text-xs text-slate-300">
+                  <label className="flex items-end gap-2 pb-1 text-xs text-[#CBD5E1] cursor-pointer">
                     <input
                       type="checkbox"
                       checked={src.panics}
                       onChange={(e) => updateSource(idx, { panics: e.target.checked })}
-                      className="rounded border-white/20 bg-[#121722]"
+                      className="rounded border-white/20 bg-[#0B0E14]"
                     />
                     Simulate Panic
                   </label>
@@ -542,22 +543,22 @@ export const AttackArenaTab: React.FC<Props> = ({
               </span>
               <span className="font-mono text-xs text-[#FF6B84]">VULNERABLE</span>
             </div>
-            <div className="mt-3 space-y-1.5 text-xs font-mono tabular-nums">
+            <div className="mt-3 space-y-1.5 font-mono text-xs tabular-nums">
               <div className="flex justify-between">
-                <span className="text-slate-400">Vault Oracle Read:</span>
+                <span className="text-[#909AA4]">Vault Oracle Read:</span>
                 <span className="text-white">
                   {comparison.unprotectedError ??
                     `$${comparison.unprotectedPriceUsd.toLocaleString("en-US", { maximumFractionDigits: 0 })}`}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Max Borrow Allowed:</span>
+                <span className="text-[#909AA4]">Max Borrow Allowed:</span>
                 <span className="text-white">
                   ${comparison.unprotectedMaxBorrowUsd.toLocaleString("en-US", { maximumFractionDigits: 0 })}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Simulated Loss:</span>
+                <span className="text-[#909AA4]">Simulated Loss:</span>
                 <span className="text-base font-bold text-[#FF6B84]">
                   ${comparison.unprotectedLossUsd.toLocaleString("en-US", { maximumFractionDigits: 0 })}
                 </span>
@@ -569,13 +570,13 @@ export const AttackArenaTab: React.FC<Props> = ({
             className={`rounded-xl border p-4 ${
               comparison.guardedLossUsd > 0
                 ? "border-amber-400/45 bg-amber-500/10"
-                : "border-[#00E599]/35 bg-[#00E599]/5"
+                : "border-[#ACF47D]/35 bg-[#ACF47D]/5"
             }`}
           >
             <div className="flex items-center justify-between">
               <span
                 className={`flex items-center gap-1.5 text-sm font-bold ${
-                  comparison.guardedLossUsd > 0 ? "text-amber-300" : "text-[#00E599]"
+                  comparison.guardedLossUsd > 0 ? "text-amber-300" : "text-[#ACF47D]"
                 }`}
               >
                 {comparison.guardedLossUsd > 0 ? (
@@ -585,14 +586,14 @@ export const AttackArenaTab: React.FC<Props> = ({
                 )}
                 TriadGuard Vault (3-Oracle Median)
               </span>
-              <span className="inline-flex items-center gap-1 font-mono text-xs text-[#00E599]">
+              <span className="inline-flex items-center gap-1 font-mono text-xs text-[#ACF47D]">
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 {comparison.guardedLossUsd > 0 ? "LIMIT (2/3)" : "PROTECTED"}
               </span>
             </div>
-            <div className="mt-3 space-y-1.5 text-xs font-mono tabular-nums">
+            <div className="mt-3 space-y-1.5 font-mono text-xs tabular-nums">
               <div className="flex justify-between">
-                <span className="text-slate-400">Guard Result:</span>
+                <span className="text-[#909AA4]">Guard Result:</span>
                 <span className="text-white">
                   {comparison.guardedPriceUsd !== null
                     ? `$${comparison.guardedPriceUsd.toLocaleString("en-US", { maximumFractionDigits: 0 })} (${guardEval.sourcesUsed}/3 sources)`
@@ -600,7 +601,7 @@ export const AttackArenaTab: React.FC<Props> = ({
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Max Borrow Allowed:</span>
+                <span className="text-[#909AA4]">Max Borrow Allowed:</span>
                 <span className="text-white">
                   {comparison.guardedMaxBorrowUsd !== null
                     ? `$${comparison.guardedMaxBorrowUsd.toLocaleString("en-US", { maximumFractionDigits: 0 })}`
@@ -608,10 +609,10 @@ export const AttackArenaTab: React.FC<Props> = ({
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Simulated Loss:</span>
+                <span className="text-[#909AA4]">Simulated Loss:</span>
                 <span
                   className={`text-base font-bold ${
-                    comparison.guardedLossUsd > 0 ? "text-amber-300" : "text-[#00E599]"
+                    comparison.guardedLossUsd > 0 ? "text-amber-300" : "text-[#ACF47D]"
                   }`}
                 >
                   ${comparison.guardedLossUsd.toLocaleString("en-US", { maximumFractionDigits: 0 })}
