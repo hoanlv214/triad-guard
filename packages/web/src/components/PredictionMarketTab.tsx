@@ -19,7 +19,7 @@ import {
   TrendingUp,
   Wallet,
 } from "lucide-react";
-import { REJECT_LABELS, RejectReason } from "../lib/guardMath";
+import { formatContractError, summarizeGuardBlocker } from "../lib/marketErrors";
 import {
   buildAssetPriceSeries,
   computePariMutuelPreview,
@@ -39,12 +39,19 @@ import {
   type OnChainPosition,
 } from "../lib/marketMath";
 import {
+  buildFinalizedChartSeries,
+  computeFinalizedRoundWindow,
   fetchLiveMarketCandles,
   type LiveCandlePoint,
   type LiveFeedResult,
   type LiveFeedSource,
 } from "../lib/livePriceFeed";
 import { classifyMarketSchedule } from "../lib/marketSchedule";
+import {
+  formatDateTimeWithZone,
+  formatHhMmWithZone,
+  type TimeZoneMode,
+} from "../lib/timeFormat";
 import {
   buildAndSubmitContractTx,
   type OnChainGuardReport,
@@ -53,6 +60,7 @@ import {
 import { AssetIcon, XlmIcon } from "./BrandIcons";
 import { MarketPriceChart, type ChartTimeframe } from "./MarketPriceChart";
 import { MarketViewSkeleton, SkeletonBlock } from "./Skeletons";
+import { TimezoneSelector } from "./TimezoneSelector";
 import type { TelemetryRecord } from "./TelemetryTab";
 
 export interface LabResultV3 {
@@ -110,6 +118,8 @@ interface Props {
   onChainHistory?: Sep40Quote[];
   xlmUsd?: number;
   onNavigateTab?: (tab: "market" | "guard" | "attacks" | "calibration") => void;
+  timeZoneMode: TimeZoneMode;
+  onChangeTimeZoneMode: (mode: TimeZoneMode) => void;
 }
 
 type TicketMode = "bet" | "lifecycle";
@@ -150,15 +160,6 @@ const PHASE_LABEL: Record<string, string> = {
   VOIDED: "Refunded",
 };
 
-const FEED_NAMES: Record<string, string> = {
-  refl: "Reflector",
-  reds: "RedStone",
-  chnl: "Chainlink",
-  a: "Feed A",
-  b: "Feed B",
-  c: "Feed C",
-};
-
 const TIMEFRAME_SEC: Record<ChartTimeframe, number> = {
   "15M": 900,
   "30M": 1800,
@@ -191,13 +192,6 @@ function CopyChip({ label, value }: { label: string; value: string }) {
   );
 }
 
-function formatUtcDateTime(ts: number): string {
-  if (!ts || !Number.isFinite(ts)) return "Pending";
-  const d = new Date(ts * 1000);
-  const iso = d.toISOString();
-  return `${iso.slice(11, 16)} UTC (${iso.slice(5, 10)})`;
-}
-
 export const PredictionMarketTab: React.FC<Props> = ({
   marketMode,
   onChangeMarketMode,
@@ -226,6 +220,9 @@ export const PredictionMarketTab: React.FC<Props> = ({
   telemetry = [],
   onChainHistory = [],
   xlmUsd,
+  onNavigateTab,
+  timeZoneMode,
+  onChangeTimeZoneMode,
 }) => {
   const [side, setSide] = useState<MarketSide>("Up");
   const [stakeInput, setStakeInput] = useState<string>("5");
@@ -235,15 +232,26 @@ export const PredictionMarketTab: React.FC<Props> = ({
   const [oddsExpanded, setOddsExpanded] = useState(false);
   const [dockTab, setDockTab] = useState<DockTab>("proofs");
   const [nowSec, setNowSec] = useState<number>(() => Math.floor(Date.now() / 1000));
-  const [liveFeed, setLiveFeed] = useState<LiveFeedResult | null>(null);
+  const [liveFeed, setLiveFeed] = useState<{
+    cacheKey: string;
+    result: LiveFeedResult;
+  } | null>(null);
   const [txBusy, setTxBusy] = useState(false);
   const [txMessage, setTxMessage] = useState<{
     kind: "ok" | "err";
     text: string;
+    detail?: string;
+    raw?: string;
     hash?: string;
   } | null>(null);
   const [cliCopied, setCliCopied] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
+
+  const formatDateTime = (ts: number) => formatDateTimeWithZone(ts, timeZoneMode);
+
+  useEffect(() => {
+    setTxMessage(null);
+  }, [selectedMarketId, marketMode]);
 
   useEffect(() => {
     const id = setInterval(() => setNowSec(Math.floor(Date.now() / 1000)), 1000);
@@ -253,21 +261,56 @@ export const PredictionMarketTab: React.FC<Props> = ({
   const activeAsset = (market?.asset ?? "BTC").toUpperCase();
   const displayAsset = activeAsset.startsWith("XLM") ? "XLM" : "BTC";
   const assetName = displayAsset === "XLM" ? "Stellar Lumens (XLM)" : "Bitcoin (BTC)";
-  const schedule = useMemo(() => (market ? classifyMarketSchedule(market) : null), [market]);
+  const schedule = useMemo(
+    () => (market ? classifyMarketSchedule(market, timeZoneMode) : null),
+    [market, timeZoneMode],
+  );
   const displayedMarkets = useMemo(
     () => (marketMode === "live" ? sortLiveMarkets(markets) : markets),
     [marketMode, markets],
   );
 
-  // Fetch live 1-minute USD market candles immediately and refresh every 15s
+  const isFinalized = Boolean(
+    market &&
+      (market.status === MarketStatus.SettledUp ||
+        market.status === MarketStatus.SettledDown ||
+        market.status === MarketStatus.Voided),
+  );
+  const historicalWindow = useMemo(
+    () =>
+      market && marketMode === "live" && isFinalized
+        ? computeFinalizedRoundWindow(market)
+        : null,
+    [market, marketMode, isFinalized],
+  );
+  const feedCacheKey =
+    isFinalized && market
+      ? `${marketMode}:${market.id}:${market.status}:${market.settle_ts}`
+      : `live:${displayAsset}`;
+
+  // Fetch historical candles once for finalized live rounds, or live 1m candles every 15s for active rounds
   useEffect(() => {
     let cancelled = false;
     const assetKey = displayAsset as "BTC" | "XLM";
 
+    if (isFinalized) {
+      if (!historicalWindow) return;
+      const loadHistorical = async () => {
+        const result = await fetchLiveMarketCandles(assetKey, historicalWindow);
+        if (!cancelled && result) {
+          setLiveFeed({ cacheKey: feedCacheKey, result });
+        }
+      };
+      void loadHistorical();
+      return () => {
+        cancelled = true;
+      };
+    }
+
     const loadCandles = async () => {
       const result = await fetchLiveMarketCandles(assetKey);
       if (!cancelled && result) {
-        setLiveFeed(result);
+        setLiveFeed({ cacheKey: feedCacheKey, result });
       }
     };
 
@@ -280,7 +323,7 @@ export const PredictionMarketTab: React.FC<Props> = ({
       cancelled = true;
       clearInterval(timer);
     };
-  }, [displayAsset]);
+  }, [displayAsset, isFinalized, historicalWindow, feedCacheKey]);
 
   const stakeXlm = useMemo(() => {
     const parsed = Number(stakeInput);
@@ -300,6 +343,25 @@ export const PredictionMarketTab: React.FC<Props> = ({
     () => (market ? deriveMarketPhase(market, nowSec) : "OPEN"),
     [market, nowSec],
   );
+
+  const liveGuardSummary = useMemo(
+    () => summarizeGuardBlocker(guardReport, "live"),
+    [guardReport],
+  );
+
+  const quorumContext: "lock" | "settle" =
+    phase === "AWAITING_SETTLE" || phase === "LOCKED" ? "settle" : "lock";
+  const quorumDeadlineTs =
+    phase === "AWAITING_SETTLE" ? (market?.settle_deadline ?? 0) : (market?.lock_deadline ?? 0);
+  const quorumDeadlineLabel =
+    quorumDeadlineTs > 0 ? formatDateTime(quorumDeadlineTs) : undefined;
+  const quorumSummary = useMemo(
+    () => summarizeGuardBlocker(quorumReadiness, quorumContext, quorumDeadlineLabel),
+    [quorumReadiness, quorumContext, quorumDeadlineLabel],
+  );
+  const isQuorumGatedPhase = phase === "AWAITING_STRIKE" || phase === "AWAITING_SETTLE";
+  const quorumBlocked = isQuorumGatedPhase && quorumReadiness !== null && !quorumReadiness.ok;
+  const quorumChecking = isQuorumGatedPhase && quorumReadiness === null && loading;
 
   const strikeUsd = market?.strikeUsd ?? 0;
   const hasStrike = strikeUsd > 0;
@@ -322,11 +384,28 @@ export const PredictionMarketTab: React.FC<Props> = ({
     chartSeries: LiveCandlePoint[];
     feedSource: LiveFeedSource;
   }>(() => {
-    const winSec = TIMEFRAME_SEC[timeframe];
-    if (liveFeed && liveFeed.points.length >= 2) {
+    const activeFeed =
+      liveFeed && liveFeed.cacheKey === feedCacheKey ? liveFeed.result : null;
+
+    if (isFinalized && market) {
+      const built = buildFinalizedChartSeries(
+        activeFeed?.points ?? [],
+        market,
+        marketMode === "lab",
+      );
       return {
-        chartSeries: slicePointsByWindow(liveFeed.points, winSec),
-        feedSource: liveFeed.source,
+        chartSeries: built.points,
+        feedSource: built.usedSynthetic
+          ? "reflector"
+          : (activeFeed?.source ?? "reflector"),
+      };
+    }
+
+    const winSec = TIMEFRAME_SEC[timeframe];
+    if (activeFeed && activeFeed.points.length >= 2) {
+      return {
+        chartSeries: slicePointsByWindow(activeFeed.points, winSec),
+        feedSource: activeFeed.source,
       };
     }
 
@@ -364,7 +443,19 @@ export const PredictionMarketTab: React.FC<Props> = ({
       })),
       feedSource: "telemetry",
     };
-  }, [liveFeed, onChainHistory, telemetry, displayAsset, guardReport, timeframe, nowSec]);
+  }, [
+    liveFeed,
+    feedCacheKey,
+    isFinalized,
+    market,
+    marketMode,
+    onChainHistory,
+    telemetry,
+    displayAsset,
+    guardReport,
+    timeframe,
+    nowSec,
+  ]);
 
   const depthBars = useMemo(() => {
     const totalBars = 36;
@@ -447,9 +538,12 @@ export const PredictionMarketTab: React.FC<Props> = ({
       });
       await onRefreshMarket();
     } catch (err) {
+      const decoded = formatContractError(err, { method: "bet" });
       setTxMessage({
         kind: "err",
-        text: err instanceof Error ? err.message : String(err),
+        text: decoded.title,
+        detail: decoded.detail,
+        raw: decoded.raw,
       });
     } finally {
       setTxBusy(false);
@@ -485,9 +579,16 @@ export const PredictionMarketTab: React.FC<Props> = ({
       });
       await onRefreshMarket();
     } catch (err) {
+      const decoded = formatContractError(err, {
+        method,
+        quorumReport: quorumReadiness,
+        deadlineLabel: quorumDeadlineLabel,
+      });
       setTxMessage({
         kind: "err",
-        text: err instanceof Error ? err.message : String(err),
+        text: decoded.title,
+        detail: decoded.detail,
+        raw: decoded.raw,
       });
     } finally {
       setTxBusy(false);
@@ -583,8 +684,7 @@ export const PredictionMarketTab: React.FC<Props> = ({
             const meta = marketMetaById[m.id];
             const pool = m.poolUpXlm + m.poolDownXlm;
             const pillAsset = m.asset.startsWith("XLM") ? "XLM" : "BTC";
-            const dClose = new Date(m.betting_close_ts * 1000);
-            const closeHhMm = `${String(dClose.getUTCHours()).padStart(2, "0")}:${String(dClose.getUTCMinutes()).padStart(2, "0")} UTC`;
+            const closeHhMm = formatHhMmWithZone(m.betting_close_ts, timeZoneMode);
             const pillTitle =
               marketMode === "live"
                 ? `${pillAsset} ${closeHhMm}`
@@ -663,6 +763,12 @@ export const PredictionMarketTab: React.FC<Props> = ({
               </div>
 
               <div className="flex items-center gap-1.5 shrink-0">
+                <TimezoneSelector
+                  value={timeZoneMode}
+                  onChange={onChangeTimeZoneMode}
+                  nowSec={nowSec}
+                />
+
                 <div
                   role="group"
                   aria-label="Odds display unit"
@@ -739,7 +845,7 @@ export const PredictionMarketTab: React.FC<Props> = ({
                     {formatUsd(strikeUsd, activeAsset)}
                   </div>
                   <div className="text-xs text-[#8EA2AA]">
-                    Locked {formatUtcDateTime(market?.strike_locked_ts ?? 0)}
+                    Locked {formatDateTime(market?.strike_locked_ts ?? 0)}
                   </div>
                 </>
               ) : (
@@ -749,7 +855,7 @@ export const PredictionMarketTab: React.FC<Props> = ({
                     <span>Set at close</span>
                   </div>
                   <div className="text-xs text-[#8EA2AA]">
-                    Locks after {formatUtcDateTime(market?.betting_close_ts ?? 0)}
+                    Locks after {formatDateTime(market?.betting_close_ts ?? 0)}
                   </div>
                 </>
               )}
@@ -763,6 +869,10 @@ export const PredictionMarketTab: React.FC<Props> = ({
                 {compareUsd > 0 ? (
                   <span className="font-mono text-xl font-bold text-[#EEF6F7] tabular-nums">
                     {formatUsd(compareUsd, displayAsset)}
+                  </span>
+                ) : guardReport && !guardReport.ok ? (
+                  <span className="font-mono text-base font-bold text-[#FF6B84]">
+                    Paused
                   </span>
                 ) : loading ? (
                   <SkeletonBlock className="h-7 w-28" />
@@ -781,7 +891,15 @@ export const PredictionMarketTab: React.FC<Props> = ({
                 )}
               </div>
               <div className="text-xs text-[#8EA2AA]">
-                {settledUsd > 0 ? "Settled via 3 oracles" : "3-oracle median"}
+                {settledUsd > 0
+                  ? "Settled via 3 oracles"
+                  : spotUsd > 0
+                    ? "3-oracle median"
+                    : guardReport && !guardReport.ok
+                      ? liveGuardSummary.state === "paused_deviation"
+                        ? "Spread > ±2% · fail-closed"
+                        : `${liveGuardSummary.readyCount}/${liveGuardSummary.totalCount} fresh · need ≥2 oracles`
+                      : "Syncing 3-oracle median..."}
               </div>
             </div>
 
@@ -793,11 +911,24 @@ export const PredictionMarketTab: React.FC<Props> = ({
                 <span className="text-[#EEF6F7]">{totalPool.toFixed(2)} XLM</span>
                 {guardReport?.ok ? (
                   <span className="inline-flex items-center gap-1 rounded bg-[#ACF47D]/12 px-1.5 py-0.5 text-[11px] text-[#ACF47D]">
-                    <ShieldCheck className="h-3.5 w-3.5" /> {guardReport.sources_used}/3
+                    <ShieldCheck className="h-3.5 w-3.5" /> {guardReport.sources_used}/{liveGuardSummary.totalCount}
                   </span>
+                ) : guardReport ? (
+                  <button
+                    type="button"
+                    onClick={() => onNavigateTab?.("guard")}
+                    title={liveGuardSummary.detail}
+                    className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] transition ${
+                      liveGuardSummary.state === "paused_deviation"
+                        ? "bg-[#FF4D6A]/15 text-[#FF6B84] hover:bg-[#FF4D6A]/25"
+                        : "bg-amber-500/15 text-amber-300 hover:bg-amber-500/25"
+                    }`}
+                  >
+                    <ShieldAlert className="h-3.5 w-3.5" /> {liveGuardSummary.shortBadge}
+                  </button>
                 ) : (
-                  <span className="inline-flex items-center gap-1 rounded bg-[#FF4D6A]/12 px-1.5 py-0.5 text-[11px] text-[#FF6B84]">
-                    <ShieldAlert className="h-3.5 w-3.5" /> Checking
+                  <span className="inline-flex items-center gap-1 rounded bg-white/[0.06] px-1.5 py-0.5 text-[11px] text-[#8EA2AA]">
+                    <Clock className="h-3.5 w-3.5" /> Checking
                   </span>
                 )}
               </div>
@@ -822,6 +953,10 @@ export const PredictionMarketTab: React.FC<Props> = ({
             onTimeframeChange={setTimeframe}
             bettingCloseTs={market?.betting_close_ts}
             expiryTs={market?.expiry_ts}
+            isFinalized={isFinalized}
+            settlePriceUsd={settledUsd}
+            settleTs={market?.settle_ts}
+            timeZoneMode={timeZoneMode}
           />
 
           {/* Side Quick Buttons */}
@@ -894,60 +1029,55 @@ export const PredictionMarketTab: React.FC<Props> = ({
               </div>
             </div>
 
-            {quorumReadiness && (
-              <div className="border-t border-white/[0.07] pt-3.5">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="font-medium text-[#F4F7FA]">Oracle Price Check</span>
-                  <span
-                    className={`font-mono text-[11px] font-semibold ${
-                      quorumReadiness.ok ? "text-[#ACF47D]" : "text-amber-300"
-                    }`}
-                  >
-                    {quorumReadiness.ok
-                      ? `Ready (${quorumReadiness.sources_used}/3 feeds)`
-                      : "Waiting for fresh prices"}
-                  </span>
-                </div>
+            {(market.status === MarketStatus.Open || market.status === MarketStatus.Locked) &&
+              quorumReadiness && (
+                <div className="border-t border-white/[0.07] pt-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-medium text-[#F4F7FA]">Oracle Price Check</span>
+                    <span
+                      className={`font-mono text-[11px] font-semibold ${
+                        quorumReadiness.ok ? "text-[#ACF47D]" : "text-amber-300"
+                      }`}
+                    >
+                      {quorumReadiness.ok
+                        ? `Ready (${quorumReadiness.sources_used}/${quorumSummary.totalCount} feeds)`
+                        : `${quorumSummary.readyCount}/${quorumSummary.totalCount} fresh · need ≥2 after ${formatDateTime(
+                            market.status === MarketStatus.Open
+                              ? market.betting_close_ts
+                              : market.expiry_ts,
+                          )}`}
+                    </span>
+                  </div>
 
-                <div className="mt-2.5 grid gap-2 sm:grid-cols-3">
-                  {quorumReadiness.reports.map((r) => {
-                    const ok = r.reason === RejectReason.Accepted;
-                    const isPre = r.reason === RejectReason.PreMinTimestamp;
-                    const reasonDesc = REJECT_LABELS[r.reason as RejectReason] ?? `Code #${r.reason}`;
-                    return (
+                  <div className="mt-2.5 grid gap-2 sm:grid-cols-3">
+                    {quorumSummary.perSource.map((src) => (
                       <div
-                        key={r.id}
-                        title={`${FEED_NAMES[r.id] ?? r.id}: ${reasonDesc}`}
-                        className={`flex items-center justify-between rounded-xl border px-3 py-2 text-xs ${
-                          ok
+                        key={src.id}
+                        title={`${src.name}: ${src.statusText}`}
+                        className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs ${
+                          src.ok
                             ? "border-[#ACF47D]/30 bg-[#ACF47D]/10 text-[#ACF47D]"
-                            : isPre
+                            : src.isWaiting
                               ? "border-amber-400/25 bg-amber-500/[0.06] text-amber-200"
                               : "border-[#FF4D6A]/30 bg-[#FF4D6A]/10 text-[#FF6B84]"
                         }`}
                       >
-                        <span className="font-semibold">{FEED_NAMES[r.id] ?? r.id}</span>
+                        <span className="font-semibold">{src.name}</span>
                         <span className="inline-flex items-center gap-1 font-mono text-[11px]">
-                          {ok ? (
-                            <>
-                              <CheckCircle2 className="h-3.5 w-3.5" /> Ready
-                            </>
-                          ) : isPre ? (
-                            <>
-                              <Clock className="h-3.5 w-3.5" /> Waiting
-                            </>
+                          {src.ok ? (
+                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                          ) : src.isWaiting ? (
+                            <Clock className="h-3.5 w-3.5 shrink-0" />
                           ) : (
-                            <>
-                              <ShieldAlert className="h-3.5 w-3.5" /> Excluded
-                            </>
+                            <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
                           )}
+                          <span>{src.statusText}</span>
                         </span>
                       </div>
-                    );
-                  })}
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
           </section>
 
           {/* How it works: open step row on canvas */}
@@ -982,18 +1112,24 @@ export const PredictionMarketTab: React.FC<Props> = ({
                 <div className="mt-3 space-y-2.5 border-t border-white/[0.06] pt-3 text-[#909AA4]">
                   <div className="flex flex-wrap justify-between gap-2">
                     <span>Betting closes</span>
-                    <span className="font-mono text-white">{formatUtcDateTime(market.betting_close_ts)}</span>
+                    <span className="font-mono text-white">{formatDateTime(market.betting_close_ts)}</span>
                   </div>
                   <div className="flex flex-wrap justify-between gap-2">
                     <span>Target lock deadline</span>
-                    <span className="font-mono text-white">{formatUtcDateTime(market.lock_deadline)}</span>
+                    <span className="font-mono text-white">{formatDateTime(market.lock_deadline)}</span>
                   </div>
                   <div className="flex flex-wrap justify-between gap-2">
                     <span>Round end time</span>
                     <span className="font-mono text-white">
-                      {market.expiry_ts > 0 ? formatUtcDateTime(market.expiry_ts) : "1 hour after Target locks"}
+                      {market.expiry_ts > 0 ? formatDateTime(market.expiry_ts) : "1 hour after Target locks"}
                     </span>
                   </div>
+                  {market.settle_ts > 0 && (
+                    <div className="flex flex-wrap justify-between gap-2">
+                      <span>Settled at</span>
+                      <span className="font-mono text-white">{formatDateTime(market.settle_ts)}</span>
+                    </div>
+                  )}
                   <p className="pt-1 text-[11px] leading-relaxed text-[#64707D]">
                     Payouts round down to the nearest stroop; ties or one-sided pools trigger a full 100% refund.
                   </p>
@@ -1209,20 +1345,124 @@ export const PredictionMarketTab: React.FC<Props> = ({
                   )}
                 </div>
 
+                {isQuorumGatedPhase && (
+                  quorumReadiness === null ? (
+                    <div className="flex items-center gap-2 rounded-xl border border-white/[0.08] bg-[#151C26]/70 px-3 py-2.5 text-[11px] text-[#909AA4]">
+                      <Clock className="h-3.5 w-3.5 shrink-0 text-[#00BEF0]" />
+                      <span>Checking 3-oracle quorum on Stellar Testnet...</span>
+                    </div>
+                  ) : quorumReadiness.ok ? (
+                    <div className="flex items-center justify-between gap-2 rounded-xl border border-[#ACF47D]/30 bg-[#ACF47D]/[0.07] px-3 py-2.5 text-[11px] text-[#ACF47D]">
+                      <span className="inline-flex items-center gap-1.5 font-semibold">
+                        <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+                        <span>
+                          Quorum ready ({quorumReadiness.sources_used}/{quorumSummary.totalCount} feeds)
+                        </span>
+                      </span>
+                      <span className="font-mono font-bold tabular-nums">
+                        {formatUsd(quorumReadiness.priceUsd, activeAsset)}
+                      </span>
+                    </div>
+                  ) : (
+                    <div
+                      className={`space-y-2.5 rounded-xl border p-3 text-[11px] ${
+                        quorumSummary.state === "paused_deviation"
+                          ? "border-[#FF4D6A]/35 bg-[#FF4D6A]/[0.08] text-[#FFD1D9]"
+                          : "border-amber-400/35 bg-amber-500/[0.07] text-amber-100"
+                      }`}
+                    >
+                      <div className="flex items-start gap-2 font-semibold text-white">
+                        <ShieldAlert
+                          className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
+                            quorumSummary.state === "paused_deviation"
+                              ? "text-[#FF6B84]"
+                              : "text-amber-300"
+                          }`}
+                        />
+                        <span>{quorumSummary.headline}</span>
+                      </div>
+
+                      <div className="space-y-1 rounded-lg border border-white/[0.07] bg-[#0B0E14]/80 px-2.5 py-2 font-mono text-[10px]">
+                        {quorumSummary.perSource.map((src) => (
+                          <div key={src.id} className="flex items-center justify-between gap-2">
+                            <span className="text-[#CBD5E1]">{src.name}</span>
+                            <span
+                              className={
+                                src.ok
+                                  ? "text-[#ACF47D]"
+                                  : src.isWaiting
+                                    ? "text-amber-300"
+                                    : "text-[#FF6B84]"
+                              }
+                            >
+                              {src.statusText}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+
+                      <p className="leading-relaxed text-[#CBD5E1]">{quorumSummary.detail}</p>
+
+                      <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                        <button
+                          type="button"
+                          disabled={loading}
+                          onClick={() => void onRefreshMarket()}
+                          className="inline-flex items-center gap-1 rounded-lg border border-white/[0.12] bg-[#151C26] px-2.5 py-1 text-[10px] font-semibold text-white hover:border-white/25 disabled:opacity-50 transition"
+                        >
+                          <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin" : ""}`} />
+                          <span>Re-check oracles</span>
+                        </button>
+                        {onNavigateTab && (
+                          <button
+                            type="button"
+                            onClick={() => onNavigateTab("guard")}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#00BEF0]/30 bg-[#00BEF0]/10 px-2.5 py-1 text-[10px] font-semibold text-[#00BEF0] hover:bg-[#00BEF0]/20 transition"
+                          >
+                            <span>Oracle Guard</span>
+                          </button>
+                        )}
+                        {marketMode === "live" && (
+                          <button
+                            type="button"
+                            onClick={() => onChangeMarketMode("lab")}
+                            className="inline-flex items-center gap-1 rounded-lg border border-amber-400/30 bg-amber-500/10 px-2.5 py-1 text-[10px] font-semibold text-amber-300 hover:bg-amber-500/20 transition"
+                          >
+                            <FlaskConical className="h-3 w-3" />
+                            <span>30s Mock Demo</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )
+                )}
+
                 {primaryLifecycleAction ? (
                   <button
                     type="button"
-                    disabled={txBusy}
+                    disabled={txBusy || quorumBlocked || quorumChecking}
                     onClick={() => void submitLifecycleAction(primaryLifecycleAction.method)}
-                    className={`min-h-[42px] w-full rounded-xl py-2.5 text-sm font-bold hover:brightness-110 disabled:opacity-45 transition ${primaryLifecycleAction.cls}`}
+                    className={`min-h-[42px] w-full rounded-xl px-3 py-2.5 text-sm font-bold transition ${
+                      quorumBlocked || quorumChecking
+                        ? "border border-amber-400/30 bg-[#151C26] text-amber-200/80 cursor-not-allowed"
+                        : `${primaryLifecycleAction.cls} hover:brightness-110 disabled:opacity-45`
+                    }`}
                   >
-                    {txBusy ? "Confirming on Stellar..." : primaryLifecycleAction.label}
+                    {txBusy
+                      ? "Confirming on Stellar..."
+                      : quorumChecking
+                        ? "Checking Oracle Quorum..."
+                        : quorumBlocked
+                          ? quorumSummary.state === "paused_deviation"
+                            ? `${phase === "AWAITING_SETTLE" ? "Settle" : "Lock"} Blocked · Oracle Spread > ±2%`
+                            : `${phase === "AWAITING_SETTLE" ? "Settle" : "Lock"} Blocked · Waiting for ≥2 Oracles (${quorumSummary.readyCount}/${quorumSummary.totalCount})`
+                          : primaryLifecycleAction.label}
                   </button>
                 ) : (
                   <div className="rounded-xl border border-white/[0.07] bg-[#151C26]/70 p-3 text-[#909AA4]">
                     {phase === "OPEN"
                       ? "Betting is open. Target price locks automatically after close."
-                      : `Round is live. Settlement opens at ${formatUtcDateTime(market?.expiry_ts ?? 0)}.`}
+                      : `Round is live. Settlement opens at ${formatDateTime(market?.expiry_ts ?? 0)}.`}
                   </div>
                 )}
 
@@ -1233,25 +1473,44 @@ export const PredictionMarketTab: React.FC<Props> = ({
                   <div className="mt-2.5 space-y-1.5">
                     {(
                       [
-                        ["lock_strike", "Lock Target Price", phase !== "AWAITING_STRIKE"],
-                        ["void_unlocked", "Refund (Missed Lock Window)", phase !== "VOIDABLE_UNLOCKED"],
-                        ["settle", "Settle Round", phase !== "AWAITING_SETTLE"],
-                        ["void_unsettled", "Refund (Missed Settle Window)", phase !== "VOIDABLE_UNSETTLED"],
+                        [
+                          "lock_strike",
+                          "Lock Target Price",
+                          phase !== "AWAITING_STRIKE",
+                          phase === "AWAITING_STRIKE" && quorumBlocked,
+                        ],
+                        ["void_unlocked", "Refund (Missed Lock Window)", phase !== "VOIDABLE_UNLOCKED", false],
+                        [
+                          "settle",
+                          "Settle Round",
+                          phase !== "AWAITING_SETTLE",
+                          phase === "AWAITING_SETTLE" && quorumBlocked,
+                        ],
+                        ["void_unsettled", "Refund (Missed Settle Window)", phase !== "VOIDABLE_UNSETTLED", false],
                         [
                           "claim",
                           "Claim Payout / Refund",
                           phase !== "SETTLED_UP" && phase !== "SETTLED_DOWN" && phase !== "VOIDED",
+                          false,
                         ],
                       ] as const
-                    ).map(([action, label, lockedByPhase]) => (
+                    ).map(([action, label, lockedByPhase, blockedByQuorum]) => (
                       <button
                         key={action}
                         type="button"
-                        disabled={txBusy || (Boolean(walletAddress) && lockedByPhase)}
+                        disabled={
+                          txBusy ||
+                          (Boolean(walletAddress) && (lockedByPhase || blockedByQuorum))
+                        }
                         onClick={() => void submitLifecycleAction(action)}
-                        className="w-full rounded-lg border border-white/[0.08] bg-[#151C26] px-3 py-1.5 text-left text-[11px] font-semibold text-[#CBD5E1] hover:border-white/25 hover:text-white disabled:opacity-40 transition"
+                        className="flex w-full items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-[#151C26] px-3 py-1.5 text-left text-[11px] font-semibold text-[#CBD5E1] hover:border-white/25 hover:text-white disabled:opacity-40 transition"
                       >
-                        {label}
+                        <span>{label}</span>
+                        {blockedByQuorum && (
+                          <span className="font-mono text-[10px] text-amber-300">
+                            Need ≥2 oracles
+                          </span>
+                        )}
                       </button>
                     ))}
                   </div>
@@ -1261,13 +1520,23 @@ export const PredictionMarketTab: React.FC<Props> = ({
 
             {txMessage && (
               <div
-                className={`mt-3 rounded-xl border p-3 text-xs ${
+                className={`mt-3 rounded-xl border p-3 text-xs space-y-1 ${
                   txMessage.kind === "ok"
                     ? "border-[#ACF47D]/35 bg-[#ACF47D]/10 text-[#ACF47D]"
                     : "border-[#FF4D6A]/35 bg-[#FF4D6A]/10 text-[#FF6B84]"
                 }`}
               >
-                <div>{txMessage.text}</div>
+                <div className="font-semibold">{txMessage.text}</div>
+                {txMessage.detail && (
+                  <p className="text-[11px] leading-relaxed text-[#FFD1D9]">{txMessage.detail}</p>
+                )}
+                {txMessage.raw &&
+                  txMessage.raw !== txMessage.text &&
+                  txMessage.raw !== txMessage.detail && (
+                    <div className="truncate font-mono text-[10px] opacity-75" title={txMessage.raw}>
+                      {txMessage.raw}
+                    </div>
+                  )}
                 {txMessage.hash && (
                   <a
                     href={stellarExpertTxUrl(txMessage.hash)}

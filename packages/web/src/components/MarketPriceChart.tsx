@@ -9,6 +9,12 @@ import {
   formatSignedDeltaUsd,
   formatUsd,
 } from "../lib/marketMath";
+import {
+  formatHhMmWithZone,
+  formatShortDateWithZone,
+  getTimeZoneLabel,
+  type TimeZoneMode,
+} from "../lib/timeFormat";
 import type { OnChainGuardReport, Sep40Quote } from "../lib/stellarClient";
 
 export type ChartTimeframe = "15M" | "30M" | "1H" | "3H";
@@ -28,6 +34,10 @@ interface Props {
   onTimeframeChange: (tf: ChartTimeframe) => void;
   bettingCloseTs?: number;
   expiryTs?: number;
+  isFinalized?: boolean;
+  settlePriceUsd?: number;
+  settleTs?: number;
+  timeZoneMode?: TimeZoneMode;
 }
 
 const FEED_META: Record<
@@ -55,11 +65,6 @@ const PAD_B = 28;
 const PLOT_W = SVG_W - PAD_L - PAD_R;
 const PLOT_H = SVG_H - PAD_T - PAD_B;
 
-function formatTimeUtc(ts: number): string {
-  const d = new Date(ts * 1000);
-  return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
-}
-
 function minYSpanForAsset(asset: string): number {
   if (asset.startsWith("XLM")) return 0.0008;
   if (asset.startsWith("ETH")) return 3;
@@ -80,6 +85,10 @@ export const MarketPriceChart: React.FC<Props> = ({
   onTimeframeChange,
   bettingCloseTs,
   expiryTs,
+  isFinalized = false,
+  settlePriceUsd = 0,
+  settleTs = 0,
+  timeZoneMode = "utc",
 }) => {
   const [chartMode, setChartMode] = useState<ChartMode>("price");
   const [showCorridor, setShowCorridor] = useState<boolean>(false);
@@ -89,11 +98,13 @@ export const MarketPriceChart: React.FC<Props> = ({
 
   const upperAsset = asset.toUpperCase();
   const hasStrike = strikeUsd > 0;
+  const hasSettledPrice = Boolean(isFinalized && settlePriceUsd > 0);
   const guardMedian =
     guardReport?.ok && guardReport.priceUsd > 0 ? guardReport.priceUsd : null;
   const latestPoint = series.length > 0 ? series[series.length - 1] : null;
-  const currentSpot =
-    latestPoint?.priceUsd ?? guardMedian ?? (hasStrike ? strikeUsd : 45_000);
+  const currentSpot = hasSettledPrice
+    ? settlePriceUsd
+    : (latestPoint?.priceUsd ?? guardMedian ?? (hasStrike ? strikeUsd : 45_000));
   const deltaUsd = hasStrike ? currentSpot - strikeUsd : 0;
   const deltaPct = hasStrike && strikeUsd > 0 ? (deltaUsd / strikeUsd) * 100 : 0;
   const isUpTerritory = !hasStrike || currentSpot >= strikeUsd;
@@ -129,6 +140,7 @@ export const MarketPriceChart: React.FC<Props> = ({
       }
     }
     if (strikeInRange) vals.push(strikeUsd);
+    if (hasSettledPrice) vals.push(settlePriceUsd);
     if (showOnChain) {
       for (const q of visibleOnChain) vals.push(q.priceUsd);
       if (guardMedian) vals.push(guardMedian);
@@ -229,7 +241,7 @@ export const MarketPriceChart: React.FC<Props> = ({
       .map((val) => ({ val, y: toY(val) }))
       .filter((t) => t.y >= PAD_T + 8 && t.y <= PAD_T + PLOT_H - 8);
 
-    const xTicks = computeEvenTimeTicks(minTs, maxTs, PAD_L, PLOT_W, 72);
+    const xTicks = computeEvenTimeTicks(minTs, maxTs, PAD_L, PLOT_W, 72, timeZoneMode);
 
     const spotY = Math.max(
       PAD_T + 12,
@@ -248,20 +260,27 @@ export const MarketPriceChart: React.FC<Props> = ({
       }
     }
 
-    // Milestone vertical line inside visible time window
-    let milestone: { x: number; label: string; color: string } | null = null;
+    // Milestone vertical lines inside visible time window
+    const milestones: Array<{ x: number; label: string; color: string }> = [];
     if (strikeLockedTs && strikeLockedTs >= minTs && strikeLockedTs <= maxTs) {
-      milestone = {
+      milestones.push({
         x: toX(strikeLockedTs),
         label: "Target locked",
         color: "#F59E0B",
-      };
+      });
     } else if (bettingCloseTs && bettingCloseTs >= minTs && bettingCloseTs <= maxTs) {
-      milestone = {
+      milestones.push({
         x: toX(bettingCloseTs),
         label: "Closes",
         color: "#8EA2AA",
-      };
+      });
+    }
+    if (hasSettledPrice && settleTs > 0 && settleTs >= minTs && settleTs <= maxTs) {
+      milestones.push({
+        x: toX(settleTs),
+        label: "Settled",
+        color: isUpTerritory ? "#ACF47D" : "#00BEF0",
+      });
     }
 
     const guardY =
@@ -282,13 +301,18 @@ export const MarketPriceChart: React.FC<Props> = ({
       strikeY,
       spotY,
       strikePillY,
-      milestone,
+      milestones,
       guardY,
     };
   }, [
     series,
     strikeUsd,
     hasStrike,
+    hasSettledPrice,
+    settlePriceUsd,
+    settleTs,
+    isUpTerritory,
+    timeZoneMode,
     currentSpot,
     upperAsset,
     showCorridor,
@@ -400,6 +424,11 @@ export const MarketPriceChart: React.FC<Props> = ({
               style={{ backgroundColor: spotColor }}
             />
             <span>{upperAsset}/USD</span>
+            {isFinalized && (
+              <span className="rounded bg-[#17242A] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#CBD5E1]">
+                {hasSettledPrice ? "Final" : "Replay"}
+              </span>
+            )}
             <span className="font-mono text-sm font-bold" style={{ color: spotColor }}>
               {formatUsd(currentSpot, upperAsset)}
             </span>
@@ -585,7 +614,7 @@ export const MarketPriceChart: React.FC<Props> = ({
               fontSize="10"
               fontFamily="JetBrains Mono, monospace"
             >
-              UTC
+              {getTimeZoneLabel(timeZoneMode)}
             </text>
 
             {/* Plot Area */}
@@ -613,32 +642,41 @@ export const MarketPriceChart: React.FC<Props> = ({
                 </>
               )}
 
-              {/* Round Milestone Vertical Marker */}
-              {priceGeo.milestone && (
-                <g>
-                  <line
-                    x1={priceGeo.milestone.x}
-                    y1={PAD_T}
-                    x2={priceGeo.milestone.x}
-                    y2={PAD_T + PLOT_H}
-                    stroke={priceGeo.milestone.color}
-                    strokeOpacity="0.45"
-                    strokeWidth="1"
-                    strokeDasharray="3 3"
-                  />
-                  <text
-                    x={Math.min(PAD_L + PLOT_W - 6, Math.max(PAD_L + 6, priceGeo.milestone.x + 5))}
-                    y={PAD_T + 11}
-                    textAnchor={priceGeo.milestone.x > PAD_L + PLOT_W - 95 ? "end" : "start"}
-                    fill={priceGeo.milestone.color}
-                    fontSize="9.5"
-                    fontWeight="600"
-                    fontFamily="Sora, sans-serif"
-                  >
-                    {priceGeo.milestone.label}
-                  </text>
-                </g>
-              )}
+              {/* Round Milestone Vertical Markers */}
+              {priceGeo.milestones.map((m, idx) => {
+                const alignEnd = m.x > PAD_L + PLOT_W - 95;
+                const labelX = alignEnd
+                  ? Math.max(PAD_L + 6, m.x - 5)
+                  : Math.min(PAD_L + PLOT_W - 6, Math.max(PAD_L + 6, m.x + 5));
+                const prev = idx > 0 ? priceGeo.milestones[idx - 1] : null;
+                const labelY =
+                  prev && Math.abs(m.x - prev.x) < 70 ? PAD_T + 23 : PAD_T + 11;
+                return (
+                  <g key={`${m.label}-${idx}`}>
+                    <line
+                      x1={m.x}
+                      y1={PAD_T}
+                      x2={m.x}
+                      y2={PAD_T + PLOT_H}
+                      stroke={m.color}
+                      strokeOpacity="0.45"
+                      strokeWidth="1"
+                      strokeDasharray="3 3"
+                    />
+                    <text
+                      x={labelX}
+                      y={labelY}
+                      textAnchor={alignEnd ? "end" : "start"}
+                      fill={m.color}
+                      fontSize="9.5"
+                      fontWeight="600"
+                      fontFamily="Sora, sans-serif"
+                    >
+                      {m.label}
+                    </text>
+                  </g>
+                );
+              })}
 
               {/* Optional On-Chain Reflector 5-min Step Trace + 3-Oracle Guard Point */}
               {showOnChain && priceGeo.onChainStepPath && (
@@ -731,16 +769,18 @@ export const MarketPriceChart: React.FC<Props> = ({
               )}
             </g>
 
-            {/* Live Endpoint Dot */}
+            {/* Endpoint Dot */}
             <g>
-              <circle
-                cx={lastCoord ? lastCoord.x : PAD_L + PLOT_W}
-                cy={lastCoord ? lastCoord.y : priceGeo.spotY}
-                r="7"
-                fill={spotColor}
-                fillOpacity="0.32"
-                className="animate-pulse-ring"
-              />
+              {!isFinalized && (
+                <circle
+                  cx={lastCoord ? lastCoord.x : PAD_L + PLOT_W}
+                  cy={lastCoord ? lastCoord.y : priceGeo.spotY}
+                  r="7"
+                  fill={spotColor}
+                  fillOpacity="0.32"
+                  className="animate-pulse-ring"
+                />
+              )}
               <circle
                 cx={lastCoord ? lastCoord.x : PAD_L + PLOT_W}
                 cy={lastCoord ? lastCoord.y : priceGeo.spotY}
@@ -841,7 +881,11 @@ export const MarketPriceChart: React.FC<Props> = ({
               style={{ left: `${tooltipLeftPct}%` }}
             >
               <div className="flex items-center justify-between border-b border-[#22323A] pb-1 font-mono text-[10px] text-[#8EA2AA]">
-                <span>{formatTimeUtc(hovered.ts)} UTC</span>
+                <span>
+                  {isFinalized
+                    ? formatShortDateWithZone(hovered.ts, timeZoneMode)
+                    : formatHhMmWithZone(hovered.ts, timeZoneMode)}
+                </span>
                 <span className="text-[#EEF6F7]">{upperAsset}/USD</span>
               </div>
               <div className="mt-1.5 flex items-center justify-between font-mono tabular-nums">
@@ -1038,34 +1082,50 @@ export const MarketPriceChart: React.FC<Props> = ({
           <span className="font-mono">{(poolUpXlm + poolDownXlm).toFixed(2)} XLM pool</span>
           {bettingCloseTs ? (
             <span className="text-[#CBD5E1]">
-              Closes {formatTimeUtc(bettingCloseTs)} UTC
-              {expiryTs && expiryTs > 0
-                ? `, settles after ${formatTimeUtc(expiryTs)} UTC`
-                : " (1h round)"}
+              Closes {formatHhMmWithZone(bettingCloseTs, timeZoneMode)}
+              {hasSettledPrice && settleTs > 0
+                ? `, settled ${formatHhMmWithZone(settleTs, timeZoneMode)}`
+                : expiryTs && expiryTs > 0
+                  ? `, settles after ${formatHhMmWithZone(expiryTs, timeZoneMode)}`
+                  : " (1h round)"}
             </span>
           ) : null}
           {chartMode === "price" && (
-            <span className="text-[11px] text-[#6E828B]">{SOURCE_LABELS[feedSource]}</span>
+            <span className="text-[11px] text-[#6E828B]">
+              {isFinalized
+                ? feedSource === "coinbase"
+                  ? "Historical 1m candles (Coinbase) · Final settled on 3-oracle median"
+                  : feedSource === "binance"
+                    ? "Historical 1m candles (Binance) · Final settled on 3-oracle median"
+                    : "On-chain settlement trace (3-oracle median)"
+                : SOURCE_LABELS[feedSource]}
+            </span>
           )}
         </div>
 
         {chartMode === "price" ? (
-          <div className="flex items-center gap-1">
-            {(["15M", "30M", "1H", "3H"] as const).map((tf) => (
-              <button
-                key={tf}
-                type="button"
-                onClick={() => onTimeframeChange(tf)}
-                className={`rounded-md px-2.5 py-1 font-mono text-[11px] transition ${
-                  timeframe === tf
-                    ? "bg-[#17242A] font-semibold text-[#EEF6F7]"
-                    : "text-[#6E828B] hover:text-[#EEF6F7]"
-                }`}
-              >
-                {tf}
-              </button>
-            ))}
-          </div>
+          isFinalized ? (
+            <span className="rounded-md border border-[#22323A] bg-[#121D22] px-2.5 py-1 font-mono text-[11px] text-[#8EA2AA]">
+              {hasSettledPrice ? "Round replay · Settled" : "Round replay · Refunded"}
+            </span>
+          ) : (
+            <div className="flex items-center gap-1">
+              {(["15M", "30M", "1H", "3H"] as const).map((tf) => (
+                <button
+                  key={tf}
+                  type="button"
+                  onClick={() => onTimeframeChange(tf)}
+                  className={`rounded-md px-2.5 py-1 font-mono text-[11px] transition ${
+                    timeframe === tf
+                      ? "bg-[#17242A] font-semibold text-[#EEF6F7]"
+                      : "text-[#6E828B] hover:text-[#EEF6F7]"
+                  }`}
+                >
+                  {tf}
+                </button>
+              ))}
+            </div>
+          )
         ) : (
           <span className="font-mono text-[11px] text-[#6E828B]">
             Live on-chain snapshot · price_guard_live_v2

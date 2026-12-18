@@ -235,12 +235,54 @@ describe("marketMath pari-mutuel & lifecycle helpers", () => {
     }
   });
 
-  it("computes evenly spaced non-overlapping X-axis time ticks", () => {
+  it("computes evenly spaced non-overlapping X-axis time ticks in UTC and local timezones", () => {
     const ticks = computeEvenTimeTicks(1_797_520_200, 1_797_523_800, 14, 658, 72);
     expect(ticks.length).toBeGreaterThanOrEqual(3);
     for (let i = 1; i < ticks.length; i++) {
       expect(ticks[i].x - ticks[i - 1].x).toBeGreaterThanOrEqual(72);
       expect(ticks[i].label).toMatch(/^\d{2}:\d{2}$/);
+    }
+
+    const localTicks = computeEvenTimeTicks(
+      1_797_520_200,
+      1_797_523_800,
+      14,
+      658,
+      72,
+      "local",
+      420,
+    );
+    expect(localTicks).toHaveLength(ticks.length);
+    for (let i = 0; i < ticks.length; i++) {
+      const utcHour = Number(ticks[i].label.slice(0, 2));
+      const localHour = Number(localTicks[i].label.slice(0, 2));
+      expect(localHour).toBe((utcHour + 7) % 24);
+      expect(localTicks[i].label.slice(3)).toBe(ticks[i].label.slice(3));
+    }
+
+    const hcmTicks = computeEvenTimeTicks(
+      1_797_520_200,
+      1_797_523_800,
+      14,
+      658,
+      72,
+      "Asia/Ho_Chi_Minh",
+    );
+    expect(hcmTicks.map((t) => t.label)).toEqual(localTicks.map((t) => t.label));
+
+    const nyTicks = computeEvenTimeTicks(
+      1_797_520_200,
+      1_797_523_800,
+      14,
+      658,
+      72,
+      "America/New_York",
+    );
+    expect(nyTicks).toHaveLength(ticks.length);
+    for (let i = 0; i < ticks.length; i++) {
+      const utcHour = Number(ticks[i].label.slice(0, 2));
+      const nyHour = Number(nyTicks[i].label.slice(0, 2));
+      expect(nyHour).toBe((utcHour - 5 + 24) % 24);
     }
   });
 

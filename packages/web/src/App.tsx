@@ -39,6 +39,8 @@ import {
   classifyMarketSchedule,
   syncEventSlugInLocation,
 } from "./lib/marketSchedule";
+import { countAcceptedSources } from "./lib/marketErrors";
+import { isValidTimeZoneMode, type TimeZoneMode } from "./lib/timeFormat";
 import {
   connectWallet,
   disconnectWalletSession,
@@ -201,6 +203,7 @@ export function App() {
 
   const handleChangeMarketMode = (nextMode: "live" | "lab") => {
     setMarketMode(nextMode);
+    setExpiryReadiness(null);
     const seed = nextMode === "lab" ? initialLabMarkets : initialLiveMarkets;
     setMarkets(seed);
     setSelectedMarketId(seed[0]?.id ?? 1);
@@ -211,7 +214,11 @@ export function App() {
     [markets, selectedMarketId],
   );
 
-  const [expiryReadiness, setExpiryReadiness] = useState<OnChainGuardReport | null>(null);
+  const [expiryReadiness, setExpiryReadiness] = useState<{
+    marketId: number;
+    mode: "live" | "lab";
+    report: OnChainGuardReport;
+  } | null>(null);
   const [position, setPosition] = useState<OnChainPosition | null>(null);
   const [onChainHistoryByAsset, setOnChainHistoryByAsset] = useState<
     Record<"BTC" | "XLM", Sep40Quote[]>
@@ -250,6 +257,24 @@ export function App() {
       }
       return next;
     });
+  };
+
+  const [timeZoneMode, setTimeZoneMode] = useState<TimeZoneMode>(() => {
+    try {
+      const saved = window.localStorage?.getItem("triadguard_tz_mode");
+      return isValidTimeZoneMode(saved) ? saved : "utc";
+    } catch {
+      return "utc";
+    }
+  });
+
+  const handleChangeTimeZoneMode = (next: TimeZoneMode) => {
+    setTimeZoneMode(next);
+    try {
+      window.localStorage?.setItem("triadguard_tz_mode", next);
+    } catch {
+      // Ignore storage errors
+    }
   };
 
   // Sync ?event=<slug> in URL whenever selected market changes
@@ -306,7 +331,11 @@ export function App() {
           guardAsset,
           strictMinTs,
         );
-        setExpiryReadiness(readiness);
+        setExpiryReadiness({
+          marketId: activeMkt.id,
+          mode: marketMode,
+          report: readiness,
+        });
       }
 
       if (walletAddress && activeMkt) {
@@ -330,37 +359,94 @@ export function App() {
     void refreshLive();
   }, [refreshLive]);
 
-  // Silent 45s background sync for active asset's 3-Oracle Guard & Reflector 5m history
+  // Silent 30s background sync for active asset's 3-Oracle Guard, Reflector history, and active market quorum readiness
   useEffect(() => {
     if (tab !== "market") return;
     const rawAsset = (liveMarket?.asset ?? "BTC").toUpperCase();
-    const assetKey: "BTC" | "XLM" = rawAsset.startsWith("XLM") ? "XLM" : "BTC";
+    const histKey: "BTC" | "XLM" = rawAsset.startsWith("XLM") ? "XLM" : "BTC";
+    const reportKey = toGuardedAsset(rawAsset);
+    const trackedMarketId = liveMarket?.id;
+    const isActiveMarket =
+      liveMarket?.status === MarketStatus.Open || liveMarket?.status === MarketStatus.Locked;
     let cancelled = false;
-    const timer = setInterval(async () => {
+
+    const pollTick = async () => {
       try {
-        const [guardRep, reflHist] = await Promise.all([
-          fetchInspectPrice(pgLiveId, sourceAddr, assetKey),
-          fetchReflectorHistory(reflectorId, sourceAddr, assetKey, 20).catch(() => []),
+        const [guardRep, reflHist, refreshedMkt] = await Promise.all([
+          fetchInspectPrice(pgLiveId, sourceAddr, reportKey),
+          fetchReflectorHistory(reflectorId, sourceAddr, histKey, 20).catch(() => []),
+          trackedMarketId && isActiveMarket
+            ? fetchMarket(activeContractId, sourceAddr, trackedMarketId).catch(() => null)
+            : Promise.resolve(null),
         ]);
         if (cancelled) return;
-        if (assetKey === "BTC") {
+        if (reportKey === "BTC") {
           setBtcReport(guardRep);
+        } else if (reportKey === "ETH") {
+          setEthReport(guardRep);
         } else {
           setXlmReport(guardRep);
         }
         if (reflHist.length > 0) {
-          setOnChainHistoryByAsset((prev) => ({ ...prev, [assetKey]: reflHist }));
+          setOnChainHistoryByAsset((prev) => ({ ...prev, [histKey]: reflHist }));
         }
+
+        const mktForQuorum = refreshedMkt ?? liveMarket;
+        if (refreshedMkt) {
+          setMarkets((prev) =>
+            prev.map((m) => (m.id === refreshedMkt.id ? refreshedMkt : m)),
+          );
+        }
+        if (
+          mktForQuorum &&
+          (mktForQuorum.status === MarketStatus.Open || mktForQuorum.status === MarketStatus.Locked)
+        ) {
+          const strictMinTs =
+            mktForQuorum.status === MarketStatus.Open || mktForQuorum.expiry_ts === 0
+              ? mktForQuorum.betting_close_ts + 1
+              : mktForQuorum.expiry_ts + 1;
+          const guardAsset =
+            marketMode === "lab"
+              ? (mktForQuorum.asset as GuardedAsset)
+              : toGuardedAsset(mktForQuorum.asset);
+          const readiness = await fetchInspectPriceSince(
+            activeGuardId,
+            sourceAddr,
+            guardAsset,
+            strictMinTs,
+          );
+          if (!cancelled) {
+            setExpiryReadiness({
+              marketId: mktForQuorum.id,
+              mode: marketMode,
+              report: readiness,
+            });
+          }
+        }
+
         setLastUpdated(new Date().toLocaleTimeString());
       } catch {
         // Keep previous readings on transient RPC hiccups
       }
-    }, 45_000);
+    };
+
+    const timer = setInterval(() => {
+      void pollTick();
+    }, 30_000);
     return () => {
       cancelled = true;
       clearInterval(timer);
     };
-  }, [tab, liveMarket?.asset, pgLiveId, reflectorId, sourceAddr]);
+  }, [
+    tab,
+    liveMarket,
+    activeContractId,
+    activeGuardId,
+    marketMode,
+    pgLiveId,
+    reflectorId,
+    sourceAddr,
+  ]);
 
   useEffect(() => {
     fetch("/telemetry.json")
@@ -435,6 +521,17 @@ export function App() {
   const activeGuardReport = liveMarket
     ? assetReports[toGuardedAsset(liveMarket.asset)]
     : btcReport;
+
+  const activeQuorumReadiness = useMemo(() => {
+    if (!expiryReadiness || !liveMarket) return null;
+    if (expiryReadiness.marketId !== liveMarket.id || expiryReadiness.mode !== marketMode) {
+      return null;
+    }
+    return expiryReadiness.report;
+  }, [expiryReadiness, liveMarket, marketMode]);
+
+  const btcReadyCount = countAcceptedSources(btcReport);
+  const btcPaused = btcReport !== null && !btcReport.ok;
 
   const verifiedScenarios = (testnetBundle.attacks_v2?.scenarios ?? []) as VerifiedAttackScenarioV2[];
   const labMarkets = (v3Bundle?.lab_results ?? []) as LabResultV3[];
@@ -640,40 +737,80 @@ export function App() {
         <div className="border-t border-[#22323A] p-2.5 space-y-2">
           {sidebarCollapsed ? (
             <div
-              title={`BTC ${btcReport?.ok ? formatUsd(btcReport.priceUsd) : "—"} | ETH ${ethReport?.ok ? formatUsd(ethReport.priceUsd, "ETH") : "—"} | XLM ${xlmReport?.ok ? formatUsd(xlmReport.priceUsd, "XLM") : "—"}`}
+              title={`BTC ${btcReport?.ok ? formatUsd(btcReport.priceUsd) : btcPaused ? "Paused" : "—"} | ETH ${ethReport?.ok ? formatUsd(ethReport.priceUsd, "ETH") : ethReport ? "Paused" : "—"} | XLM ${xlmReport?.ok ? formatUsd(xlmReport.priceUsd, "XLM") : xlmReport ? "Paused" : "—"}`}
               className="flex flex-col items-center gap-1 rounded-xl border border-[#22323A] bg-[#121D22] py-2 font-mono text-[10px]"
             >
-              <span className="h-2 w-2 rounded-full bg-[#ACF47D]" />
-              <span className="font-bold text-[#ACF47D]">
-                {btcReport?.ok ? `${btcReport.sources_used}/3` : "…"}
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  btcReport?.ok ? "bg-[#ACF47D]" : btcPaused ? "bg-[#FF6B84]" : "bg-amber-300"
+                }`}
+              />
+              <span
+                className={`font-bold ${
+                  btcReport?.ok ? "text-[#ACF47D]" : btcPaused ? "text-[#FF6B84]" : "text-[#8EA2AA]"
+                }`}
+              >
+                {btcReport?.ok ? `${btcReport.sources_used}/3` : btcPaused ? `${btcReadyCount}/3` : "…"}
               </span>
             </div>
           ) : (
             <div className="rounded-xl border border-[#22323A] bg-[#121D22] p-3 space-y-2">
               <div className="flex items-center justify-between text-[11px] font-semibold text-[#8EA2AA]">
                 <span>Live guard</span>
-                <span className="inline-flex items-center gap-1 text-[#ACF47D]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#ACF47D]" />
-                  {btcReport?.ok ? `${btcReport.sources_used}/3 active` : "Syncing"}
+                <span
+                  className={`inline-flex items-center gap-1 ${
+                    btcReport?.ok ? "text-[#ACF47D]" : btcPaused ? "text-[#FF6B84]" : "text-[#8EA2AA]"
+                  }`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      btcReport?.ok ? "bg-[#ACF47D]" : btcPaused ? "bg-[#FF6B84]" : "bg-amber-300"
+                    }`}
+                  />
+                  {btcReport?.ok
+                    ? `${btcReport.sources_used}/3 active`
+                    : btcPaused
+                      ? `Paused (${btcReadyCount}/3)`
+                      : "Syncing"}
                 </span>
               </div>
               <div className="space-y-1 font-mono text-xs tabular-nums">
                 <div className="flex items-center justify-between">
                   <span className="text-[#909AA4]">BTC</span>
-                  <span className="font-bold text-[#ACF47D]">
-                    {btcReport?.ok ? formatUsd(btcReport.priceUsd) : "—"}
+                  <span
+                    className={`font-bold ${
+                      btcReport?.ok ? "text-[#ACF47D]" : btcPaused ? "text-[#FF6B84]" : "text-[#8EA2AA]"
+                    }`}
+                  >
+                    {btcReport?.ok ? formatUsd(btcReport.priceUsd) : btcPaused ? "Paused" : "—"}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-[#909AA4]">ETH</span>
-                  <span className="font-bold text-[#F4F7FA]">
-                    {ethReport?.ok ? formatUsd(ethReport.priceUsd, "ETH") : "—"}
+                  <span
+                    className={`font-bold ${
+                      ethReport?.ok ? "text-[#F4F7FA]" : ethReport ? "text-[#FF6B84]" : "text-[#8EA2AA]"
+                    }`}
+                  >
+                    {ethReport?.ok
+                      ? formatUsd(ethReport.priceUsd, "ETH")
+                      : ethReport
+                        ? "Paused"
+                        : "—"}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-[#909AA4]">XLM</span>
-                  <span className="font-bold text-[#00BEF0]">
-                    {xlmReport?.ok ? formatUsd(xlmReport.priceUsd, "XLM") : "—"}
+                  <span
+                    className={`font-bold ${
+                      xlmReport?.ok ? "text-[#00BEF0]" : xlmReport ? "text-[#FF6B84]" : "text-[#8EA2AA]"
+                    }`}
+                  >
+                    {xlmReport?.ok
+                      ? formatUsd(xlmReport.priceUsd, "XLM")
+                      : xlmReport
+                        ? "Paused"
+                        : "—"}
                   </span>
                 </div>
               </div>
@@ -856,7 +993,7 @@ export function App() {
               market={liveMarket}
               position={position}
               guardReport={activeGuardReport}
-              quorumReadiness={expiryReadiness}
+              quorumReadiness={activeQuorumReadiness}
               labResults={labMarkets}
               marketMetaById={marketMetaById}
               walletAddress={walletAddress}
@@ -879,6 +1016,8 @@ export function App() {
               }
               xlmUsd={xlmReport?.ok ? xlmReport.priceUsd : undefined}
               onNavigateTab={setTab}
+              timeZoneMode={timeZoneMode}
+              onChangeTimeZoneMode={handleChangeTimeZoneMode}
             />
           )}
 

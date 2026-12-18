@@ -79,4 +79,33 @@ describe("marketSchedule deterministic classification & slugs", () => {
     const sortedIds = [...unsorted].sort(compareMarketsByTimeframe).map((m) => m.id);
     expect(sortedIds).toEqual([1, 2, 3, 4, 5, 6, 7]);
   });
+
+  it("formats schedule question and rollover dates in local timezone while keeping slug canonical", () => {
+    const exp1600 = Math.floor(Date.UTC(2026, 11, 17, 16, 0, 0) / 1000);
+    const local1600 = classifyMarketSchedule(
+      {
+        asset: "BTC",
+        strikeUsd: 45_500,
+        betting_close_ts: exp1600 - 900,
+        expiry_ts: exp1600,
+      },
+      "local",
+      420,
+    );
+    expect(local1600.slug).toBe(`btc-updown-4h-${exp1600}`);
+    expect(local1600.question).toContain("23:00 UTC+7 (Dec 17)");
+
+    const exp2100 = Math.floor(Date.UTC(2026, 11, 17, 21, 0, 0) / 1000);
+    const local2100 = classifyMarketSchedule(
+      {
+        asset: "BTC",
+        strikeUsd: 45_500,
+        betting_close_ts: exp2100 - 900,
+        expiry_ts: exp2100,
+      },
+      "local",
+      420,
+    );
+    expect(local2100.question).toContain("04:00 UTC+7 (Dec 18)");
+  });
 });

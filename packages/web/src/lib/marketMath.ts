@@ -1,3 +1,9 @@
+import {
+  formatHhMm,
+  resolveTimeZoneOffsetMinutes,
+  type TimeZoneMode,
+} from "./timeFormat";
+
 export enum MarketStatus {
   Open = 0,
   Locked = 1,
@@ -554,13 +560,8 @@ export interface TimeTick {
   label: string;
 }
 
-function formatUtcHhMm(ts: number): string {
-  const d = new Date(ts * 1000);
-  return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
-}
-
 /**
- * Generates evenly spaced wall-clock UTC time ticks inside [minTs, maxTs]
+ * Generates evenly spaced clock time ticks inside [minTs, maxTs]
  * that never collide or crowd plot boundaries.
  */
 export function computeEvenTimeTicks(
@@ -569,6 +570,8 @@ export function computeEvenTimeTicks(
   plotLeft: number,
   plotWidth: number,
   minGapPx = 72,
+  timeZoneMode: TimeZoneMode = "utc",
+  offsetMinutes?: number,
 ): TimeTick[] {
   if (!Number.isFinite(minTs) || !Number.isFinite(maxTs) || maxTs <= minTs || plotWidth <= 0) {
     return [];
@@ -577,7 +580,11 @@ export function computeEvenTimeTicks(
   const interval =
     span <= 2400 ? 300 : span <= 5400 ? 900 : span <= 14_400 ? 1800 : 3600;
 
-  const firstTick = Math.ceil(minTs / interval) * interval;
+  const offsetSec =
+    resolveTimeZoneOffsetMinutes(timeZoneMode, maxTs, offsetMinutes)
+      .offsetMinutes * 60;
+  const firstTick =
+    Math.ceil((minTs + offsetSec) / interval) * interval - offsetSec;
   const kept: TimeTick[] = [];
   let lastX = -Infinity;
 
@@ -585,7 +592,7 @@ export function computeEvenTimeTicks(
     const x = plotLeft + ((ts - minTs) / span) * plotWidth;
     if (x < plotLeft + 24 || x > plotLeft + plotWidth - 28) continue;
     if (x - lastX < minGapPx) continue;
-    kept.push({ ts, x, label: formatUtcHhMm(ts) });
+    kept.push({ ts, x, label: formatHhMm(ts, timeZoneMode, offsetMinutes) });
     lastX = x;
   }
 

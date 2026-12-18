@@ -1,4 +1,10 @@
 import { formatUsd, type OnChainMarket } from "./marketMath";
+import {
+  formatHhMmWithZone,
+  formatMonthDay,
+  formatShortDateWithZone,
+  type TimeZoneMode,
+} from "./timeFormat";
 
 export type MarketCadence = "1h" | "4h" | "daily" | "weekly";
 
@@ -34,25 +40,25 @@ const ASSET_FULL_NAMES: Record<string, string> = {
 
 const MONDAY_EPOCH_OFFSET = 345_600; // 1970-01-05 00:00:00 UTC
 
-function formatShortDateUtc(ts: number): string {
-  const d = new Date(ts * 1000);
-  const mon = d.toLocaleString("en-US", { month: "short", timeZone: "UTC" });
-  const day = d.getUTCDate();
-  const hh = String(d.getUTCHours()).padStart(2, "0");
-  const mm = String(d.getUTCMinutes()).padStart(2, "0");
-  return `${mon} ${day} · ${hh}:${mm} UTC`;
-}
-
 export function classifyMarketSchedule(
   market: Pick<OnChainMarket, "asset" | "strikeUsd" | "betting_close_ts" | "expiry_ts">,
+  timeZoneMode: TimeZoneMode = "utc",
+  offsetMinutes?: number,
 ): MarketScheduleMeta {
   const asset = market.asset.toUpperCase();
   const fullName = ASSET_FULL_NAMES[asset] ?? asset;
 
   if (market.expiry_ts <= 0 || market.strikeUsd <= 0) {
-    const closeStr = formatShortDateUtc(market.betting_close_ts);
-    const dClose = new Date(market.betting_close_ts * 1000);
-    const hhmmClose = `${String(dClose.getUTCHours()).padStart(2, "0")}:${String(dClose.getUTCMinutes()).padStart(2, "0")} UTC`;
+    const closeStr = formatShortDateWithZone(
+      market.betting_close_ts,
+      timeZoneMode,
+      offsetMinutes,
+    );
+    const hhmmClose = formatHhMmWithZone(
+      market.betting_close_ts,
+      timeZoneMode,
+      offsetMinutes,
+    );
     return {
       cadence: "1h",
       cadenceBadge: "1H ROUND",
@@ -94,9 +100,8 @@ export function classifyMarketSchedule(
   }
 
   const slug = `${asset.toLowerCase()}-updown-${cadence}-${exp}`;
-  const d = new Date(exp * 1000);
-  const hhmm = `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")} UTC`;
-  const monDay = `${d.toLocaleString("en-US", { month: "short", timeZone: "UTC" })} ${d.getUTCDate()}`;
+  const hhmm = formatHhMmWithZone(exp, timeZoneMode, offsetMinutes);
+  const monDay = formatMonthDay(exp, timeZoneMode, offsetMinutes);
 
   const question = `Will ${fullName} (${asset}) finish above ${formatUsd(market.strikeUsd, asset)} at ${hhmm} (${monDay})?`;
 
@@ -105,7 +110,7 @@ export function classifyMarketSchedule(
     cadenceBadge,
     slug,
     anchorRule,
-    shortDateUtc: formatShortDateUtc(exp),
+    shortDateUtc: formatShortDateWithZone(exp, timeZoneMode, offsetMinutes),
     question,
   };
 }
