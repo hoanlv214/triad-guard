@@ -4,6 +4,11 @@
   "buildCommand": "npm --prefix packages/web run build",
   "outputDirectory": "packages/web/dist",
   "framework": null,
+  "git": {
+    "deploymentEnabled": {
+      "main": true
+    }
+  },
   "rewrites": [
     {
       "source": "/((?!assets/|tokens/|favicon\\.svg|telemetry\\.json).*)",
