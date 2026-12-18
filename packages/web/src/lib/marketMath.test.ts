@@ -16,6 +16,10 @@ import {
   previewAmmSell,
   slicePointsByWindow,
   sortLiveMarkets,
+  stellarExpertContractUrl,
+  stellarExpertTxUrl,
+  stellarLabContractUrl,
+  stellarLabTxUrl,
 } from "./marketMath";
 
 describe("marketMath pari-mutuel & lifecycle helpers", () => {
@@ -306,5 +310,21 @@ describe("marketMath pari-mutuel & lifecycle helpers", () => {
       { id: 5, status: MarketStatus.Voided, betting_close_ts: 2000 },
     ];
     expect(sortLiveMarkets(input).map((m) => m.id)).toEqual([4, 3, 2, 5, 1]);
+  });
+
+  it("builds auto-loading Stellar Lab Testnet transaction deep-links", () => {
+    const hash = "5982eb817dcaff2c3a14155a053e7530da379d9f8f5d03d1c325f5251e4f585e";
+    const expected =
+      "https://lab.stellar.org/transaction/dashboard?$=network$id=testnet&label=Testnet&horizonUrl=https:////horizon-testnet.stellar.org&rpcUrl=https:////soroban-testnet.stellar.org&passphrase=Test%20SDF%20Network%20/;%20September%202015;&txDashboard$transactionHash=5982eb817dcaff2c3a14155a053e7530da379d9f8f5d03d1c325f5251e4f585e;;";
+    expect(stellarLabTxUrl(hash)).toBe(expected);
+    expect(stellarExpertTxUrl(hash)).toBe(expected);
+  });
+
+  it("builds auto-loading Stellar Lab Testnet contract explorer deep-links", () => {
+    const cid = "CBFSGRWRJVW2WD2RXTUEO3G3WCKIWZ3O7Z4CJTSVRYGXT4RPCM3BGCQW";
+    const expected =
+      "https://lab.stellar.org/smart-contracts/contract-explorer?$=network$id=testnet&label=Testnet&horizonUrl=https:////horizon-testnet.stellar.org&rpcUrl=https:////soroban-testnet.stellar.org&passphrase=Test%20SDF%20Network%20/;%20September%202015;&smartContracts$explorer$contractId=CBFSGRWRJVW2WD2RXTUEO3G3WCKIWZ3O7Z4CJTSVRYGXT4RPCM3BGCQW;;";
+    expect(stellarLabContractUrl(cid)).toBe(expected);
+    expect(stellarExpertContractUrl(cid)).toBe(expected);
   });
 });

@@ -56,6 +56,16 @@ def collect_checks() -> list[tuple[str, str]]:
         if entry.get("deploy_tx"):
             checks.append((f"deploy:{key}", entry["deploy_tx"]))
 
+    seen_hashes = {h for _, h in checks}
+    registry_pkgs = (deployments.get("stellar_registry") or {}).get("packages") or {}
+    for pkg_key, pkg in registry_pkgs.items():
+        if not isinstance(pkg, dict):
+            continue
+        tx = pkg.get("publish_tx")
+        if tx and tx not in seen_hashes:
+            checks.append((f"registry:{pkg_key}", tx))
+            seen_hashes.add(tx)
+
     if MARKETS_V3_PATH.exists():
         mv3 = json.loads(MARKETS_V3_PATH.read_text(encoding="utf-8"))
         seen_hashes = {h for _, h in checks}

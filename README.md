@@ -28,14 +28,22 @@ Deployer: `GCW7HYXJHY2XATQ3P2KJ3MTPKMQXWDV4Q3YVM7VMPKEEPANRDG2W6W4N` · Native `
 
 | Role | Contract ID | Type / Oracle Mode | Deploy Tx |
 | :--- | :--- | :--- | :--- |
-| **`price_guard_live_v2`** | [`CBFSGRWRJVW2WD2RXTUEO3G3WCKIWZ3O7Z4CJTSVRYGXT4RPCM3BGCQW`](https://stellar.expert/explorer/testnet/contract/CBFSGRWRJVW2WD2RXTUEO3G3WCKIWZ3O7Z4CJTSVRYGXT4RPCM3BGCQW) | Live 3-oracle SEP-40 + `guarded_price_since` | `93f3afe9dfca3fa81331457955fb490ee1f87e6e54306127ae65c0f4d81d91d4` |
-| **`binary_market_live_v3`** | [`CALU5XAAECTB5ZTHYLVUSB57D52CNTGZDNOTO333S3RKXTPPTIZIGJRV`](https://stellar.expert/explorer/testnet/contract/CALU5XAAECTB5ZTHYLVUSB57D52CNTGZDNOTO333S3RKXTPPTIZIGJRV) | Live 3-Oracle BTC 1h Pari-Mutuel (`XLM SAC`) | `c8756c40c10057614b0eaf39579762286897e6f8306563f5a1d577d0cfcbff26` |
-| **`binary_market_lab_v3`** | [`CCGOYDDGDG4FFA34DQWAPCOLBM2RGIX77RZPC3ZSSITG7DZUFYVFE67B`](https://stellar.expert/explorer/testnet/contract/CCGOYDDGDG4FFA34DQWAPCOLBM2RGIX77RZPC3ZSSITG7DZUFYVFE67B) | **Short Round · Mock Oracle (`lab_guard_v2`)** | `4296c07de841b2146f4c3fff6f09a204be803a9a13830848790befd75c3c5ce7` |
-| **`lab_guard_v2`** | [`CCJLLXH4URIN53KWR3B5XCDRLXUHJLA5YKEMAC4XWRK6WLLK4NGOALKZ`](https://stellar.expert/explorer/testnet/contract/CCJLLXH4URIN53KWR3B5XCDRLXUHJLA5YKEMAC4XWRK6WLLK4NGOALKZ) | 3-Feed Mock Oracle Guard (`BTC3`, `XLM3`, `XLM2`) | `40c843ed1a1214df6a986674a7f1338535448a967dc995ae56e50f281032838d` |
-| **`vault_live_v2`** | [`CBCNFAQB77OBQGI3JTLUK62VBB6KBMMXRMZP3LDZMSFGPOWZX6R3SX57`](https://stellar.expert/explorer/testnet/contract/CBCNFAQB77OBQGI3JTLUK62VBB6KBMMXRMZP3LDZMSFGPOWZX6R3SX57) | Real `XLM SAC` Collateral / `mUSD` Debt Vault | `4cc21313e384182b5f9f8d4df645a493aa989d72d84ec2622a0fd522d5164401` |
-| **`mock_usd_v2`** | [`CBQ7JMF6QW3VCAWK4GBBICO5PJYJHXB44DT6QBDUAM45UDGHMQZ2IG7Z`](https://stellar.expert/explorer/testnet/contract/CBQ7JMF6QW3VCAWK4GBBICO5PJYJHXB44DT6QBDUAM45UDGHMQZ2IG7Z) | Admin-Minted SEP-41 Testnet Mock USD (`mUSD`) | `c4a438244be31956f04885ce5feeccaedd97b514b3954025592d3bc493a58dcf` |
+| **`price_guard_live_v2`** | [`CBFSGRWRJVW2WD2RXTUEO3G3WCKIWZ3O7Z4CJTSVRYGXT4RPCM3BGCQW`](https://lab.stellar.org/smart-contracts/contract-explorer?$=network$id=testnet&label=Testnet&horizonUrl=https:////horizon-testnet.stellar.org&rpcUrl=https:////soroban-testnet.stellar.org&passphrase=Test%20SDF%20Network%20/;%20September%202015;&smartContracts$explorer$contractId=CBFSGRWRJVW2WD2RXTUEO3G3WCKIWZ3O7Z4CJTSVRYGXT4RPCM3BGCQW;;) | Live 3-oracle SEP-40 + `guarded_price_since` | `93f3afe9dfca3fa81331457955fb490ee1f87e6e54306127ae65c0f4d81d91d4` |
+| **`binary_market_live_v3`** | [`CALU5XAAECTB5ZTHYLVUSB57D52CNTGZDNOTO333S3RKXTPPTIZIGJRV`](https://lab.stellar.org/smart-contracts/contract-explorer?$=network$id=testnet&label=Testnet&horizonUrl=https:////horizon-testnet.stellar.org&rpcUrl=https:////soroban-testnet.stellar.org&passphrase=Test%20SDF%20Network%20/;%20September%202015;&smartContracts$explorer$contractId=CALU5XAAECTB5ZTHYLVUSB57D52CNTGZDNOTO333S3RKXTPPTIZIGJRV;;) | Live 3-Oracle BTC 1h Pari-Mutuel (`XLM SAC`) | `c8756c40c10057614b0eaf39579762286897e6f8306563f5a1d577d0cfcbff26` |
+| **`binary_market_lab_v3`** | [`CCGOYDDGDG4FFA34DQWAPCOLBM2RGIX77RZPC3ZSSITG7DZUFYVFE67B`](https://lab.stellar.org/smart-contracts/contract-explorer?$=network$id=testnet&label=Testnet&horizonUrl=https:////horizon-testnet.stellar.org&rpcUrl=https:////soroban-testnet.stellar.org&passphrase=Test%20SDF%20Network%20/;%20September%202015;&smartContracts$explorer$contractId=CCGOYDDGDG4FFA34DQWAPCOLBM2RGIX77RZPC3ZSSITG7DZUFYVFE67B;;) | **Short Round · Mock Oracle (`lab_guard_v2`)** | `4296c07de841b2146f4c3fff6f09a204be803a9a13830848790befd75c3c5ce7` |
+| **`lab_guard_v2`** | [`CCJLLXH4URIN53KWR3B5XCDRLXUHJLA5YKEMAC4XWRK6WLLK4NGOALKZ`](https://lab.stellar.org/smart-contracts/contract-explorer?$=network$id=testnet&label=Testnet&horizonUrl=https:////horizon-testnet.stellar.org&rpcUrl=https:////soroban-testnet.stellar.org&passphrase=Test%20SDF%20Network%20/;%20September%202015;&smartContracts$explorer$contractId=CCJLLXH4URIN53KWR3B5XCDRLXUHJLA5YKEMAC4XWRK6WLLK4NGOALKZ;;) | 3-Feed Mock Oracle Guard (`BTC3`, `XLM3`, `XLM2`) | `40c843ed1a1214df6a986674a7f1338535448a967dc995ae56e50f281032838d` |
+| **`vault_live_v2`** | [`CBCNFAQB77OBQGI3JTLUK62VBB6KBMMXRMZP3LDZMSFGPOWZX6R3SX57`](https://lab.stellar.org/smart-contracts/contract-explorer?$=network$id=testnet&label=Testnet&horizonUrl=https:////horizon-testnet.stellar.org&rpcUrl=https:////soroban-testnet.stellar.org&passphrase=Test%20SDF%20Network%20/;%20September%202015;&smartContracts$explorer$contractId=CBCNFAQB77OBQGI3JTLUK62VBB6KBMMXRMZP3LDZMSFGPOWZX6R3SX57;;) | Real `XLM SAC` Collateral / `mUSD` Debt Vault | `4cc21313e384182b5f9f8d4df645a493aa989d72d84ec2622a0fd522d5164401` |
+| **`mock_usd_v2`** | [`CBQ7JMF6QW3VCAWK4GBBICO5PJYJHXB44DT6QBDUAM45UDGHMQZ2IG7Z`](https://lab.stellar.org/smart-contracts/contract-explorer?$=network$id=testnet&label=Testnet&horizonUrl=https:////horizon-testnet.stellar.org&rpcUrl=https:////soroban-testnet.stellar.org&passphrase=Test%20SDF%20Network%20/;%20September%202015;&smartContracts$explorer$contractId=CBQ7JMF6QW3VCAWK4GBBICO5PJYJHXB44DT6QBDUAM45UDGHMQZ2IG7Z;;) | Admin-Minted SEP-41 Testnet Mock USD (`mUSD`) | `c4a438244be31956f04885ce5feeccaedd97b514b3954025592d3bc493a58dcf` |
 
-Full tx hashes (`L1–L3` Binary Market proofs, `S1–S7` Vault Attack Lab, `vault_live_v2`, and upstream Testnet oracles) are recorded in [`docs/evidence.md`](./docs/evidence.md) and [`docs/market-results-v3.json`](./docs/market-results-v3.json).
+Full tx hashes (`L1–L3` Binary Market proofs, `S1–S7` Vault Attack Lab, `vault_live_v2`, Stellar Registry publications, and upstream Testnet oracles) are recorded in [`docs/evidence.md`](./docs/evidence.md), [`docs/security-standards.md`](./docs/security-standards.md), and [`docs/market-results-v3.json`](./docs/market-results-v3.json).
+
+### Stellar Registry Packages (Testnet · `stellar-registry-cli v0.3.3`)
+
+- `unverified/triad-price-guard@2.0.0` (`eda225f0...1dcc5`) · tx [`cbc0fcd0...`](https://lab.stellar.org/transaction/dashboard?$=network$id=testnet&label=Testnet&horizonUrl=https:////horizon-testnet.stellar.org&rpcUrl=https:////soroban-testnet.stellar.org&passphrase=Test%20SDF%20Network%20/;%20September%202015;&txDashboard$transactionHash=cbc0fcd0c0f1f4c15f9c8e16d52cf1c2537cda6c95b3e5ec4aa5aba99214861a;;)
+- `unverified/triad-binary-market@3.0.0` (`2f94307f...6480`) · tx [`a83fb7ca...`](https://lab.stellar.org/transaction/dashboard?$=network$id=testnet&label=Testnet&horizonUrl=https:////horizon-testnet.stellar.org&rpcUrl=https:////soroban-testnet.stellar.org&passphrase=Test%20SDF%20Network%20/;%20September%202015;&txDashboard$transactionHash=a83fb7ca3f6dedae3918070ad033950c292ca40eb8e67ecda01b41d4549f454b;;)
+- `unverified/triad-lending-vault@2.0.0` (`272b6d41...c08cbf`) · tx [`16668034...`](https://lab.stellar.org/transaction/dashboard?$=network$id=testnet&label=Testnet&horizonUrl=https:////horizon-testnet.stellar.org&rpcUrl=https:////soroban-testnet.stellar.org&passphrase=Test%20SDF%20Network%20/;%20September%202015;&txDashboard$transactionHash=16668034b27b831ccdc163c9d058b197a396b2affe7053a777c31312fc3e658c;;)
+
+Verify any package hash directly: `stellar registry fetch-hash unverified/triad-price-guard --network testnet` ([rgstry.xyz](https://rgstry.xyz)).
 
 ### Current Live Round Status (`binary_market_live_v3`)
 
@@ -95,7 +103,7 @@ git clone https://github.com/hoanlv214/triad-guard.git && cd triad-guard
 # Windows PowerShell: .\scripts\judge.ps1   |   Cross-platform: npm run judge
 ```
 
-Verifies git provenance & zero secrets (`S...`), all 72 Rust/Soroban tests, 22 Web Vitest tests + TypeScript/Vite build, all 45 Stellar Testnet Horizon deploy/proof tx hashes, and live Vercel + Testnet RPC health.
+Verifies git provenance & zero secrets (`S...`), all 72 Rust/Soroban tests, 42 Web Vitest tests + TypeScript/Vite build, all 48 Stellar Testnet Horizon deploy/registry/proof tx hashes, and live Vercel + Testnet RPC health.
 
 ### Prerequisites
 - Rust (`wasm32v1-none` target: `rustup target add wasm32v1-none`), Node.js `v20+`, Python `3.10+`
@@ -105,7 +113,7 @@ Verifies git provenance & zero secrets (`S...`), all 72 Rust/Soroban tests, 22 W
 git clone https://github.com/hoanlv214/triad-guard.git && cd triad-guard
 npm install
 
-# 1. Run all unit + proptests (72 Rust tests across 7 crates + 22 Web Vitest tests = 94 tests, 0 warnings)
+# 1. Run all unit + proptests (72 Rust tests across 7 crates + 42 Web Vitest tests = 114 tests, 0 warnings)
 npm test
 
 # 2. Verify all deployed contract & proof tx hashes live against Stellar Testnet Horizon (no keys needed)
@@ -152,5 +160,6 @@ npm run keeper
 ## License & Legal
 
 - **Open-Source License:** [MIT License](./LICENSE)
+- **DeFi Security Alignment:** [`docs/security-standards.md`](./docs/security-standards.md) (SDF 2026 DeFi security standards, SEP-40 & Blend composability, Stellar Registry provenance, 2026 oracle audit)
 - **Terms of Use:** [`docs/TERMS.md`](./docs/TERMS.md) (Testnet experimental software, non-custodial execution, risk & mock disclosures)
 - **Privacy Policy:** [`docs/PRIVACY.md`](./docs/PRIVACY.md) (Zero first-party database, client-side RPC & public ledger transparency)

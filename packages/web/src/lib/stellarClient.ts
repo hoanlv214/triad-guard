@@ -15,6 +15,13 @@ import type {
   OnChainPosition,
   MarketStatus,
 } from "./marketMath";
+import {
+  parseSep40Metadata,
+  type Sep40AssetEntry,
+  type Sep40Metadata,
+} from "./sep40";
+
+export type { Sep40AssetEntry, Sep40Metadata };
 
 export interface OnChainSourceReport {
   id: string;
@@ -248,6 +255,19 @@ export async function fetchSep40LastPrice(
     priceUsd: Number(price14) / 1e14,
     timestamp: toNum(raw.timestamp),
   };
+}
+
+export async function fetchSep40Metadata(
+  contractId: string,
+  sourceAddress: string,
+): Promise<Sep40Metadata> {
+  const [decimals, base, resolution, assets] = await Promise.all([
+    simulateContractCall(contractId, sourceAddress, "decimals", []),
+    simulateContractCall(contractId, sourceAddress, "base", []),
+    simulateContractCall(contractId, sourceAddress, "resolution", []),
+    simulateContractCall(contractId, sourceAddress, "assets", []),
+  ]);
+  return parseSep40Metadata({ decimals, base, resolution, assets });
 }
 
 export async function fetchMarketCount(contractId: string, sourceAddress: string): Promise<number> {

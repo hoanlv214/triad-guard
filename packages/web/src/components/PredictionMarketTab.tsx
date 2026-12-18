@@ -1544,7 +1544,7 @@ export const PredictionMarketTab: React.FC<Props> = ({
                     rel="noreferrer"
                     className="mt-1 inline-flex items-center gap-1 font-mono underline"
                   >
-                    View on Stellar Expert <ExternalLink className="h-3 w-3" />
+                    View on Stellar Lab <ExternalLink className="h-3 w-3" />
                   </a>
                 )}
               </div>
@@ -1758,7 +1758,7 @@ export const PredictionMarketTab: React.FC<Props> = ({
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-xl border border-[#00BEF0]/30 bg-[#00BEF0]/10 px-3 py-1.5 text-xs font-semibold text-[#00BEF0] hover:bg-[#00BEF0]/20 transition"
               >
-                Explore Active Contract on Stellar Expert <ExternalLink className="h-3.5 w-3.5" />
+                Explore Active Contract on Stellar Lab <ExternalLink className="h-3.5 w-3.5" />
               </a>
             </div>
           </div>

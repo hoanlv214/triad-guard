@@ -291,5 +291,34 @@
     "required_min_sources": 2,
     "guard_decision": "FailClosed_MinSources2",
     "note": "Reflector publishes SOL/USD on Stellar Testnet, but neither RedStone Adapter nor Chainlink Testnet proxy lists SOL/USD; TriadGuard blocks single-oracle markets."
+  },
+  "stellar_registry": {
+    "network": "testnet",
+    "cli_version": "0.3.3",
+    "registry_contract_id": "CDBL7MNO7UI5OAAIC67UIWKQ4P3S6RVQSFCQXUHUW6TOFCXSYRPNHY4S",
+    "explorer_url": "https://rgstry.xyz",
+    "packages": {
+      "price_guard": {
+        "wasm_name": "unverified/triad-price-guard",
+        "version": "2.0.0",
+        "wasm_hash": "eda225f0a5ab95e895790b84e8828002f28bc22768c6f694192d9cdfddc1dcc5",
+        "publish_tx": "cbc0fcd0c0f1f4c15f9c8e16d52cf1c2537cda6c95b3e5ec4aa5aba99214861a",
+        "canonical_contract_id": "CBFSGRWRJVW2WD2RXTUEO3G3WCKIWZ3O7Z4CJTSVRYGXT4RPCM3BGCQW"
+      },
+      "binary_market": {
+        "wasm_name": "unverified/triad-binary-market",
+        "version": "3.0.0",
+        "wasm_hash": "2f94307f72b206858e8ecd36b8826e82498d993529fcf777e7d6ade7b3676480",
+        "publish_tx": "a83fb7ca3f6dedae3918070ad033950c292ca40eb8e67ecda01b41d4549f454b",
+        "canonical_contract_id": "CALU5XAAECTB5ZTHYLVUSB57D52CNTGZDNOTO333S3RKXTPPTIZIGJRV"
+      },
+      "lending_vault": {
+        "wasm_name": "unverified/triad-lending-vault",
+        "version": "2.0.0",
+        "wasm_hash": "272b6d4117d99b7f85a57d392ee2168067c7882d5857fd8562a43e23cce08cbf",
+        "publish_tx": "16668034b27b831ccdc163c9d058b197a396b2affe7053a777c31312fc3e658c",
+        "canonical_contract_id": "CBCNFAQB77OBQGI3JTLUK62VBB6KBMMXRMZP3LDZMSFGPOWZX6R3SX57"
+      }
+    }
   }
 }

@@ -1,5 +1,5 @@
 {
-  "count": 174,
+  "count": 183,
   "window_start": "2026-12-17T09:35:44.816256Z",
   "window_end": "2026-12-17T12:27:15.761417Z",
   "records": [
@@ -15723,6 +15723,1149 @@
             }
           },
           "max_spread_bps": 19.51
+        }
+      }
+    },
+    {
+      "polled_at": "2026-12-18T01:13:17.410015Z",
+      "polled_ts": 1797556397,
+      "gap_detected": true,
+      "btc": {
+        "sources": {
+          "reflector": {
+            "ok": true,
+            "price": 45209.91560762488,
+            "age_s": 197
+          },
+          "redstone": {
+            "ok": true,
+            "price": 45159.62230747,
+            "age_s": 3737
+          },
+          "chainlink": {
+            "ok": true,
+            "price": 45158.907996552676,
+            "age_s": 3738
+          }
+        },
+        "max_spread_bps": 11.3
+      },
+      "eth": {
+        "sources": {
+          "reflector": {
+            "ok": true,
+            "price": 1450.6559656728894,
+            "age_s": 197
+          },
+          "redstone": {
+            "ok": true,
+            "price": 1449.2167449,
+            "age_s": 3667
+          },
+          "chainlink": {
+            "ok": true,
+            "price": 1445.683037935,
+            "age_s": 93
+          }
+        },
+        "max_spread_bps": 34.4
+      },
+      "xlm": {
+        "sources": {
+          "reflector": {
+            "ok": true,
+            "price": 0.12086706014517,
+            "age_s": 197
+          },
+          "redstone": {
+            "ok": true,
+            "price": 0.12037862,
+            "age_s": 97
+          },
+          "chainlink": {
+            "ok": true,
+            "price": 0.1204009556258875,
+            "age_s": 153
+          }
+        },
+        "max_spread_bps": 40.58
+      },
+      "mainnet": {
+        "btc": {
+          "sources": {
+            "reflector": {
+              "ok": true,
+              "price": 45201.39523871647,
+              "age_s": 197
+            },
+            "redstone": {
+              "ok": true,
+              "price": 45136.5669396,
+              "age_s": 155
+            },
+            "chainlink": {
+              "ok": true,
+              "price": 45258.947982022866,
+              "age_s": 3648
+            }
+          },
+          "max_spread_bps": 27.11
+        },
+        "eth": {
+          "sources": {
+            "reflector": {
+              "ok": true,
+              "price": 1450.692567529661,
+              "age_s": 197
+            },
+            "redstone": {
+              "ok": true,
+              "price": 1446.60699957,
+              "age_s": 155
+            },
+            "chainlink": {
+              "ok": true,
+              "price": 1445.683037935,
+              "age_s": 93
+            }
+          },
+          "max_spread_bps": 34.65
+        },
+        "xlm": {
+          "sources": {
+            "reflector": {
+              "ok": true,
+              "price": 0.12103576942116,
+              "age_s": 197
+            },
+            "redstone": {
+              "ok": true,
+              "price": 0.12051171,
+              "age_s": 177
+            },
+            "chainlink": {
+              "ok": true,
+              "price": 0.1204005545605698,
+              "age_s": 153
+            }
+          },
+          "max_spread_bps": 52.76
+        }
+      }
+    },
+    {
+      "polled_at": "2026-12-18T01:14:17.462120Z",
+      "polled_ts": 1797556457,
+      "gap_detected": false,
+      "btc": {
+        "sources": {
+          "reflector": {
+            "ok": true,
+            "price": 45209.91560762488,
+            "age_s": 257
+          },
+          "redstone": {
+            "ok": true,
+            "price": 45159.62230747,
+            "age_s": 3797
+          },
+          "chainlink": {
+            "ok": true,
+            "price": 45158.907996552676,
+            "age_s": 3798
+          }
+        },
+        "max_spread_bps": 11.3
+      },
+      "eth": {
+        "sources": {
+          "reflector": {
+            "ok": true,
+            "price": 1450.6559656728894,
+            "age_s": 257
+          },
+          "redstone": {
+            "ok": true,
+            "price": 1449.2167449,
+            "age_s": 3727
+          },
+          "chainlink": {
+            "ok": true,
+            "price": 1445.683037935,
+            "age_s": 153
+          }
+        },
+        "max_spread_bps": 34.4
+      },
+      "xlm": {
+        "sources": {
+          "reflector": {
+            "ok": true,
+            "price": 0.12086706014517,
+            "age_s": 257
+          },
+          "redstone": {
+            "ok": true,
+            "price": 0.12037862,
+            "age_s": 157
+          },
+          "chainlink": {
+            "ok": true,
+            "price": 0.1204009556258875,
+            "age_s": 213
+          }
+        },
+        "max_spread_bps": 40.58
+      },
+      "mainnet": {
+        "btc": {
+          "sources": {
+            "reflector": {
+              "ok": true,
+              "price": 45201.39523871647,
+              "age_s": 257
+            },
+            "redstone": {
+              "ok": true,
+              "price": 45136.5669396,
+              "age_s": 215
+            },
+            "chainlink": {
+              "ok": true,
+              "price": 45258.947982022866,
+              "age_s": 3708
+            }
+          },
+          "max_spread_bps": 27.11
+        },
+        "eth": {
+          "sources": {
+            "reflector": {
+              "ok": true,
+              "price": 1450.692567529661,
+              "age_s": 257
+            },
+            "redstone": {
+              "ok": true,
+              "price": 1446.60699957,
+              "age_s": 215
+            },
+            "chainlink": {
+              "ok": true,
+              "price": 1445.683037935,
+              "age_s": 153
+            }
+          },
+          "max_spread_bps": 34.65
+        },
+        "xlm": {
+          "sources": {
+            "reflector": {
+              "ok": true,
+              "price": 0.12103576942116,
+              "age_s": 257
+            },
+            "redstone": {
+              "ok": true,
+              "price": 0.12051171,
+              "age_s": 237
+            },
+            "chainlink": {
+              "ok": true,
+              "price": 0.1204005545605698,
+              "age_s": 213
+            }
+          },
+          "max_spread_bps": 52.76
+        }
+      }
+    },
+    {
+      "polled_at": "2026-12-18T01:15:17.471648Z",
+      "polled_ts": 1797556517,
+      "gap_detected": false,
+      "btc": {
+        "sources": {
+          "reflector": {
+            "ok": true,
+            "price": 45209.91560762488,
+            "age_s": 317
+          },
+          "redstone": {
+            "ok": true,
+            "price": 45159.62230747,
+            "age_s": 3857
+          },
+          "chainlink": {
+            "ok": true,
+            "price": 45158.907996552676,
+            "age_s": 3858
+          }
+        },
+        "max_spread_bps": 11.3
+      },
+      "eth": {
+        "sources": {
+          "reflector": {
+            "ok": true,
+            "price": 1450.6559656728894,
+            "age_s": 317
+          },
+          "redstone": {
+            "ok": true,
+            "price": 1449.2167449,
+            "age_s": 3787
+          },
+          "chainlink": {
+            "ok": true,
+            "price": 1445.683037935,
+            "age_s": 213
+          }
+        },
+        "max_spread_bps": 34.4
+      },
+      "xlm": {
+        "sources": {
+          "reflector": {
+            "ok": true,
+            "price": 0.12086706014517,
+            "age_s": 317
+          },
+          "redstone": {
+            "ok": true,
+            "price": 0.12037862,
+            "age_s": 217
+          },
+          "chainlink": {
+            "ok": true,
+            "price": 0.1204009556258875,
+            "age_s": 273
+          }
+        },
+        "max_spread_bps": 40.58
+      },
+      "mainnet": {
+        "btc": {
+          "sources": {
+            "reflector": {
+              "ok": true,
+              "price": 45201.39523871647,
+              "age_s": 317
+            },
+            "redstone": {
+              "ok": true,
+              "price": 45136.5669396,
+              "age_s": 275
+            },
+            "chainlink": {
+              "ok": true,
+              "price": 45258.947982022866,
+              "age_s": 3768
+            }
+          },
+          "max_spread_bps": 27.11
+        },
+        "eth": {
+          "sources": {
+            "reflector": {
+              "ok": true,
+              "price": 1450.692567529661,
+              "age_s": 317
+            },
+            "redstone": {
+              "ok": true,
+              "price": 1446.60699957,
+              "age_s": 275
+            },
+            "chainlink": {
+              "ok": true,
+              "price": 1445.683037935,
+              "age_s": 213
+            }
+          },
+          "max_spread_bps": 34.65
+        },
+        "xlm": {
+          "sources": {
+            "reflector": {
+              "ok": true,
+              "price": 0.12103576942116,
+              "age_s": 317
+            },
+            "redstone": {
+              "ok": true,
+              "price": 0.12051171,
+              "age_s": 297
+            },
+            "chainlink": {
+              "ok": true,
+              "price": 0.1204005545605698,
+              "age_s": 273
+            }
+          },
+          "max_spread_bps": 52.76
+        }
+      }
+    },
+    {
+      "polled_at": "2026-12-18T01:16:17.472205Z",
+      "polled_ts": 1797556577,
+      "gap_detected": false,
+      "btc": {
+        "sources": {
+          "reflector": {
+            "ok": true,
+            "price": 45166.892747409904,
+            "age_s": 77
+          },
+          "redstone": {
+            "ok": true,
+            "price": 45159.62230747,
+            "age_s": 3917
+          },
+          "chainlink": {
+            "ok": true,
+            "price": 45158.907996552676,
+            "age_s": 3918
+          }
+        },
+        "max_spread_bps": 1.77
+      },
+      "eth": {
+        "sources": {
+          "reflector": {
+            "ok": true,
+            "price": 1447.2022150428668,
+            "age_s": 77
+          },
+          "redstone": {
+            "ok": true,
+            "price": 1449.2167449,
+            "age_s": 3847
+          },
+          "chainlink": {
+            "ok": true,
+            "price": 1445.683037935,
+            "age_s": 273
+          }
+        },
+        "max_spread_bps": 24.44
+      },
+      "xlm": {
+        "sources": {
+          "reflector": {
+            "ok": true,
+            "price": 0.12048306738293,
+            "age_s": 77
+          },
+          "redstone": {
+            "ok": true,
+            "price": 0.12037862,
+            "age_s": 277
+          },
+          "chainlink": {
+            "ok": true,
+            "price": 0.1204009556258875,
+            "age_s": 333
+          }
+        },
+        "max_spread_bps": 8.68
+      },
+      "mainnet": {
+        "btc": {
+          "sources": {
+            "reflector": {
+              "ok": true,
+              "price": 45146.713330758736,
+              "age_s": 77
+            },
+            "redstone": {
+              "ok": true,
+              "price": 45220.3260712,
+              "age_s": 13
+            },
+            "chainlink": {
+              "ok": true,
+              "price": 45258.947982022866,
+              "age_s": 3828
+            }
+          },
+          "max_spread_bps": 24.86
+        },
+        "eth": {
+          "sources": {
+            "reflector": {
+              "ok": true,
+              "price": 1447.2958231400485,
+              "age_s": 77
+            },
+            "redstone": {
+              "ok": true,
+              "price": 1449.9645212,
+              "age_s": 13
+            },
+            "chainlink": {
+              "ok": true,
+              "price": 1445.683037935,
+              "age_s": 273
+            }
+          },
+          "max_spread_bps": 29.62
+        },
+        "xlm": {
+          "sources": {
+            "reflector": {
+              "ok": true,
+              "price": 0.12056419042594,
+              "age_s": 77
+            },
+            "redstone": {
+              "ok": true,
+              "price": 0.12051171,
+              "age_s": 357
+            },
+            "chainlink": {
+              "ok": true,
+              "price": 0.1204005545605698,
+              "age_s": 333
+            }
+          },
+          "max_spread_bps": 13.59
+        }
+      }
+    },
+    {
+      "polled_at": "2026-12-18T01:17:17.478016Z",
+      "polled_ts": 1797556637,
+      "gap_detected": false,
+      "btc": {
+        "sources": {
+          "reflector": {
+            "ok": true,
+            "price": 45166.892747409904,
+            "age_s": 137
+          },
+          "redstone": {
+            "ok": true,
+            "price": 45159.62230747,
+            "age_s": 3977
+          },
+          "chainlink": {
+            "ok": true,
+            "price": 45158.907996552676,
+            "age_s": 3978
+          }
+        },
+        "max_spread_bps": 1.77
+      },
+      "eth": {
+        "sources": {
+          "reflector": {
+            "ok": true,
+            "price": 1447.2022150428668,
+            "age_s": 137
+          },
+          "redstone": {
+            "ok": true,
+            "price": 1449.2167449,
+            "age_s": 3907
+          },
+          "chainlink": {
+            "ok": true,
+            "price": 1445.683037935,
+            "age_s": 333
+          }
+        },
+        "max_spread_bps": 24.44
+      },
+      "xlm": {
+        "sources": {
+          "reflector": {
+            "ok": true,
+            "price": 0.12048306738293,
+            "age_s": 137
+          },
+          "redstone": {
+            "ok": true,
+            "price": 0.12037862,
+            "age_s": 337
+          },
+          "chainlink": {
+            "ok": true,
+            "price": 0.1204009556258875,
+            "age_s": 393
+          }
+        },
+        "max_spread_bps": 8.68
+      },
+      "mainnet": {
+        "btc": {
+          "sources": {
+            "reflector": {
+              "ok": true,
+              "price": 45146.713330758736,
+              "age_s": 137
+            },
+            "redstone": {
+              "ok": true,
+              "price": 45220.3260712,
+              "age_s": 73
+            },
+            "chainlink": {
+              "ok": true,
+              "price": 45258.947982022866,
+              "age_s": 3888
+            }
+          },
+          "max_spread_bps": 24.86
+        },
+        "eth": {
+          "sources": {
+            "reflector": {
+              "ok": true,
+              "price": 1447.2958231400485,
+              "age_s": 137
+            },
+            "redstone": {
+              "ok": true,
+              "price": 1449.9645212,
+              "age_s": 73
+            },
+            "chainlink": {
+              "ok": true,
+              "price": 1445.683037935,
+              "age_s": 333
+            }
+          },
+          "max_spread_bps": 29.62
+        },
+        "xlm": {
+          "sources": {
+            "reflector": {
+              "ok": true,
+              "price": 0.12056419042594,
+              "age_s": 137
+            },
+            "redstone": {
+              "ok": true,
+              "price": 0.12051171,
+              "age_s": 417
+            },
+            "chainlink": {
+              "ok": true,
+              "price": 0.1204005545605698,
+              "age_s": 393
+            }
+          },
+          "max_spread_bps": 13.59
+        }
+      }
+    },
+    {
+      "polled_at": "2026-12-18T01:18:17.473857Z",
+      "polled_ts": 1797556697,
+      "gap_detected": false,
+      "btc": {
+        "sources": {
+          "reflector": {
+            "ok": true,
+            "price": 45166.892747409904,
+            "age_s": 197
+          },
+          "redstone": {
+            "ok": true,
+            "price": 45159.62230747,
+            "age_s": 4037
+          },
+          "chainlink": {
+            "ok": true,
+            "price": 45158.907996552676,
+            "age_s": 4038
+          }
+        },
+        "max_spread_bps": 1.77
+      },
+      "eth": {
+        "sources": {
+          "reflector": {
+            "ok": true,
+            "price": 1447.2022150428668,
+            "age_s": 197
+          },
+          "redstone": {
+            "ok": true,
+            "price": 1449.2167449,
+            "age_s": 3967
+          },
+          "chainlink": {
+            "ok": true,
+            "price": 1445.683037935,
+            "age_s": 393
+          }
+        },
+        "max_spread_bps": 24.44
+      },
+      "xlm": {
+        "sources": {
+          "reflector": {
+            "ok": true,
+            "price": 0.12048306738293,
+            "age_s": 197
+          },
+          "redstone": {
+            "ok": true,
+            "price": 0.12037862,
+            "age_s": 397
+          },
+          "chainlink": {
+            "ok": true,
+            "price": 0.1204009556258875,
+            "age_s": 453
+          }
+        },
+        "max_spread_bps": 8.68
+      },
+      "mainnet": {
+        "btc": {
+          "sources": {
+            "reflector": {
+              "ok": true,
+              "price": 45146.713330758736,
+              "age_s": 197
+            },
+            "redstone": {
+              "ok": true,
+              "price": 45220.3260712,
+              "age_s": 133
+            },
+            "chainlink": {
+              "ok": true,
+              "price": 45258.947982022866,
+              "age_s": 3948
+            }
+          },
+          "max_spread_bps": 24.86
+        },
+        "eth": {
+          "sources": {
+            "reflector": {
+              "ok": true,
+              "price": 1447.2958231400485,
+              "age_s": 197
+            },
+            "redstone": {
+              "ok": true,
+              "price": 1449.9645212,
+              "age_s": 133
+            },
+            "chainlink": {
+              "ok": true,
+              "price": 1445.683037935,
+              "age_s": 393
+            }
+          },
+          "max_spread_bps": 29.62
+        },
+        "xlm": {
+          "sources": {
+            "reflector": {
+              "ok": true,
+              "price": 0.12056419042594,
+              "age_s": 197
+            },
+            "redstone": {
+              "ok": true,
+              "price": 0.12051171,
+              "age_s": 477
+            },
+            "chainlink": {
+              "ok": true,
+              "price": 0.1204005545605698,
+              "age_s": 453
+            }
+          },
+          "max_spread_bps": 13.59
+        }
+      }
+    },
+    {
+      "polled_at": "2026-12-18T01:19:17.482340Z",
+      "polled_ts": 1797556757,
+      "gap_detected": false,
+      "btc": {
+        "sources": {
+          "reflector": {
+            "ok": true,
+            "price": 45166.892747409904,
+            "age_s": 257
+          },
+          "redstone": {
+            "ok": true,
+            "price": 45159.62230747,
+            "age_s": 4097
+          },
+          "chainlink": {
+            "ok": true,
+            "price": 45158.907996552676,
+            "age_s": 4098
+          }
+        },
+        "max_spread_bps": 1.77
+      },
+      "eth": {
+        "sources": {
+          "reflector": {
+            "ok": true,
+            "price": 1447.2022150428668,
+            "age_s": 257
+          },
+          "redstone": {
+            "ok": true,
+            "price": 1449.2167449,
+            "age_s": 4027
+          },
+          "chainlink": {
+            "ok": true,
+            "price": 1445.683037935,
+            "age_s": 453
+          }
+        },
+        "max_spread_bps": 24.44
+      },
+      "xlm": {
+        "sources": {
+          "reflector": {
+            "ok": true,
+            "price": 0.12048306738293,
+            "age_s": 257
+          },
+          "redstone": {
+            "ok": true,
+            "price": 0.12037862,
+            "age_s": 457
+          },
+          "chainlink": {
+            "ok": true,
+            "price": 0.1204009556258875,
+            "age_s": 513
+          }
+        },
+        "max_spread_bps": 8.68
+      },
+      "mainnet": {
+        "btc": {
+          "sources": {
+            "reflector": {
+              "ok": true,
+              "price": 45146.713330758736,
+              "age_s": 257
+            },
+            "redstone": {
+              "ok": true,
+              "price": 45220.3260712,
+              "age_s": 193
+            },
+            "chainlink": {
+              "ok": true,
+              "price": 45258.947982022866,
+              "age_s": 4008
+            }
+          },
+          "max_spread_bps": 24.86
+        },
+        "eth": {
+          "sources": {
+            "reflector": {
+              "ok": true,
+              "price": 1447.2958231400485,
+              "age_s": 257
+            },
+            "redstone": {
+              "ok": true,
+              "price": 1449.9645212,
+              "age_s": 193
+            },
+            "chainlink": {
+              "ok": true,
+              "price": 1445.683037935,
+              "age_s": 453
+            }
+          },
+          "max_spread_bps": 29.62
+        },
+        "xlm": {
+          "sources": {
+            "reflector": {
+              "ok": true,
+              "price": 0.12056419042594,
+              "age_s": 257
+            },
+            "redstone": {
+              "ok": true,
+              "price": 0.12051171,
+              "age_s": 537
+            },
+            "chainlink": {
+              "ok": true,
+              "price": 0.1204005545605698,
+              "age_s": 513
+            }
+          },
+          "max_spread_bps": 13.59
+        }
+      }
+    },
+    {
+      "polled_at": "2026-12-18T01:20:17.476319Z",
+      "polled_ts": 1797556817,
+      "gap_detected": false,
+      "btc": {
+        "sources": {
+          "reflector": {
+            "ok": true,
+            "price": 45166.892747409904,
+            "age_s": 317
+          },
+          "redstone": {
+            "ok": true,
+            "price": 45159.62230747,
+            "age_s": 4157
+          },
+          "chainlink": {
+            "ok": true,
+            "price": 45158.907996552676,
+            "age_s": 4158
+          }
+        },
+        "max_spread_bps": 1.77
+      },
+      "eth": {
+        "sources": {
+          "reflector": {
+            "ok": true,
+            "price": 1447.2022150428668,
+            "age_s": 317
+          },
+          "redstone": {
+            "ok": true,
+            "price": 1449.2167449,
+            "age_s": 4087
+          },
+          "chainlink": {
+            "ok": true,
+            "price": 1445.683037935,
+            "age_s": 513
+          }
+        },
+        "max_spread_bps": 24.44
+      },
+      "xlm": {
+        "sources": {
+          "reflector": {
+            "ok": true,
+            "price": 0.12048306738293,
+            "age_s": 317
+          },
+          "redstone": {
+            "ok": true,
+            "price": 0.12037862,
+            "age_s": 517
+          },
+          "chainlink": {
+            "ok": true,
+            "price": 0.1204009556258875,
+            "age_s": 573
+          }
+        },
+        "max_spread_bps": 8.68
+      },
+      "mainnet": {
+        "btc": {
+          "sources": {
+            "reflector": {
+              "ok": true,
+              "price": 45146.713330758736,
+              "age_s": 317
+            },
+            "redstone": {
+              "ok": true,
+              "price": 45220.3260712,
+              "age_s": 253
+            },
+            "chainlink": {
+              "ok": true,
+              "price": 45258.947982022866,
+              "age_s": 4068
+            }
+          },
+          "max_spread_bps": 24.86
+        },
+        "eth": {
+          "sources": {
+            "reflector": {
+              "ok": true,
+              "price": 1447.2958231400485,
+              "age_s": 317
+            },
+            "redstone": {
+              "ok": true,
+              "price": 1449.9645212,
+              "age_s": 253
+            },
+            "chainlink": {
+              "ok": true,
+              "price": 1445.683037935,
+              "age_s": 513
+            }
+          },
+          "max_spread_bps": 29.62
+        },
+        "xlm": {
+          "sources": {
+            "reflector": {
+              "ok": true,
+              "price": 0.12056419042594,
+              "age_s": 317
+            },
+            "redstone": {
+              "ok": true,
+              "price": 0.12031382,
+              "age_s": 17
+            },
+            "chainlink": {
+              "ok": true,
+              "price": 0.1204005545605698,
+              "age_s": 573
+            }
+          },
+          "max_spread_bps": 20.81
+        }
+      }
+    },
+    {
+      "polled_at": "2026-12-18T01:21:17.472326Z",
+      "polled_ts": 1797556877,
+      "gap_detected": false,
+      "btc": {
+        "sources": {
+          "reflector": {
+            "ok": true,
+            "price": 45251.17029277578,
+            "age_s": 77
+          },
+          "redstone": {
+            "ok": true,
+            "price": 45159.62230747,
+            "age_s": 4217
+          },
+          "chainlink": {
+            "ok": true,
+            "price": 45158.907996552676,
+            "age_s": 4218
+          }
+        },
+        "max_spread_bps": 20.43
+      },
+      "eth": {
+        "sources": {
+          "reflector": {
+            "ok": true,
+            "price": 1449.483185291098,
+            "age_s": 77
+          },
+          "redstone": {
+            "ok": true,
+            "price": 1449.2167449,
+            "age_s": 4147
+          },
+          "chainlink": {
+            "ok": true,
+            "price": 1445.683037935,
+            "age_s": 573
+          }
+        },
+        "max_spread_bps": 26.29
+      },
+      "xlm": {
+        "sources": {
+          "reflector": {
+            "ok": true,
+            "price": 0.12051204302869,
+            "age_s": 77
+          },
+          "redstone": {
+            "ok": true,
+            "price": 0.12037862,
+            "age_s": 577
+          },
+          "chainlink": {
+            "ok": true,
+            "price": 0.1204009556258875,
+            "age_s": 633
+          }
+        },
+        "max_spread_bps": 11.08
+      },
+      "mainnet": {
+        "btc": {
+          "sources": {
+            "reflector": {
+              "ok": true,
+              "price": 45235.985986096464,
+              "age_s": 77
+            },
+            "redstone": {
+              "ok": true,
+              "price": 45220.3260712,
+              "age_s": 313
+            },
+            "chainlink": {
+              "ok": true,
+              "price": 45258.947982022866,
+              "age_s": 4128
+            }
+          },
+          "max_spread_bps": 8.54
+        },
+        "eth": {
+          "sources": {
+            "reflector": {
+              "ok": true,
+              "price": 1449.1389600136793,
+              "age_s": 77
+            },
+            "redstone": {
+              "ok": true,
+              "price": 1446.81978,
+              "age_s": 5
+            },
+            "chainlink": {
+              "ok": true,
+              "price": 1445.683037935,
+              "age_s": 573
+            }
+          },
+          "max_spread_bps": 23.91
+        },
+        "xlm": {
+          "sources": {
+            "reflector": {
+              "ok": true,
+              "price": 0.12061255987153,
+              "age_s": 77
+            },
+            "redstone": {
+              "ok": true,
+              "price": 0.12014402,
+              "age_s": 17
+            },
+            "chainlink": {
+              "ok": true,
+              "price": 0.1204005545605698,
+              "age_s": 633
+            }
+          },
+          "max_spread_bps": 39.0
         }
       }
     }

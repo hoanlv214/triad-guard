@@ -24,6 +24,16 @@
 - **Chainlink Proxy (`18` dec):** `CBUF6IADAWPWIDWRTHJNINKXHG2UTIQ6TU2F2HRAXWAI7OT3KJPKK6O4`
 - **SOL Audit:** Reflector lists `SOL/USD`, while RedStone Adapter and Chainlink Testnet proxy do not — `price_guard` fails closed (`FailClosed_MinSources2`) rather than accepting a 1-of-3 oracle market.
 
+### Stellar Registry Publication (Testnet · `stellar-registry-cli v0.3.3`)
+
+Registry Contract: `CDBL7MNO7UI5OAAIC67UIWKQ4P3S6RVQSFCQXUHUW6TOFCXSYRPNHY4S` ([rgstry.xyz](https://rgstry.xyz))
+
+| Package (`--wasm-name`) | Version | Verified WASM SHA-256 | Publish Tx (Horizon-Verified) |
+| :--- | :--- | :--- | :--- |
+| `unverified/triad-price-guard` | `2.0.0` | `eda225f0a5ab95e895790b84e8828002f28bc22768c6f694192d9cdfddc1dcc5` | `cbc0fcd0c0f1f4c15f9c8e16d52cf1c2537cda6c95b3e5ec4aa5aba99214861a` |
+| `unverified/triad-binary-market` | `3.0.0` | `2f94307f72b206858e8ecd36b8826e82498d993529fcf777e7d6ade7b3676480` | `a83fb7ca3f6dedae3918070ad033950c292ca40eb8e67ecda01b41d4549f454b` |
+| `unverified/triad-lending-vault` | `2.0.0` | `272b6d4117d99b7f85a57d392ee2168067c7882d5857fd8562a43e23cce08cbf` | `16668034b27b831ccdc163c9d058b197a396b2affe7053a777c31312fc3e658c` |
+
 ---
 
 ## 2. Option A `binary_market` v3 Proofs

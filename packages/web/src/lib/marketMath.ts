@@ -365,12 +365,23 @@ export function shortAddr(addr: string, head = 5, tail = 5): string {
   return `${addr.slice(0, head)}…${addr.slice(-tail)}`;
 }
 
+const STELLAR_LAB_TESTNET_NET =
+  "$=network$id=testnet&label=Testnet&horizonUrl=https:////horizon-testnet.stellar.org&rpcUrl=https:////soroban-testnet.stellar.org&passphrase=Test%20SDF%20Network%20/;%20September%202015;";
+
+export function stellarLabTxUrl(txHash: string): string {
+  return `https://lab.stellar.org/transaction/dashboard?${STELLAR_LAB_TESTNET_NET}&txDashboard$transactionHash=${encodeURIComponent(txHash)};;`;
+}
+
+export function stellarLabContractUrl(contractId: string): string {
+  return `https://lab.stellar.org/smart-contracts/contract-explorer?${STELLAR_LAB_TESTNET_NET}&smartContracts$explorer$contractId=${encodeURIComponent(contractId)};;`;
+}
+
 export function stellarExpertTxUrl(txHash: string): string {
-  return `https://stellar.expert/explorer/testnet/tx/${txHash}`;
+  return stellarLabTxUrl(txHash);
 }
 
 export function stellarExpertContractUrl(contractId: string): string {
-  return `https://stellar.expert/explorer/testnet/contract/${contractId}`;
+  return stellarLabContractUrl(contractId);
 }
 
 export function formatCents(pct: number): string {

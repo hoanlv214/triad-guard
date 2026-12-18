@@ -1,15 +1,46 @@
 import React, { useState } from "react";
-import { RefreshCw, ShieldAlert, ShieldCheck, ExternalLink, Clock, AlertTriangle } from "lucide-react";
+import {
+  AlertTriangle,
+  Check,
+  Clock,
+  Copy,
+  ExternalLink,
+  PackageCheck,
+  RefreshCw,
+  ShieldAlert,
+  ShieldCheck,
+} from "lucide-react";
 import { REJECT_LABELS, RejectReason } from "../lib/guardMath";
-import { formatUsd, stellarExpertContractUrl } from "../lib/marketMath";
+import {
+  formatUsd,
+  stellarExpertContractUrl,
+  stellarExpertTxUrl,
+} from "../lib/marketMath";
 import {
   fetchInspectPriceSince,
   type GuardedAsset,
   type OnChainGuardReport,
+  type Sep40Metadata,
   type Sep40Quote,
 } from "../lib/stellarClient";
 import { AssetIcon } from "./BrandIcons";
 import { OracleCardSkeleton } from "./Skeletons";
+
+export interface RegistryPackageInfo {
+  key: string;
+  wasmName: string;
+  version: string;
+  wasmHash: string;
+  publishTx: string;
+  contractId: string;
+}
+
+export interface StellarRegistryInfo {
+  explorerUrl: string;
+  cliVersion: string;
+  registryContractId?: string;
+  packages: RegistryPackageInfo[];
+}
 
 interface Props {
   contractId: string;
@@ -19,6 +50,8 @@ interface Props {
   ethReport: OnChainGuardReport | null;
   xlmReport: OnChainGuardReport | null;
   sep40XlmSac: Sep40Quote | null;
+  sep40Meta: Sep40Metadata | null;
+  registryInfo?: StellarRegistryInfo;
   solReflectorQuote: Sep40Quote | null;
   loading: boolean;
   error: string | null;
@@ -177,6 +210,8 @@ export const LiveMonitorTab: React.FC<Props> = ({
   ethReport,
   xlmReport,
   sep40XlmSac,
+  sep40Meta,
+  registryInfo,
   solReflectorQuote,
   loading,
   error,
@@ -189,6 +224,14 @@ export const LiveMonitorTab: React.FC<Props> = ({
   const [sinceMinTs, setSinceMinTs] = useState<number | null>(null);
   const [sinceLoading, setSinceLoading] = useState(false);
   const [sinceErr, setSinceErr] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  function copyText(id: string, text: string) {
+    navigator.clipboard?.writeText(text).then(() => {
+      setCopiedId(id);
+      setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 1800);
+    }).catch(() => undefined);
+  }
 
   async function runSinceProbe(offsetSec: number, asset: GuardedAsset) {
     setSinceOffset(offsetSec);
@@ -426,18 +469,27 @@ export const LiveMonitorTab: React.FC<Props> = ({
         )}
       </div>
 
-      {/* SEP-40 Native Verification Card */}
-      <div className="terminal-panel rounded-2xl p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* SEP-40 / Blend Drop-In Verification Card */}
+      <div className="terminal-panel rounded-2xl p-5 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h4 className="text-sm font-semibold text-white">
-              SEP-40 Standard Compatibility
-            </h4>
-            <p className="mt-0.5 break-all font-mono text-xs text-[#909AA4]">
+            <div className="flex flex-wrap items-center gap-2">
+              <h4 className="text-sm font-semibold text-white">
+                SEP-40 &amp; Blend Drop-In Compatibility
+              </h4>
+              <span className="rounded-full border border-[#ACF47D]/30 bg-[#ACF47D]/12 px-2.5 py-0.5 text-[11px] font-semibold text-[#ACF47D]">
+                Blend Pool Ready
+              </span>
+            </div>
+            <p className="mt-1 break-all font-mono text-xs text-[#909AA4]">
               XLM SAC: {xlmSac}
             </p>
-            <p className="mt-1.5 text-xs text-[#909AA4]">
-              Drop-in SEP-40 feed ready for new Soroban lending pools and vaults.
+            <p className="mt-1 text-xs text-[#909AA4]">
+              Implements SEP-40 (<code className="text-[#CBD5E1]">decimals</code>,{" "}
+              <code className="text-[#CBD5E1]">base</code>,{" "}
+              <code className="text-[#CBD5E1]">resolution</code>,{" "}
+              <code className="text-[#CBD5E1]">assets</code>,{" "}
+              <code className="text-[#CBD5E1]">lastprice</code>) so Blend isolated lending pools or vaults can swap in TriadGuard without code changes.
             </p>
           </div>
           <div className="text-right font-mono text-xs tabular-nums">
@@ -449,7 +501,170 @@ export const LiveMonitorTab: React.FC<Props> = ({
             </div>
           </div>
         </div>
+
+        <div className="grid gap-2 sm:grid-cols-4 font-mono text-xs">
+          <div className="rounded-xl border border-white/[0.06] bg-[#151C26]/80 px-3 py-2">
+            <div className="text-[11px] text-[#909AA4]">decimals()</div>
+            <div className="mt-0.5 font-bold text-white tabular-nums">
+              {sep40Meta ? sep40Meta.decimals : "14"}
+            </div>
+          </div>
+          <div className="rounded-xl border border-white/[0.06] bg-[#151C26]/80 px-3 py-2">
+            <div className="text-[11px] text-[#909AA4]">base()</div>
+            <div className="mt-0.5 font-bold text-white">
+              {sep40Meta ? `Other("${sep40Meta.base}")` : 'Other("USD")'}
+            </div>
+          </div>
+          <div className="rounded-xl border border-white/[0.06] bg-[#151C26]/80 px-3 py-2">
+            <div className="text-[11px] text-[#909AA4]">resolution()</div>
+            <div className="mt-0.5 font-bold text-white tabular-nums">
+              {sep40Meta ? `${sep40Meta.resolution}s` : "300s"}
+            </div>
+          </div>
+          <div className="rounded-xl border border-white/[0.06] bg-[#151C26]/80 px-3 py-2">
+            <div className="text-[11px] text-[#909AA4]">assets()</div>
+            <div className="mt-0.5 font-bold text-[#ACF47D] truncate">
+              {sep40Meta && sep40Meta.assets.length > 0
+                ? sep40Meta.assets.map((a) => a.label).join(", ")
+                : "BTC, ETH, XLM, XLM SAC"}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.06] bg-[#0B0E14] px-3.5 py-2.5 font-mono text-[11px] text-[#CBD5E1]">
+          <span className="truncate">
+            stellar contract invoke --id {contractId} --network testnet -- lastprice --asset &apos;&#123;&quot;Stellar&quot;:&quot;{xlmSac}&quot;&#125;&apos;
+          </span>
+          <button
+            type="button"
+            onClick={() =>
+              copyText(
+                "sep40-cmd",
+                `stellar contract invoke --id ${contractId} --network testnet -- lastprice --asset '{"Stellar":"${xlmSac}"}'`,
+              )
+            }
+            className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-white/[0.08] bg-[#151C26] px-2.5 py-1 text-[11px] text-[#909AA4] hover:text-white transition"
+          >
+            {copiedId === "sep40-cmd" ? (
+              <>
+                <Check className="h-3 w-3 text-[#ACF47D]" /> Copied
+              </>
+            ) : (
+              <>
+                <Copy className="h-3 w-3" /> Copy CLI
+              </>
+            )}
+          </button>
+        </div>
       </div>
+
+      {/* Stellar Registry & 2026 Testnet Oracle Audit */}
+      {registryInfo && (
+        <div className="terminal-panel rounded-2xl p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] pb-3">
+            <div>
+              <h4 className="flex items-center gap-2 text-sm font-semibold text-white">
+                <PackageCheck className="h-4 w-4 text-[#ACF47D]" />
+                Stellar Registry Provenance (Testnet)
+              </h4>
+              <p className="mt-0.5 text-xs text-[#909AA4]">
+                Exact deployed WASM hashes published on-chain via{" "}
+                <code className="text-[#CBD5E1]">stellar-registry-cli v{registryInfo.cliVersion}</code>
+                {registryInfo.registryContractId ? (
+                  <>
+                    {" "}
+                    (registry{" "}
+                    <a
+                      href={stellarExpertContractUrl(registryInfo.registryContractId)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-mono text-[#00BEF0] hover:underline"
+                    >
+                      {registryInfo.registryContractId.slice(0, 6)}…{registryInfo.registryContractId.slice(-4)}
+                    </a>
+                    )
+                  </>
+                ) : null}
+                .
+              </p>
+            </div>
+            <a
+              href={registryInfo.explorerUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 rounded-lg border border-white/[0.08] bg-[#151C26] px-2.5 py-1 text-xs font-medium text-[#00BEF0] hover:border-[#00BEF0]/40 transition"
+            >
+              rgstry.xyz <ExternalLink className="h-3 w-3" />
+            </a>
+          </div>
+
+          <div className="grid gap-3 md:grid-cols-3 font-mono text-xs">
+            {registryInfo.packages.map((pkg) => {
+              const fetchCmd = `stellar registry fetch-hash ${pkg.wasmName} --network testnet`;
+              return (
+                <div
+                  key={pkg.key}
+                  className="rounded-xl border border-white/[0.07] bg-[#151C26]/80 p-3.5 space-y-2"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="truncate font-semibold text-white">
+                        {pkg.wasmName}
+                      </div>
+                      <div className="text-[11px] text-[#ACF47D]">v{pkg.version}</div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => copyText(`reg-${pkg.key}`, fetchCmd)}
+                      title={fetchCmd}
+                      className="inline-flex shrink-0 items-center gap-1 rounded border border-white/[0.08] bg-[#0B0E14] px-2 py-0.5 text-[10px] text-[#909AA4] hover:text-white transition"
+                    >
+                      {copiedId === `reg-${pkg.key}` ? (
+                        <>
+                          <Check className="h-3 w-3 text-[#ACF47D]" /> Copied
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3 w-3" /> fetch-hash
+                        </>
+                      )}
+                    </button>
+                  </div>
+                  <div className="text-[11px] text-[#909AA4] truncate">
+                    sha256: <span className="text-[#CBD5E1]">{pkg.wasmHash.slice(0, 14)}…</span>
+                  </div>
+                  <div className="flex items-center justify-between text-[11px]">
+                    <a
+                      href={stellarExpertContractUrl(pkg.contractId)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-[#909AA4] hover:text-white transition"
+                    >
+                      Contract <ExternalLink className="h-3 w-3" />
+                    </a>
+                    <a
+                      href={stellarExpertTxUrl(pkg.publishTx)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-[#00BEF0] hover:underline"
+                    >
+                      Publish Tx <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="rounded-xl border border-white/[0.06] bg-[#0B0E14]/90 p-3 text-xs text-[#909AA4]">
+            <span className="font-semibold text-[#CBD5E1]">2026 Testnet Oracle Audit:</span>{" "}
+            <code className="text-[#CBD5E1]">price_guard</code> v2 aggregates the 3 zero-key Testnet on-chain feeds
+            (Reflector SEP-40, RedStone Push Adapter, and Chainlink Proxy). In 2026, RedStone v2 Pull Gateways return{" "}
+            <code className="text-[#CBD5E1]">403 Forbidden</code> without an <code className="text-[#CBD5E1]">x-api-key</code>, and Pyth Pro (
+            <code className="text-[#CBD5E1]">CAYFT5…RU52</code>) requires a Lazer Bearer API token — so TriadGuard avoids private-key single points of failure on public Testnet.
+          </div>
+        </div>
+      )}
     </div>
   );
 };

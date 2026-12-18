@@ -22,9 +22,11 @@ import {
   fetchReflectorHistory,
   fetchReflectorSpot,
   fetchSep40LastPrice,
+  fetchSep40Metadata,
   fetchXlmSacBalance,
   type GuardedAsset,
   type OnChainGuardReport,
+  type Sep40Metadata,
   type Sep40Quote,
 } from "./lib/stellarClient";
 import {
@@ -150,10 +152,48 @@ export function App() {
   const [ethReport, setEthReport] = useState<OnChainGuardReport | null>(null);
   const [xlmReport, setXlmReport] = useState<OnChainGuardReport | null>(null);
   const [sep40XlmSac, setSep40XlmSac] = useState<Sep40Quote | null>(null);
+  const [sep40Meta, setSep40Meta] = useState<Sep40Metadata | null>(null);
   const [solReflectorQuote, setSolReflectorQuote] = useState<Sep40Quote | null>(null);
 
   const dep = testnetBundle.deployments;
   const contractsMap = dep.contracts as unknown as Record<string, { contract_id?: string }>;
+  const registryInfo = useMemo(() => {
+    const raw = (dep as unknown as {
+      stellar_registry?: {
+        explorer_url?: string;
+        cli_version?: string;
+        registry_contract_id?: string;
+        packages?: Record<
+          string,
+          {
+            wasm_name?: string;
+            version?: string;
+            wasm_hash?: string;
+            publish_tx?: string;
+            canonical_contract_id?: string;
+          }
+        >;
+      };
+    }).stellar_registry;
+    if (!raw?.packages) return undefined;
+    const packages = Object.entries(raw.packages)
+      .filter(([, pkg]) => Boolean(pkg?.wasm_name && pkg?.publish_tx))
+      .map(([key, pkg]) => ({
+        key,
+        wasmName: String(pkg.wasm_name),
+        version: String(pkg.version ?? "0.1.0"),
+        wasmHash: String(pkg.wasm_hash ?? ""),
+        publishTx: String(pkg.publish_tx ?? ""),
+        contractId: String(pkg.canonical_contract_id ?? ""),
+      }));
+    if (packages.length === 0) return undefined;
+    return {
+      explorerUrl: raw.explorer_url ?? "https://rgstry.xyz",
+      cliVersion: raw.cli_version ?? "0.3.3",
+      registryContractId: raw.registry_contract_id ?? "",
+      packages,
+    };
+  }, [dep]);
   const pgLiveId = dep.contracts.price_guard_live_v2.contract_id;
   const labGuardId = dep.contracts.lab_guard_v2.contract_id;
   const bmLiveId = contractsMap.binary_market_live_v3?.contract_id ?? dep.contracts.binary_market_live_v2.contract_id;
@@ -288,11 +328,12 @@ export function App() {
     setLoading(true);
     setError(null);
     try {
-      const [btc, eth, xlm, sacQuote, solQuote, mCount, btcHist, xlmHist] = await Promise.all([
+      const [btc, eth, xlm, sacQuote, meta, solQuote, mCount, btcHist, xlmHist] = await Promise.all([
         fetchInspectPrice(pgLiveId, sourceAddr, "BTC"),
         fetchInspectPrice(pgLiveId, sourceAddr, "ETH"),
         fetchInspectPrice(pgLiveId, sourceAddr, "XLM"),
         fetchSep40LastPrice(pgLiveId, sourceAddr, { kind: "Stellar", address: xlmSac }),
+        fetchSep40Metadata(pgLiveId, sourceAddr).catch(() => null),
         fetchReflectorSpot(reflectorId, sourceAddr, "SOL").catch(() => null),
         fetchMarketCount(activeContractId, sourceAddr),
         fetchReflectorHistory(reflectorId, sourceAddr, "BTC", 20).catch(() => []),
@@ -302,6 +343,7 @@ export function App() {
       setEthReport(eth);
       setXlmReport(xlm);
       setSep40XlmSac(sacQuote);
+      setSep40Meta(meta);
       setSolReflectorQuote(solQuote);
       setOnChainHistoryByAsset({ BTC: btcHist, XLM: xlmHist });
 
@@ -821,13 +863,13 @@ export function App() {
             href={stellarExpertContractUrl(activeContractId)}
             target="_blank"
             rel="noreferrer"
-            aria-label="Stellar Expert"
-            title="Stellar Expert"
+            aria-label="Stellar Lab"
+            title="Stellar Lab"
             className={`flex items-center rounded-lg py-1.5 text-[11px] font-medium text-[#909AA4] hover:bg-white/[0.03] hover:text-white transition ${
               sidebarCollapsed ? "justify-center px-0" : "justify-between px-2"
             }`}
           >
-            {!sidebarCollapsed && <span>Stellar Expert</span>}
+            {!sidebarCollapsed && <span>Stellar Lab</span>}
             <ExternalLink className="h-3.5 w-3.5" />
           </a>
         </div>
@@ -1030,6 +1072,8 @@ export function App() {
               ethReport={ethReport}
               xlmReport={xlmReport}
               sep40XlmSac={sep40XlmSac}
+              sep40Meta={sep40Meta}
+              registryInfo={registryInfo}
               solReflectorQuote={solReflectorQuote}
               loading={loading}
               error={error}
